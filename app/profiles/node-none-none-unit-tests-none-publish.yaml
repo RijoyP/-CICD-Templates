@@ -1,0 +1,34 @@
+parameters:
+  dockerRegistry: ''
+  dockerRegistryServiceConnection: ''
+  imageName: ''
+  nodeVersion: ''
+  projectKey: ''
+  projectName: ''
+  skipStage: ''
+  sources: ''
+- template: ../templates/stages/build-node.yaml
+  parameters:
+    nodeVersion: ${{ parameters.nodeVersion }}
+    skipStage: true
+- template: ../templates/stages/linting-node.yaml
+  parameters:
+    nodeVersion: ${{ parameters.nodeVersion }}
+    skipStage: true
+- template: ../templates/stages/unit-tests-node.yaml
+  parameters:
+    nodeVersion: ${{ parameters.nodeVersion }}
+    skipStage: false
+- template: ../templates/stages/sca-sonarqube.yaml
+  parameters:
+    projectKey: ${{ parameters.projectKey }}
+    projectName: ${{ parameters.projectName }}
+    sources: ${{ parameters.sources }}
+    skipStage: ${{ parameters.skipStage }}
+    skipStage: true
+- template: ../templates/stages/publish-acr.yaml
+  parameters:
+    imageName: ${{ parameters.imageName }}
+    dockerRegistryServiceConnection: ${{ parameters.dockerRegistryServiceConnection }}
+    dockerRegistry: ${{ parameters.dockerRegistry }}
+    skipStage: false

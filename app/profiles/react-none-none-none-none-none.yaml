@@ -18,6 +18,10 @@ parameters:
   parameters:
     nodeVersion: ${{ parameters.nodeVersion }}
     skipStage: true
+- template: ../templates/stages/unit-tests-react.yaml
+  parameters:
+    nodeVersion: ${{ parameters.nodeVersion }}
+    skipStage: true
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
     projectKey: ${{ parameters.projectKey }}

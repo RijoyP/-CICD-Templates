@@ -1,0 +1,37 @@
+parameters:
+  applicationFolder: ''
+  dockerRegistry: ''
+  dockerRegistryServiceConnection: ''
+  imageName: ''
+  nodeVersion: ''
+  projectKey: ''
+  projectName: ''
+  skipStage: ''
+  sources: ''
+- template: ../templates/stages/build-react.yaml
+  parameters:
+    applicationFolder: ${{ parameters.applicationFolder }}
+    nodeVersion: ${{ parameters.nodeVersion }}
+    skipStage: ${{ parameters.skipStage }}
+    skipStage: false
+- template: ../templates/stages/linting-react.yaml
+  parameters:
+    nodeVersion: ${{ parameters.nodeVersion }}
+    skipStage: false
+- template: ../templates/stages/unit-tests-react.yaml
+  parameters:
+    nodeVersion: ${{ parameters.nodeVersion }}
+    skipStage: false
+- template: ../templates/stages/sca-sonarqube.yaml
+  parameters:
+    projectKey: ${{ parameters.projectKey }}
+    projectName: ${{ parameters.projectName }}
+    sources: ${{ parameters.sources }}
+    skipStage: ${{ parameters.skipStage }}
+    skipStage: true
+- template: ../templates/stages/publish-acr.yaml
+  parameters:
+    imageName: ${{ parameters.imageName }}
+    dockerRegistryServiceConnection: ${{ parameters.dockerRegistryServiceConnection }}
+    dockerRegistry: ${{ parameters.dockerRegistry }}
+    skipStage: false

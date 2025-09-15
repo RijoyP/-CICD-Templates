@@ -1,5 +1,6 @@
 parameters:
   applicationFolder: ''
+  buildConfiguration: ''
   dockerRegistry: ''
   dockerRegistryServiceConnection: ''
   dotnetVersion: ''
@@ -16,6 +17,10 @@ parameters:
     skipStage: true
 - template: ../templates/stages/linting-dotnet.yaml
   parameters:
+    skipStage: true
+- template: ../templates/stages/unit-tests-dotnet.yaml
+  parameters:
+    buildConfiguration: ${{ parameters.buildConfiguration }}
     skipStage: true
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:

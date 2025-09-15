@@ -12,6 +12,9 @@ parameters:
 - template: ../templates/stages/linting-java.yaml
   parameters:
     skipStage: true
+- template: ../templates/stages/unit-tests-java.yaml
+  parameters:
+    skipStage: true
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
     projectKey: ${{ parameters.projectKey }}
