@@ -1,14 +1,6 @@
 parameters:
   dockerRegistry: ''
   dockerRegistryServiceConnection: ''
-  Found parameter: dockerRegistry: ''
-  Found parameter: dockerRegistryServiceConnection: ''
-  Found parameter: imageName: ''
-  Found parameter: nodeVersion: ''
-  Found parameter: projectKey: ''
-  Found parameter: projectName: ''
-  Found parameter: skipStage: ''
-  Found parameter: sources: ''
   imageName: ''
   nodeVersion: ''
   projectKey: ''
@@ -17,20 +9,14 @@ parameters:
   sources: ''
 - template: ../templates/stages/build-node.yaml
   parameters:
-    Found parameter: nodeVersion: ${{ parameters.Found parameter: nodeVersion }}
     nodeVersion: ${{ parameters.nodeVersion }}
     skipStage: true
 - template: ../templates/stages/linting-node.yaml
   parameters:
-    Found parameter: nodeVersion: ${{ parameters.Found parameter: nodeVersion }}
     nodeVersion: ${{ parameters.nodeVersion }}
     skipStage: false
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
-    Found parameter: projectKey: ${{ parameters.Found parameter: projectKey }}
-    Found parameter: projectName: ${{ parameters.Found parameter: projectName }}
-    Found parameter: sources: ${{ parameters.Found parameter: sources }}
-    Found parameter: skipStage: ${{ parameters.Found parameter: skipStage }}
     projectKey: ${{ parameters.projectKey }}
     projectName: ${{ parameters.projectName }}
     sources: ${{ parameters.sources }}
@@ -38,9 +24,6 @@ parameters:
     skipStage: false
 - template: ../templates/stages/publish-acr.yaml
   parameters:
-    Found parameter: imageName: ${{ parameters.Found parameter: imageName }}
-    Found parameter: dockerRegistryServiceConnection: ${{ parameters.Found parameter: dockerRegistryServiceConnection }}
-    Found parameter: dockerRegistry: ${{ parameters.Found parameter: dockerRegistry }}
     imageName: ${{ parameters.imageName }}
     dockerRegistryServiceConnection: ${{ parameters.dockerRegistryServiceConnection }}
     dockerRegistry: ${{ parameters.dockerRegistry }}

@@ -3,15 +3,6 @@ parameters:
   dockerRegistry: ''
   dockerRegistryServiceConnection: ''
   dotnetVersion: ''
-  Found parameter: applicationFolder: ''
-  Found parameter: dockerRegistry: ''
-  Found parameter: dockerRegistryServiceConnection: ''
-  Found parameter: dotnetVersion: ''
-  Found parameter: imageName: ''
-  Found parameter: projectKey: ''
-  Found parameter: projectName: ''
-  Found parameter: skipStage: ''
-  Found parameter: sources: ''
   imageName: ''
   projectKey: ''
   projectName: ''
@@ -19,9 +10,6 @@ parameters:
   sources: ''
 - template: ../templates/stages/build-dotnet.yaml
   parameters:
-    Found parameter: applicationFolder: ${{ parameters.Found parameter: applicationFolder }}
-    Found parameter: dotnetVersion: ${{ parameters.Found parameter: dotnetVersion }}
-    Found parameter: skipStage: ${{ parameters.Found parameter: skipStage }}
     applicationFolder: ${{ parameters.applicationFolder }}
     dotnetVersion: ${{ parameters.dotnetVersion }}
     skipStage: ${{ parameters.skipStage }}
@@ -31,10 +19,6 @@ parameters:
     skipStage: true
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
-    Found parameter: projectKey: ${{ parameters.Found parameter: projectKey }}
-    Found parameter: projectName: ${{ parameters.Found parameter: projectName }}
-    Found parameter: sources: ${{ parameters.Found parameter: sources }}
-    Found parameter: skipStage: ${{ parameters.Found parameter: skipStage }}
     projectKey: ${{ parameters.projectKey }}
     projectName: ${{ parameters.projectName }}
     sources: ${{ parameters.sources }}
@@ -42,9 +26,6 @@ parameters:
     skipStage: true
 - template: ../templates/stages/publish-acr.yaml
   parameters:
-    Found parameter: imageName: ${{ parameters.Found parameter: imageName }}
-    Found parameter: dockerRegistryServiceConnection: ${{ parameters.Found parameter: dockerRegistryServiceConnection }}
-    Found parameter: dockerRegistry: ${{ parameters.Found parameter: dockerRegistry }}
     imageName: ${{ parameters.imageName }}
     dockerRegistryServiceConnection: ${{ parameters.dockerRegistryServiceConnection }}
     dockerRegistry: ${{ parameters.dockerRegistry }}
