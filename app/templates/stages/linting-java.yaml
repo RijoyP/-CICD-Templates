@@ -1,0 +1,10 @@
+stages:
+  - stage: Linting
+    displayName: "Lint Java Code"
+    jobs:
+      - job: Lint
+        pool:
+          vmImage: "ubuntu-latest"
+        steps:
+          - script: mvn checkstyle:check
+            displayName: "Run Checkstyle"
