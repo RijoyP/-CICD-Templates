@@ -14,19 +14,27 @@ function Get-StageParameters($stageFile) {
         $lines = Get-Content $stageFile
         $insideParams = $false
         foreach ($line in $lines) {
-            if ($line.Trim() -match "^parameters:") { $insideParams = $true; continue }
-            if ($insideParams -and $line -match "^\s+[a-zA-Z0-9]+:") {
-                $paramName = $line.Trim().Split(":")[0]
-                $params += $paramName
-                Write-Host $paramName
+            if ($line.Trim() -match "^parameters:") { 
+                $insideParams = $true
+                continue 
             }
-            elseif ($insideParams -and $line.Trim() -eq "") {
-                break
+            if ($insideParams) {
+                # Match "- name: something"
+                if ($line.Trim() -match "^- name:\s*(\w+)") {
+                    $paramName = $Matches[1]
+                    $params += $paramName
+                    Write-Output "Found parameter: $paramName"
+                }
+                # Stop if we reach a new section
+                elseif ($line.Trim() -match "^(stages:|jobs:|- template:)") {
+                    break
+                }
             }
         }
     }
     return $params
 }
+
 
 foreach ($app in $appTypes) {
     Write-Output "Generating profiles for $app..."
