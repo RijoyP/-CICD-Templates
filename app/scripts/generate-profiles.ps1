@@ -69,7 +69,7 @@ foreach ($app in $appTypes) {
             Write-Host $param
             Write-Host "##vso[task.logissue type=warning] Generating profiles for $param..."
             Write-Host "##vso[task.logissue type=log] Generating profiles for $param..."
-            $paramsSection += "  $param: ''"
+            $paramsSection += "  ${param}: ''"
         }
 
         # Stage YAML
