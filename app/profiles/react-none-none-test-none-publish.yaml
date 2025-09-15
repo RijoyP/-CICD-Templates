@@ -1,3 +1,14 @@
+parameters:
+  applicationFolder: ''
+  dotnetVersion: ''
+  nodeVersion: ''
+  unitTestProject: ''
+  projectKey: ''
+  projectName: ''
+  sources: ''
+  imageName: ''
+  dockerRegistryServiceConnection: ''
+  dockerRegistry: ''
 - template: ../templates/stages/build-react.yaml
   parameters:
     applicationFolder: ${{ parameters.applicationFolder }}
