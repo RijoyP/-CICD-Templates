@@ -5,7 +5,7 @@ param(
 
 if (-not (Test-Path $ProfilesPath)) { New-Item -ItemType Directory -Path $ProfilesPath | Out-Null }
 
-$stageOrder = @("build","linting","test","sca","publish")
+$stageOrder = @("build","linting","unit-tests","sca","publish")
 $appTypes = @("react","dotnet","java","node")
 
 function Get-StageParameters($stageFile) {
