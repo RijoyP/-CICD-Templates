@@ -124,3 +124,32 @@ foreach ($app in $appTypes) {
 }
 
 Write-Host "All profiles generated successfully."
+
+
+$ProfilesPath=".\app"
+
+# Path for README
+$readmePath = Join-Path $ProfilesPath "README.md"
+
+# Start README
+$readmeContent = @()
+$readmeContent += "# Azure DevOps Deployment Profiles"
+$readmeContent += ""
+$readmeContent += "This document lists all the auto-generated deployment profiles and their stage combinations."
+$readmeContent += ""
+$readmeContent += "| Profile | Build | Linting | Unit Test | SCA | Publish |"
+$readmeContent += "|---------|-------|---------|-----------|-----|---------|"
+
+# Loop through all YAML profiles in the Profiles folder
+Get-ChildItem -Path $ProfilesPath -Filter "*.yaml" | Sort-Object Name | ForEach-Object {
+    $fileName = $_.Name
+    $stages = $fileName -replace "\.yaml$", "" -split "-"
+    $app = $stages[0]
+    $stageFlags = $stages[1..($stages.Length-1)]
+    $readmeContent += "| $fileName | " + ($stageFlags -join " | ") + " |"
+}
+
+# Write README
+Set-Content -Path $readmePath -Value ($readmeContent -join "`n")
+Write-Host "✅ README generated at $readmePath"
+
