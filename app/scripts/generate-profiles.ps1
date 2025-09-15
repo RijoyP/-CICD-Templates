@@ -11,6 +11,7 @@ $appTypes = @("react","dotnet","java","node")
 foreach ($app in $appTypes) {
     Write-Host "Generating profiles for $app..."
 
+    # Generate all 2^5 combinations of stages
     for ($i=0; $i -lt [math]::Pow(2, $stageOrder.Count); $i++) {
         $flags = [Convert]::ToString($i,2).PadLeft($stageOrder.Count,'0').ToCharArray()
         $combo = @{}
@@ -18,6 +19,7 @@ foreach ($app in $appTypes) {
             $combo[$stageOrder[$j]] = if ($flags[$j] -eq '1') { $true } else { $false } 
         }
 
+        # Build profile filename
         $fileNameParts = @($app)
         foreach ($stage in $stageOrder) {
             if ($combo[$stage]) { $fileNameParts += $stage } else { $fileNameParts += "none" }
@@ -25,6 +27,7 @@ foreach ($app in $appTypes) {
         $fileName = ($fileNameParts -join "-") + ".yaml"
         $filePath = Join-Path $ProfilesPath $fileName
 
+        # Build YAML for stages
         $yaml = @()
         foreach ($stage in $stageOrder) {
             $skipStage = if ($combo[$stage]) { "false" } else { "true" }
@@ -48,22 +51,8 @@ foreach ($app in $appTypes) {
             }
         }
 
-        # Write profile with parameters section referencing application team values
-        $paramsSection = @"
-parameters:
-  applicationFolder: ''
-  dotnetVersion: ''
-  nodeVersion: ''
-  unitTestProject: ''
-  projectKey: ''
-  projectName: ''
-  sources: ''
-  imageName: ''
-  dockerRegistryServiceConnection: ''
-  dockerRegistry: ''
-"@
-
-        Set-Content -Path $filePath -Value "$paramsSection`nstages:`n$($yaml -join "`n")"
+        # Save profile YAML
+        Set-Content -Path $filePath -Value "stages:`n$($yaml -join "`n")"
         Write-Host "Generated $filePath"
     }
 }
