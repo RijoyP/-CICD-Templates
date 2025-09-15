@@ -83,7 +83,7 @@ foreach ($app in $appTypes) {
                     "  parameters:"
                 )
                 foreach ($param in (Get-StageParameters (Join-Path $TemplatesPath "sca-sonarqube.yaml"))) {
-                    $yaml += "    $param: ${{ parameters.$param }}"
+                    $yaml += "    ${param}: ${{ parameters.${param} }}"
                 }
                 $yaml += "    skipStage: $skipStage"
             }
