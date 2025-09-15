@@ -1,0 +1,13 @@
+stages:
+  - stage: Build
+    displayName: "Build Java App"
+    jobs:
+      - job: Build
+        pool:
+          vmImage: "ubuntu-latest"
+        steps:
+          - task: Maven@3
+            inputs:
+              mavenPomFile: "pom.xml"
+              goals: "clean install -DskipTests"
+              options: "-B"
