@@ -18,7 +18,7 @@ function Get-StageParameters($stageFile) {
             if ($insideParams -and $line -match "^\s+[a-zA-Z0-9]+:") {
                 $paramName = $line.Trim().Split(":")[0]
                 $params += $paramName
-                Write-Output $paramName
+                Write-Host $paramName
             }
             elseif ($insideParams -and $line.Trim() -eq "") {
                 break
@@ -31,11 +31,6 @@ function Get-StageParameters($stageFile) {
 foreach ($app in $appTypes) {
     Write-Output "Generating profiles for $app..."
    
-    Write-Host "##vso[task.logissue type=warning]Something might be wrong"
-    Write-Host "##vso[task.logissue type=error]Something failed"
-
-    Write-Verbose "Generating profiles for $app..." -Verbose
-
     # Collect all possible parameters from stage templates for this app
     $allParams = @()
     foreach ($stage in $stageOrder) {
@@ -70,10 +65,7 @@ foreach ($app in $appTypes) {
         # Parameters section
         $paramsSection = @("parameters:")
         foreach ($param in $allParams) {
-            Write-Output $param
             Write-Host $param
-            Write-Host "##vso[task.logissue type=warning] Generating profiles for $param..."
-            Write-Host "##vso[task.logissue type=log] Generating profiles for $param..."
             $paramsSection += "  ${param}: ''"
         }
 
@@ -119,8 +111,8 @@ foreach ($app in $appTypes) {
 
         # Write profile YAML
         Set-Content -Path $filePath -Value ($paramsSection + $yaml -join "`n")
-        Write-Output "Generated $filePath"
+        Write-Host "Generated $filePath"
     }
 }
 
-Write-Output "All profiles generated successfully."
+Write-Host "All profiles generated successfully."
