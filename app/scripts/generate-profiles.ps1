@@ -30,6 +30,11 @@ function Get-StageParameters($stageFile) {
 
 foreach ($app in $appTypes) {
     Write-Output "Generating profiles for $app..."
+   
+    Write-Host "##vso[task.logissue type=warning]Something might be wrong"
+    Write-Host "##vso[task.logissue type=error]Something failed"
+
+    Write-Verbose "Generating profiles for $app..." -Verbose
 
     # Collect all possible parameters from stage templates for this app
     $allParams = @()
