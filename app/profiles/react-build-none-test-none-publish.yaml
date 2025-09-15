@@ -1,42 +1,29 @@
-parameters:
-  applicationFolder: ''
-  dotnetVersion: ''
-  nodeVersion: ''
-  unitTestProject: ''
-  projectKey: ''
-  projectName: ''
-  sources: ''
-  imageName: ''
-  dockerRegistryServiceConnection: ''
-  dockerRegistry: ''
-
-stages:
 - template: ../templates/stages/build-react.yaml
   parameters:
-    applicationFolder: ''
-    dotnetVersion: ''
-    nodeVersion: ''
+    applicationFolder: ${{ parameters.applicationFolder }}
+    dotnetVersion: ${{ parameters.dotnetVersion }}
+    nodeVersion: ${{ parameters.nodeVersion }}
     skipStage: false
 - template: ../templates/stages/linting-react.yaml
   parameters:
-    applicationFolder: ''
+    applicationFolder: ${{ parameters.applicationFolder }}
     skipStage: true
 - template: ../templates/stages/unit-tests-react.yaml
   parameters:
-    applicationFolder: ''
-    unitTestProject: ''
-    dotnetVersion: ''
-    nodeVersion: ''
+    applicationFolder: ${{ parameters.applicationFolder }}
+    unitTestProject: ${{ parameters.unitTestProject }}
+    dotnetVersion: ${{ parameters.dotnetVersion }}
+    nodeVersion: ${{ parameters.nodeVersion }}
     skipStage: false
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
-    projectKey: ''
-    projectName: ''
-    sources: ''
+    projectKey: ${{ parameters.projectKey }}
+    projectName: ${{ parameters.projectName }}
+    sources: ${{ parameters.sources }}
     skipStage: true
 - template: ../templates/stages/publish-acr.yaml
   parameters:
-    imageName: ''
-    dockerRegistryServiceConnection: ''
-    dockerRegistry: ''
+    imageName: ${{ parameters.imageName }}
+    dockerRegistryServiceConnection: ${{ parameters.dockerRegistryServiceConnection }}
+    dockerRegistry: ${{ parameters.dockerRegistry }}
     skipStage: false
