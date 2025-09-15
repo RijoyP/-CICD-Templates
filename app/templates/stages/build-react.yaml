@@ -1,0 +1,27 @@
+parameters:
+  - name: nodeVersion
+    type: string
+    default: '18.x'
+
+stages:
+  - stage: Build
+    displayName: "Build React App"
+    jobs:
+      - job: Build
+        pool:
+          vmImage: "ubuntu-latest"
+        steps:
+          - task: UseNode@1
+            inputs:
+              version: ${{ parameters.nodeVersion }}
+
+          - script: npm install
+            displayName: "Install Dependencies"
+
+          - script: npm run build
+            displayName: "Build React App"
+
+          - task: PublishBuildArtifacts@1
+            inputs:
+              PathtoPublish: "build"
+              ArtifactName: "react-build"
