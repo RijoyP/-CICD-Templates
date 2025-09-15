@@ -34,24 +34,24 @@ foreach ($app in $appTypes) {
 
             switch ($stage) {
                 "build" {
-                    $yaml += "- template: ../templates/stages/build-$app.yaml`n  parameters:`n    applicationFolder: \${{ parameters.applicationFolder }}`n    dotnetVersion: \${{ parameters.dotnetVersion }}`n    nodeVersion: \${{ parameters.nodeVersion }}`n    skipStage: $skipStage"
+                    $yaml += "- template: ../templates/stages/build-$app.yaml`n  parameters:`n    applicationFolder: '${{ parameters.applicationFolder }}'`n    dotnetVersion: '${{ parameters.dotnetVersion }}'`n    nodeVersion: '${{ parameters.nodeVersion }}'`n    skipStage: $skipStage"
                 }
                 "linting" {
-                    $yaml += "- template: ../templates/stages/linting-$app.yaml`n  parameters:`n    applicationFolder: \${{ parameters.applicationFolder }}`n    skipStage: $skipStage"
+                    $yaml += "- template: ../templates/stages/linting-$app.yaml`n  parameters:`n    applicationFolder: '${{ parameters.applicationFolder }}'`n    skipStage: $skipStage"
                 }
                 "test" {
-                    $yaml += "- template: ../templates/stages/unit-tests-$app.yaml`n  parameters:`n    applicationFolder: \${{ parameters.applicationFolder }}`n    unitTestProject: \${{ parameters.unitTestProject }}`n    dotnetVersion: \${{ parameters.dotnetVersion }}`n    nodeVersion: \${{ parameters.nodeVersion }}`n    skipStage: $skipStage"
+                    $yaml += "- template: ../templates/stages/unit-tests-$app.yaml`n  parameters:`n    applicationFolder: '${{ parameters.applicationFolder }}'`n    unitTestProject: '${{ parameters.unitTestProject }}'`n    dotnetVersion: '${{ parameters.dotnetVersion }}'`n    nodeVersion: '${{ parameters.nodeVersion }}'`n    skipStage: $skipStage"
                 }
                 "sca" {
-                    $yaml += "- template: ../templates/stages/sca-sonarqube.yaml`n  parameters:`n    projectKey: \${{ parameters.projectKey }}`n    projectName: \${{ parameters.projectName }}`n    sources: \${{ parameters.sources }}`n    skipStage: $skipStage"
+                    $yaml += "- template: ../templates/stages/sca-sonarqube.yaml`n  parameters:`n    projectKey: '${{ parameters.projectKey }}'`n    projectName: '${{ parameters.projectName }}'`n    sources: '${{ parameters.sources }}'`n    skipStage: $skipStage"
                 }
                 "publish" {
-                    $yaml += "- template: ../templates/stages/publish-acr.yaml`n  parameters:`n    imageName: \${{ parameters.imageName }}`n    dockerRegistryServiceConnection: \${{ parameters.dockerRegistryServiceConnection }}`n    dockerRegistry: \${{ parameters.dockerRegistry }}`n    skipStage: $skipStage"
+                    $yaml += "- template: ../templates/stages/publish-acr.yaml`n  parameters:`n    imageName: '${{ parameters.imageName }}'`n    dockerRegistryServiceConnection: '${{ parameters.dockerRegistryServiceConnection }}'`n    dockerRegistry: '${{ parameters.dockerRegistry }}'`n    skipStage: $skipStage"
                 }
             }
         }
 
-        # Save profile YAML
+        # Save profile YAML (no hardcoded params section)
         Set-Content -Path $filePath -Value "stages:`n$($yaml -join "`n")"
         Write-Host "Generated $filePath"
     }
