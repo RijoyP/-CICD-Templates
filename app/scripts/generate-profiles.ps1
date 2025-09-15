@@ -1,6 +1,6 @@
 param(
-    [string]$TemplatesPath = ".\templates\stages",
-    [string]$ProfilesPath = ".\profiles"
+    [string]$TemplatesPath = ".app\templates\stages",
+    [string]$ProfilesPath = ".\app\profiles"
 )
 
 # Ensure profiles directory exists
