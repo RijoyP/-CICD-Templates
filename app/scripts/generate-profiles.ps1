@@ -90,7 +90,7 @@ foreach ($app in $appTypes) {
                     "  parameters:"
                 )
                 foreach ($param in (Get-StageParameters (Join-Path $TemplatesPath "publish-acr.yaml"))) {
-                    $yaml += "    $param: ${{ parameters.$param }}"
+                    $yaml += "    ${param}: " + '${{ parameters.' + $param + ' }}'
                 }
                 $yaml += "    skipStage: $skipStage"
             }
