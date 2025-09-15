@@ -13,7 +13,7 @@ steps:
   - task: PowerShell@2
     displayName: "Generate Profiles from Stage Templates"
     inputs:
-      filePath: "scripts/generate-profiles.ps1"
+      filePath: "app/scripts/generate-profiles.ps1"
 
   - script: git config user.email "rijoyp86.net@gmail.com" && git config user.name "DevOps Bot"
     displayName: "Set Git User"
