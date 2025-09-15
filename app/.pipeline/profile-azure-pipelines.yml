@@ -1,0 +1,25 @@
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - templates/stages/*
+
+pool:
+  vmImage: 'windows-latest'
+
+steps:
+  - task: PowerShell@2
+    displayName: "Generate Profiles from Stage Templates"
+    inputs:
+      filePath: "generate-profiles.ps1"
+
+  - script: git config user.email "rijoyp86.net@gmail.com" && git config user.name "DevOps Bot"
+    displayName: "Set Git User"
+
+  - script: |
+      git add profiles/*
+      git commit -m "Auto-update profiles from stage templates [skip ci]" || echo "No changes to commit"
+      git push origin main
+    displayName: "Commit & Push Updated Profiles"
