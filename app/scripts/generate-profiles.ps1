@@ -102,7 +102,7 @@ foreach ($app in $appTypes) {
                         "  parameters:"
                     )
                     foreach ($param in (Get-StageParameters $stageFile)) {
-                        $yaml += "    $param: ${{ parameters.$param }}"
+                        $yaml += "    ${param}: " + '${{ parameters.' + $param + ' }}'
                     }
                     $yaml += "    skipStage: $skipStage"
                 }
