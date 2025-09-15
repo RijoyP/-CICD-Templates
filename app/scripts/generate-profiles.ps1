@@ -1,5 +1,5 @@
 param(
-    [string]$TemplatesPath = ".app\templates\stages",
+    [string]$TemplatesPath = ".\app\templates\stages",
     [string]$ProfilesPath = ".\app\profiles"
 )
 
