@@ -1,2 +1,30 @@
 stages:
+- template: ../templates/stages/build-react.yaml
+  parameters:
+    applicationFolder: 'src/react'
+    dotnetVersion: '8.0.x'
+    nodeVersion: '18.x'
+    skipStage: true
 - template: ../templates/stages/linting-react.yaml
+  parameters:
+    applicationFolder: 'src/react'
+    skipStage: false
+- template: ../templates/stages/unit-tests-react.yaml
+  parameters:
+    applicationFolder: 'src/react'
+    unitTestProject: 'src/react/tests'
+    dotnetVersion: '8.0.x'
+    nodeVersion: '18.x'
+    skipStage: true
+- template: ../templates/stages/sca-sonarqube.yaml
+  parameters:
+    projectKey: 'react-sample'
+    projectName: 'react-sample'
+    sources: 'src/react'
+    skipStage: true
+- template: ../templates/stages/publish-acr.yaml
+  parameters:
+    imageName: 'react-sample'
+    dockerRegistryServiceConnection: 'my-acr-connection'
+    dockerRegistry: 'myacr.azurecr.io'
+    skipStage: true

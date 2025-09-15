@@ -1,5 +1,30 @@
 stages:
+- template: ../templates/stages/build-java.yaml
+  parameters:
+    applicationFolder: 'src/java'
+    dotnetVersion: '8.0.x'
+    nodeVersion: '18.x'
+    skipStage: true
 - template: ../templates/stages/linting-java.yaml
+  parameters:
+    applicationFolder: 'src/java'
+    skipStage: false
 - template: ../templates/stages/unit-tests-java.yaml
+  parameters:
+    applicationFolder: 'src/java'
+    unitTestProject: 'src/java/tests'
+    dotnetVersion: '8.0.x'
+    nodeVersion: '18.x'
+    skipStage: false
 - template: ../templates/stages/sca-sonarqube.yaml
+  parameters:
+    projectKey: 'java-sample'
+    projectName: 'java-sample'
+    sources: 'src/java'
+    skipStage: false
 - template: ../templates/stages/publish-acr.yaml
+  parameters:
+    imageName: 'java-sample'
+    dockerRegistryServiceConnection: 'my-acr-connection'
+    dockerRegistry: 'myacr.azurecr.io'
+    skipStage: false
