@@ -126,7 +126,7 @@ foreach ($app in $appTypes) {
 Write-Host "All profiles generated successfully."
 
 
-$ProfilesPath=".\app"
+$ProfilesPath=".\app\profiles"
 
 # Path for README
 $readmePath = Join-Path $ProfilesPath "README.md"
