@@ -1,30 +1,42 @@
+parameters:
+  applicationFolder: ''
+  dotnetVersion: ''
+  nodeVersion: ''
+  unitTestProject: ''
+  projectKey: ''
+  projectName: ''
+  sources: ''
+  imageName: ''
+  dockerRegistryServiceConnection: ''
+  dockerRegistry: ''
+
 stages:
 - template: ../templates/stages/build-react.yaml
   parameters:
-    applicationFolder: 'src/react'
-    dotnetVersion: '8.0.x'
-    nodeVersion: '18.x'
+    applicationFolder: ''
+    dotnetVersion: ''
+    nodeVersion: ''
     skipStage: true
 - template: ../templates/stages/linting-react.yaml
   parameters:
-    applicationFolder: 'src/react'
+    applicationFolder: ''
     skipStage: true
 - template: ../templates/stages/unit-tests-react.yaml
   parameters:
-    applicationFolder: 'src/react'
-    unitTestProject: 'src/react/tests'
-    dotnetVersion: '8.0.x'
-    nodeVersion: '18.x'
+    applicationFolder: ''
+    unitTestProject: ''
+    dotnetVersion: ''
+    nodeVersion: ''
     skipStage: false
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
-    projectKey: 'react-sample'
-    projectName: 'react-sample'
-    sources: 'src/react'
+    projectKey: ''
+    projectName: ''
+    sources: ''
     skipStage: true
 - template: ../templates/stages/publish-acr.yaml
   parameters:
-    imageName: 'react-sample'
-    dockerRegistryServiceConnection: 'my-acr-connection'
-    dockerRegistry: 'myacr.azurecr.io'
+    imageName: ''
+    dockerRegistryServiceConnection: ''
+    dockerRegistry: ''
     skipStage: true

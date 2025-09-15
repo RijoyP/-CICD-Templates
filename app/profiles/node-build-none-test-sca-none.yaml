@@ -1,30 +1,42 @@
+parameters:
+  applicationFolder: ''
+  dotnetVersion: ''
+  nodeVersion: ''
+  unitTestProject: ''
+  projectKey: ''
+  projectName: ''
+  sources: ''
+  imageName: ''
+  dockerRegistryServiceConnection: ''
+  dockerRegistry: ''
+
 stages:
 - template: ../templates/stages/build-node.yaml
   parameters:
-    applicationFolder: 'src/node'
-    dotnetVersion: '8.0.x'
-    nodeVersion: '18.x'
+    applicationFolder: ''
+    dotnetVersion: ''
+    nodeVersion: ''
     skipStage: false
 - template: ../templates/stages/linting-node.yaml
   parameters:
-    applicationFolder: 'src/node'
+    applicationFolder: ''
     skipStage: true
 - template: ../templates/stages/unit-tests-node.yaml
   parameters:
-    applicationFolder: 'src/node'
-    unitTestProject: 'src/node/tests'
-    dotnetVersion: '8.0.x'
-    nodeVersion: '18.x'
+    applicationFolder: ''
+    unitTestProject: ''
+    dotnetVersion: ''
+    nodeVersion: ''
     skipStage: false
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
-    projectKey: 'node-sample'
-    projectName: 'node-sample'
-    sources: 'src/node'
+    projectKey: ''
+    projectName: ''
+    sources: ''
     skipStage: false
 - template: ../templates/stages/publish-acr.yaml
   parameters:
-    imageName: 'node-sample'
-    dockerRegistryServiceConnection: 'my-acr-connection'
-    dockerRegistry: 'myacr.azurecr.io'
+    imageName: ''
+    dockerRegistryServiceConnection: ''
+    dockerRegistry: ''
     skipStage: true
