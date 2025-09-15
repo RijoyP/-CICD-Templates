@@ -18,6 +18,7 @@ function Get-StageParameters($stageFile) {
             if ($insideParams -and $line -match "^\s+[a-zA-Z0-9]+:") {
                 $paramName = $line.Trim().Split(":")[0]
                 $params += $paramName
+                Write-Host $paramName
             }
             elseif ($insideParams -and $line.Trim() -eq "") {
                 break
@@ -42,6 +43,7 @@ foreach ($app in $appTypes) {
         else {
             $stageFile = Join-Path $TemplatesPath "$stage-$app.yaml"
         }
+        Write-Host $stageFile
         $allParams += Get-StageParameters $stageFile
     }
     $allParams = $allParams | Sort-Object -Unique
