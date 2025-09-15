@@ -1,40 +1,32 @@
 parameters:
-  applicationFolder: ''
-  dotnetVersion: ''
-  nodeVersion: ''
-  unitTestProject: ''
-  projectKey: ''
-  projectName: ''
-  sources: ''
-  imageName: ''
-  dockerRegistryServiceConnection: ''
-  dockerRegistry: ''
+  default: ''
+  type: ''
 - template: ../templates/stages/build-react.yaml
   parameters:
-    applicationFolder: ${{ parameters.applicationFolder }}
-    dotnetVersion: ${{ parameters.dotnetVersion }}
-    nodeVersion: ${{ parameters.nodeVersion }}
+    type: ${{ parameters.type }}
+    default: ${{ parameters.default }}
+    type: ${{ parameters.type }}
+    default: ${{ parameters.default }}
+    type: ${{ parameters.type }}
+    default: ${{ parameters.default }}
     skipStage: false
 - template: ../templates/stages/linting-react.yaml
   parameters:
-    applicationFolder: ${{ parameters.applicationFolder }}
-    skipStage: true
-- template: ../templates/stages/unit-tests-react.yaml
-  parameters:
-    applicationFolder: ${{ parameters.applicationFolder }}
-    unitTestProject: ${{ parameters.unitTestProject }}
-    dotnetVersion: ${{ parameters.dotnetVersion }}
-    nodeVersion: ${{ parameters.nodeVersion }}
+    type: ${{ parameters.type }}
+    default: ${{ parameters.default }}
     skipStage: true
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
-    projectKey: ${{ parameters.projectKey }}
-    projectName: ${{ parameters.projectName }}
-    sources: ${{ parameters.sources }}
+    type: ${{ parameters.type }}
+    type: ${{ parameters.type }}
+    type: ${{ parameters.type }}
+    default: ${{ parameters.default }}
+    type: ${{ parameters.type }}
+    default: ${{ parameters.default }}
     skipStage: true
 - template: ../templates/stages/publish-acr.yaml
   parameters:
-    imageName: ${{ parameters.imageName }}
-    dockerRegistryServiceConnection: ${{ parameters.dockerRegistryServiceConnection }}
-    dockerRegistry: ${{ parameters.dockerRegistry }}
+    type: ${{ parameters.type }}
+    type: ${{ parameters.type }}
+    type: ${{ parameters.type }}
     skipStage: true
