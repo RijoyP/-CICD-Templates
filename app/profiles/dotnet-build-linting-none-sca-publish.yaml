@@ -1,30 +1,51 @@
 parameters:
-  default: ''
-  type: ''
+  applicationFolder: ''
+  dockerRegistry: ''
+  dockerRegistryServiceConnection: ''
+  dotnetVersion: ''
+  Found parameter: applicationFolder: ''
+  Found parameter: dockerRegistry: ''
+  Found parameter: dockerRegistryServiceConnection: ''
+  Found parameter: dotnetVersion: ''
+  Found parameter: imageName: ''
+  Found parameter: projectKey: ''
+  Found parameter: projectName: ''
+  Found parameter: skipStage: ''
+  Found parameter: sources: ''
+  imageName: ''
+  projectKey: ''
+  projectName: ''
+  skipStage: ''
+  sources: ''
 - template: ../templates/stages/build-dotnet.yaml
   parameters:
-    type: ${{ parameters.type }}
-    default: ${{ parameters.default }}
-    type: ${{ parameters.type }}
-    default: ${{ parameters.default }}
-    type: ${{ parameters.type }}
-    default: ${{ parameters.default }}
+    Found parameter: applicationFolder: ${{ parameters.Found parameter: applicationFolder }}
+    Found parameter: dotnetVersion: ${{ parameters.Found parameter: dotnetVersion }}
+    Found parameter: skipStage: ${{ parameters.Found parameter: skipStage }}
+    applicationFolder: ${{ parameters.applicationFolder }}
+    dotnetVersion: ${{ parameters.dotnetVersion }}
+    skipStage: ${{ parameters.skipStage }}
     skipStage: false
 - template: ../templates/stages/linting-dotnet.yaml
   parameters:
     skipStage: false
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
-    type: ${{ parameters.type }}
-    type: ${{ parameters.type }}
-    type: ${{ parameters.type }}
-    default: ${{ parameters.default }}
-    type: ${{ parameters.type }}
-    default: ${{ parameters.default }}
+    Found parameter: projectKey: ${{ parameters.Found parameter: projectKey }}
+    Found parameter: projectName: ${{ parameters.Found parameter: projectName }}
+    Found parameter: sources: ${{ parameters.Found parameter: sources }}
+    Found parameter: skipStage: ${{ parameters.Found parameter: skipStage }}
+    projectKey: ${{ parameters.projectKey }}
+    projectName: ${{ parameters.projectName }}
+    sources: ${{ parameters.sources }}
+    skipStage: ${{ parameters.skipStage }}
     skipStage: false
 - template: ../templates/stages/publish-acr.yaml
   parameters:
-    type: ${{ parameters.type }}
-    type: ${{ parameters.type }}
-    type: ${{ parameters.type }}
+    Found parameter: imageName: ${{ parameters.Found parameter: imageName }}
+    Found parameter: dockerRegistryServiceConnection: ${{ parameters.Found parameter: dockerRegistryServiceConnection }}
+    Found parameter: dockerRegistry: ${{ parameters.Found parameter: dockerRegistry }}
+    imageName: ${{ parameters.imageName }}
+    dockerRegistryServiceConnection: ${{ parameters.dockerRegistryServiceConnection }}
+    dockerRegistry: ${{ parameters.dockerRegistry }}
     skipStage: false
