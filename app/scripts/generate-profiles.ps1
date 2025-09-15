@@ -8,8 +8,43 @@ if (-not (Test-Path $ProfilesPath)) { New-Item -ItemType Directory -Path $Profil
 $stageOrder = @("build","linting","test","sca","publish")
 $appTypes = @("react","dotnet","java","node")
 
+function Get-StageParameters($stageFile) {
+    $params = @()
+    if (Test-Path $stageFile) {
+        $lines = Get-Content $stageFile
+        $insideParams = $false
+        foreach ($line in $lines) {
+            if ($line.Trim() -match "^parameters:") { $insideParams = $true; continue }
+            if ($insideParams -and $line -match "^\s+[a-zA-Z0-9]+:") {
+                $paramName = $line.Trim().Split(":")[0]
+                $params += $paramName
+            }
+            elseif ($insideParams -and $line.Trim() -eq "") {
+                break
+            }
+        }
+    }
+    return $params
+}
+
 foreach ($app in $appTypes) {
     Write-Host "Generating profiles for $app..."
+
+    # Collect all possible parameters from stage templates for this app
+    $allParams = @()
+    foreach ($stage in $stageOrder) {
+        if ($stage -eq "sca") {
+            $stageFile = Join-Path $TemplatesPath "sca-sonarqube.yaml"
+        }
+        elseif ($stage -eq "publish") {
+            $stageFile = Join-Path $TemplatesPath "publish-acr.yaml"
+        }
+        else {
+            $stageFile = Join-Path $TemplatesPath "$stage-$app.yaml"
+        }
+        $allParams += Get-StageParameters $stageFile
+    }
+    $allParams = $allParams | Sort-Object -Unique
 
     for ($i=0; $i -lt [math]::Pow(2, $stageOrder.Count); $i++) {
         $flags = [Convert]::ToString($i,2).PadLeft($stageOrder.Count,'0').ToCharArray()
@@ -25,79 +60,53 @@ foreach ($app in $appTypes) {
         $fileName = ($fileNameParts -join "-") + ".yaml"
         $filePath = Join-Path $ProfilesPath $fileName
 
-        # Parameters section for profile
-        $paramsSection = @(
-            "parameters:"
-            "  applicationFolder: ''"
-            "  dotnetVersion: ''"
-            "  nodeVersion: ''"
-            "  unitTestProject: ''"
-            "  projectKey: ''"
-            "  projectName: ''"
-            "  sources: ''"
-            "  imageName: ''"
-            "  dockerRegistryServiceConnection: ''"
-            "  dockerRegistry: ''"
-        )
+        # Parameters section
+        $paramsSection = @("parameters:")
+        foreach ($param in $allParams) {
+            $paramsSection += "  $param: ''"
+        }
 
+        # Stage YAML
         $yaml = @()
         foreach ($stage in $stageOrder) {
             $skipStage = if ($combo[$stage]) { "false" } else { "true" }
 
-            switch ($stage) {
-                "build" {
-                    $yaml += @(
-                        '- template: ../templates/stages/build-' + $app + '.yaml'
-                        '  parameters:'
-                        '    applicationFolder: ${{ parameters.applicationFolder }}'
-                        '    dotnetVersion: ${{ parameters.dotnetVersion }}'
-                        '    nodeVersion: ${{ parameters.nodeVersion }}'
-                        '    skipStage: ' + $skipStage
-                    )
+            if ($stage -eq "sca") {
+                $yaml += @(
+                    "- template: ../templates/stages/sca-sonarqube.yaml"
+                    "  parameters:"
+                )
+                foreach ($param in (Get-StageParameters (Join-Path $TemplatesPath "sca-sonarqube.yaml"))) {
+                    $yaml += "    $param: ${{ parameters.$param }}"
                 }
-                "linting" {
-                    $yaml += @(
-                        '- template: ../templates/stages/linting-' + $app + '.yaml'
-                        '  parameters:'
-                        '    applicationFolder: ${{ parameters.applicationFolder }}'
-                        '    skipStage: ' + $skipStage
-                    )
+                $yaml += "    skipStage: $skipStage"
+            }
+            elseif ($stage -eq "publish") {
+                $yaml += @(
+                    "- template: ../templates/stages/publish-acr.yaml"
+                    "  parameters:"
+                )
+                foreach ($param in (Get-StageParameters (Join-Path $TemplatesPath "publish-acr.yaml"))) {
+                    $yaml += "    $param: ${{ parameters.$param }}"
                 }
-                "test" {
+                $yaml += "    skipStage: $skipStage"
+            }
+            else {
+                $stageFile = Join-Path $TemplatesPath "$stage-$app.yaml"
+                if (Test-Path $stageFile) {
                     $yaml += @(
-                        '- template: ../templates/stages/unit-tests-' + $app + '.yaml'
-                        '  parameters:'
-                        '    applicationFolder: ${{ parameters.applicationFolder }}'
-                        '    unitTestProject: ${{ parameters.unitTestProject }}'
-                        '    dotnetVersion: ${{ parameters.dotnetVersion }}'
-                        '    nodeVersion: ${{ parameters.nodeVersion }}'
-                        '    skipStage: ' + $skipStage
+                        "- template: ../templates/stages/$stage-$app.yaml"
+                        "  parameters:"
                     )
-                }
-                "sca" {
-                    $yaml += @(
-                        '- template: ../templates/stages/sca-sonarqube.yaml'
-                        '  parameters:'
-                        '    projectKey: ${{ parameters.projectKey }}'
-                        '    projectName: ${{ parameters.projectName }}'
-                        '    sources: ${{ parameters.sources }}'
-                        '    skipStage: ' + $skipStage
-                    )
-                }
-                "publish" {
-                    $yaml += @(
-                        '- template: ../templates/stages/publish-acr.yaml'
-                        '  parameters:'
-                        '    imageName: ${{ parameters.imageName }}'
-                        '    dockerRegistryServiceConnection: ${{ parameters.dockerRegistryServiceConnection }}'
-                        '    dockerRegistry: ${{ parameters.dockerRegistry }}'
-                        '    skipStage: ' + $skipStage
-                    )
+                    foreach ($param in (Get-StageParameters $stageFile)) {
+                        $yaml += "    $param: ${{ parameters.$param }}"
+                    }
+                    $yaml += "    skipStage: $skipStage"
                 }
             }
         }
 
-        # Write profile YAML with parameters section at top
+        # Write profile YAML
         Set-Content -Path $filePath -Value ($paramsSection + $yaml -join "`n")
         Write-Host "Generated $filePath"
     }
