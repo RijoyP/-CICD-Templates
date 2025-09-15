@@ -1,0 +1,3 @@
+stages:
+- template: ../templates/stages/build-node.yaml
+- template: ../templates/stages/linting-node.yaml

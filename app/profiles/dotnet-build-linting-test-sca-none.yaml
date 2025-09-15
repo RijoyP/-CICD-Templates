@@ -1,0 +1,5 @@
+stages:
+- template: ../templates/stages/build-dotnet.yaml
+- template: ../templates/stages/linting-dotnet.yaml
+- template: ../templates/stages/unit-tests-dotnet.yaml
+- template: ../templates/stages/sca-sonarqube.yaml

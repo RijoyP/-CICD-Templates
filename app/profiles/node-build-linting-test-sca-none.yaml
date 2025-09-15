@@ -1,0 +1,5 @@
+stages:
+- template: ../templates/stages/build-node.yaml
+- template: ../templates/stages/linting-node.yaml
+- template: ../templates/stages/unit-tests-node.yaml
+- template: ../templates/stages/sca-sonarqube.yaml

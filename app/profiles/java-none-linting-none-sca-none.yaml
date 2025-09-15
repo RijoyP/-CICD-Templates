@@ -1,0 +1,3 @@
+stages:
+- template: ../templates/stages/linting-java.yaml
+- template: ../templates/stages/sca-sonarqube.yaml

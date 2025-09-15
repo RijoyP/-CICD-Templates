@@ -1,0 +1,3 @@
+stages:
+- template: ../templates/stages/linting-dotnet.yaml
+- template: ../templates/stages/publish-acr.yaml

@@ -1,0 +1,3 @@
+stages:
+- template: ../templates/stages/unit-tests-java.yaml
+- template: ../templates/stages/publish-acr.yaml

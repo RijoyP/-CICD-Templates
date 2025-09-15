@@ -1,0 +1,2 @@
+stages:
+- template: ../templates/stages/unit-tests-dotnet.yaml

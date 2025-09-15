@@ -1,0 +1,4 @@
+stages:
+- template: ../templates/stages/build-react.yaml
+- template: ../templates/stages/linting-react.yaml
+- template: ../templates/stages/publish-acr.yaml

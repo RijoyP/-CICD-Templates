@@ -1,0 +1,4 @@
+stages:
+- template: ../templates/stages/build-dotnet.yaml
+- template: ../templates/stages/unit-tests-dotnet.yaml
+- template: ../templates/stages/publish-acr.yaml

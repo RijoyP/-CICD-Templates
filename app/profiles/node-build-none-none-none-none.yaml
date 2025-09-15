@@ -1,0 +1,2 @@
+stages:
+- template: ../templates/stages/build-node.yaml

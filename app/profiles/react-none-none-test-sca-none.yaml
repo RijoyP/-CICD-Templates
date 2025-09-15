@@ -1,0 +1,3 @@
+stages:
+- template: ../templates/stages/unit-tests-react.yaml
+- template: ../templates/stages/sca-sonarqube.yaml
