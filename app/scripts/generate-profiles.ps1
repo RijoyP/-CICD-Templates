@@ -65,6 +65,10 @@ foreach ($app in $appTypes) {
         # Parameters section
         $paramsSection = @("parameters:")
         foreach ($param in $allParams) {
+            Write-Output $param
+            Write-Host $param
+            Write-Host "##vso[task.logissue type=warning] Generating profiles for $param..."
+            Write-Host "##vso[task.logissue type=log] Generating profiles for $param..."
             $paramsSection += "  $param: ''"
         }
 
