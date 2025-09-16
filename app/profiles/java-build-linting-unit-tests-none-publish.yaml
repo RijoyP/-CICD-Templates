@@ -14,11 +14,8 @@ stages:
   parameters:
 - template: ../templates/stages/unit-tests-java.yaml
   parameters:
-- template: ../templates/stages/sca-sonarqube.yaml
-  parameters:
-    projectKey: ${{ parameters.projectKey }}
-    projectName: ${{ parameters.projectName }}
-    sources: ${{ parameters.sources }}
+- template: ../templates/stages/sca-none.yaml
+  parameters: {}
 - template: ../templates/stages/publish-acr.yaml
   parameters:
     applicationFilePath: ${{ parameters.applicationFilePath }}

@@ -9,24 +9,13 @@ parameters:
   serviceConnection: ''
   sources: ''
 stages:
-- template: ../templates/stages/build-node.yaml
-  parameters:
-    nodeVersion: ${{ parameters.nodeVersion }}
-- template: ../templates/stages/linting-node.yaml
-  parameters:
-    nodeVersion: ${{ parameters.nodeVersion }}
-- template: ../templates/stages/unit-tests-node.yaml
-  parameters:
-    nodeVersion: ${{ parameters.nodeVersion }}
-- template: ../templates/stages/sca-sonarqube.yaml
-  parameters:
-    projectKey: ${{ parameters.projectKey }}
-    projectName: ${{ parameters.projectName }}
-    sources: ${{ parameters.sources }}
-- template: ../templates/stages/publish-acr.yaml
-  parameters:
-    applicationFilePath: ${{ parameters.applicationFilePath }}
-    serviceConnection: ${{ parameters.serviceConnection }}
-    acrRepository: ${{ parameters.acrRepository }}
-    imageTag: ${{ parameters.imageTag }}
-    acrRegistry: ${{ parameters.acrRegistry }}
+- template: ../templates/stages/build-none.yaml
+  parameters: {}
+- template: ../templates/stages/linting-none.yaml
+  parameters: {}
+- template: ../templates/stages/unit-tests-none.yaml
+  parameters: {}
+- template: ../templates/stages/sca-none.yaml
+  parameters: {}
+- template: ../templates/stages/publish-none.yaml
+  parameters: {}

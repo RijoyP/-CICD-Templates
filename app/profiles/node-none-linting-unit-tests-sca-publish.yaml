@@ -9,9 +9,8 @@ parameters:
   serviceConnection: ''
   sources: ''
 stages:
-- template: ../templates/stages/build-node.yaml
-  parameters:
-    nodeVersion: ${{ parameters.nodeVersion }}
+- template: ../templates/stages/build-none.yaml
+  parameters: {}
 - template: ../templates/stages/linting-node.yaml
   parameters:
     nodeVersion: ${{ parameters.nodeVersion }}

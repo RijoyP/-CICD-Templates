@@ -15,9 +15,8 @@ stages:
 - template: ../templates/stages/linting-node.yaml
   parameters:
     nodeVersion: ${{ parameters.nodeVersion }}
-- template: ../templates/stages/unit-tests-node.yaml
-  parameters:
-    nodeVersion: ${{ parameters.nodeVersion }}
+- template: ../templates/stages/unit-tests-none.yaml
+  parameters: {}
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
     projectKey: ${{ parameters.projectKey }}

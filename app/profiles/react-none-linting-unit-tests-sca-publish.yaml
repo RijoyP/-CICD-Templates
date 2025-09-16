@@ -10,10 +10,8 @@ parameters:
   serviceConnection: ''
   sources: ''
 stages:
-- template: ../templates/stages/build-react.yaml
-  parameters:
-    applicationFolder: ${{ parameters.applicationFolder }}
-    nodeVersion: ${{ parameters.nodeVersion }}
+- template: ../templates/stages/build-none.yaml
+  parameters: {}
 - template: ../templates/stages/linting-react.yaml
   parameters:
     nodeVersion: ${{ parameters.nodeVersion }}

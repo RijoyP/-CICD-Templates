@@ -10,10 +10,10 @@ parameters:
 stages:
 - template: ../templates/stages/build-java.yaml
   parameters:
-- template: ../templates/stages/linting-java.yaml
-  parameters:
-- template: ../templates/stages/unit-tests-java.yaml
-  parameters:
+- template: ../templates/stages/linting-none.yaml
+  parameters: {}
+- template: ../templates/stages/unit-tests-none.yaml
+  parameters: {}
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
     projectKey: ${{ parameters.projectKey }}

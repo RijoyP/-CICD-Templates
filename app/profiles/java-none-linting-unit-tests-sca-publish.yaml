@@ -8,8 +8,8 @@ parameters:
   serviceConnection: ''
   sources: ''
 stages:
-- template: ../templates/stages/build-java.yaml
-  parameters:
+- template: ../templates/stages/build-none.yaml
+  parameters: {}
 - template: ../templates/stages/linting-java.yaml
   parameters:
 - template: ../templates/stages/unit-tests-java.yaml

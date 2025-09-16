@@ -11,10 +11,8 @@ parameters:
   serviceConnection: ''
   sources: ''
 stages:
-- template: ../templates/stages/build-dotnet.yaml
-  parameters:
-    applicationFolder: ${{ parameters.applicationFolder }}
-    dotnetVersion: ${{ parameters.dotnetVersion }}
+- template: ../templates/stages/build-none.yaml
+  parameters: {}
 - template: ../templates/stages/linting-dotnet.yaml
   parameters:
 - template: ../templates/stages/unit-tests-dotnet.yaml

@@ -14,9 +14,8 @@ stages:
   parameters:
     applicationFolder: ${{ parameters.applicationFolder }}
     nodeVersion: ${{ parameters.nodeVersion }}
-- template: ../templates/stages/linting-react.yaml
-  parameters:
-    nodeVersion: ${{ parameters.nodeVersion }}
+- template: ../templates/stages/linting-none.yaml
+  parameters: {}
 - template: ../templates/stages/unit-tests-react.yaml
   parameters:
     nodeVersion: ${{ parameters.nodeVersion }}
@@ -25,10 +24,5 @@ stages:
     projectKey: ${{ parameters.projectKey }}
     projectName: ${{ parameters.projectName }}
     sources: ${{ parameters.sources }}
-- template: ../templates/stages/publish-acr.yaml
-  parameters:
-    applicationFilePath: ${{ parameters.applicationFilePath }}
-    serviceConnection: ${{ parameters.serviceConnection }}
-    acrRepository: ${{ parameters.acrRepository }}
-    imageTag: ${{ parameters.imageTag }}
-    acrRegistry: ${{ parameters.acrRegistry }}
+- template: ../templates/stages/publish-none.yaml
+  parameters: {}
