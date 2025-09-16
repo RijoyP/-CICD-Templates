@@ -5,9 +5,7 @@ parameters:
     type: string
   - name: dockerRegistry
     type: string
-  - name: skipStage
-    type: boolean
-    default: false
+
 
 stages:
   - stage: Publish
