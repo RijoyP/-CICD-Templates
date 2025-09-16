@@ -21,6 +21,7 @@ parameters:
 - template: ../templates/stages/unit-tests-dotnet.yaml
   parameters:
     buildConfiguration: ${{ parameters.buildConfiguration }}
+    skipStage: ${{ parameters.skipStage }}
     skipStage: false
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
