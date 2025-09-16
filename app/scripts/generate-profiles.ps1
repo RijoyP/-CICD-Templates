@@ -1,12 +1,14 @@
 param(
     [string]$TemplatesPath = ".\app\templates\stages",
-    [string]$ProfilesPath = ".\app\profiles"
+    [string]$ProfilesPath  = ".\app\profiles"
 )
 
-if (-not (Test-Path $ProfilesPath)) { New-Item -ItemType Directory -Path $ProfilesPath | Out-Null }
+if (-not (Test-Path $ProfilesPath)) {
+    New-Item -ItemType Directory -Path $ProfilesPath | Out-Null
+}
 
 $stageOrder = @("build","linting","unit-tests","sca","publish")
-$appTypes = @("react","dotnet","java","node")
+$appTypes   = @("react","dotnet","java","node")
 
 function Get-StageParameters($stageFile) {
     $params = @()
@@ -14,19 +16,18 @@ function Get-StageParameters($stageFile) {
         $lines = Get-Content $stageFile
         $insideParams = $false
         foreach ($line in $lines) {
-            if ($line.Trim() -match "^parameters:") { 
+            if ($line.Trim() -match "^parameters:") {
                 $insideParams = $true
-                continue 
+                continue
             }
             if ($insideParams) {
                 # Match "- name: something"
                 if ($line.Trim() -match "^- name:\s*(\w+)") {
                     $paramName = $Matches[1]
-                    $params += $paramName
-                    # Remove or comment this line:
-                    # Write-Host "Found parameter: $paramName"
+                    if ($paramName -ne "skipStage") { # exclude skipStage
+                        $params += $paramName
+                    }
                 }
-                # Stop if we reach a new section
                 elseif ($line.Trim() -match "^(stages:|jobs:|- template:)") {
                     break
                 }
@@ -37,7 +38,7 @@ function Get-StageParameters($stageFile) {
 }
 
 foreach ($app in $appTypes) {
-    Write-Output "Generating profiles for $app..."
+    Write-Output "🔹 Generating profiles for $app..."
    
     # Collect all possible parameters from stage templates for this app
     $allParams = @()
@@ -51,11 +52,13 @@ foreach ($app in $appTypes) {
         else {
             $stageFile = Join-Path $TemplatesPath "$stage-$app.yaml"
         }
-        Write-Output $stageFile
-        $allParams += Get-StageParameters $stageFile
+        if (Test-Path $stageFile) {
+            $allParams += Get-StageParameters $stageFile
+        }
     }
     $allParams = $allParams | Sort-Object -Unique
 
+    # Generate all combinations of stage inclusion/exclusion
     for ($i=0; $i -lt [math]::Pow(2, $stageOrder.Count); $i++) {
         $flags = [Convert]::ToString($i,2).PadLeft($stageOrder.Count,'0').ToCharArray()
         $combo = @{}
@@ -73,7 +76,6 @@ foreach ($app in $appTypes) {
         # Parameters section
         $paramsSection = @("parameters:")
         foreach ($param in $allParams) {
-            Write-Host $param
             $paramsSection += "  ${param}: ''"
         }
 
@@ -119,19 +121,17 @@ foreach ($app in $appTypes) {
 
         # Write profile YAML
         Set-Content -Path $filePath -Value ($paramsSection + $yaml -join "`n")
-        Write-Host "Generated $filePath"
+        Write-Output "✅ Generated $filePath"
     }
 }
 
-Write-Host "All profiles generated successfully."
+Write-Output "🎉 All profiles generated successfully."
 
+# -----------------------
+# README Generation
+# -----------------------
 
-$ProfilesPath=".\app\profiles"
-
-# Path for README
 $readmePath = Join-Path $ProfilesPath "README.md"
-
-# Start README
 $readmeContent = @()
 $readmeContent += "# Azure DevOps Deployment Profiles"
 $readmeContent += ""
@@ -140,16 +140,18 @@ $readmeContent += ""
 $readmeContent += "| Profile | Build | Linting | Unit Test | SCA | Publish |"
 $readmeContent += "|---------|-------|---------|-----------|-----|---------|"
 
-# Loop through all YAML profiles in the Profiles folder
 Get-ChildItem -Path $ProfilesPath -Filter "*.yaml" | Sort-Object Name | ForEach-Object {
     $fileName = $_.Name
     $stages = $fileName -replace "\.yaml$", "" -split "-"
     $app = $stages[0]
     $stageFlags = $stages[1..($stages.Length-1)]
-    $readmeContent += "| $fileName | " + ($stageFlags -join " | ") + " |"
+
+    $symbols = foreach ($s in $stageFlags) {
+        if ($s -eq "none") { "❌" } else { "✅" }
+    }
+
+    $readmeContent += "| $fileName | " + ($symbols -join " | ") + " |"
 }
 
-# Write README
 Set-Content -Path $readmePath -Value ($readmeContent -join "`n")
-Write-Host "✅ README generated at $readmePath"
-
+Write-Output "📘 README generated at $readmePath"
