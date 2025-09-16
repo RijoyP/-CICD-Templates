@@ -6,9 +6,6 @@ parameters:
   - name: sources
     type: string
     default: "."
-  - name: skipStage
-    type: boolean
-    default: false
 
 stages:
 - stage: SCA
@@ -19,10 +16,6 @@ stages:
     pool:
       vmImage: "ubuntu-latest"
     steps:
-      - ${{ if eq(parameters.skipStage, true) }}:
-        - script: echo "SCA Stage Skipped"
-          displayName: "Stage Skipped"
-      - ${{ if eq(parameters.skipStage, false) }}:
         - task: SonarCloudPrepare@1
           inputs:
             SonarCloud: "my-sonar-service-connection"
