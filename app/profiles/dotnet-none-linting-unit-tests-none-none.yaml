@@ -35,4 +35,5 @@ parameters:
     imageName: ${{ parameters.imageName }}
     dockerRegistryServiceConnection: ${{ parameters.dockerRegistryServiceConnection }}
     dockerRegistry: ${{ parameters.dockerRegistry }}
+    skipStage: ${{ parameters.skipStage }}
     skipStage: true
