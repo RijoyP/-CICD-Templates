@@ -15,7 +15,6 @@ stages:
   parameters:
     applicationFolder: ${{ parameters.applicationFolder }}
     nodeVersion: ${{ parameters.nodeVersion }}
-    skipStage: ${{ parameters.skipStage }}
     skipStage: false
 - template: ../templates/stages/linting-react.yaml
   parameters:

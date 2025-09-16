@@ -16,7 +16,6 @@ stages:
   parameters:
     applicationFolder: ${{ parameters.applicationFolder }}
     dotnetVersion: ${{ parameters.dotnetVersion }}
-    skipStage: ${{ parameters.skipStage }}
     skipStage: false
 - template: ../templates/stages/linting-dotnet.yaml
   parameters:
