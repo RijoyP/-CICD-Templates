@@ -13,3 +13,4 @@ stages:
         steps:
           - script: dotnet format --verify-no-changes
             displayName: "Run dotnet format (linting)"
+            workingDirectory: ${{parameters.applicationFolder}}
