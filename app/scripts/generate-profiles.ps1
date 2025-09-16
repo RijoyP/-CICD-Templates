@@ -6,7 +6,7 @@ param(
 if (-not (Test-Path $ProfilesPath)) { New-Item -ItemType Directory -Path $ProfilesPath | Out-Null }
 
 $stageOrder = @("build","linting","unit-tests","sca","publish")
-$appTypes = @("react","dotnet","java","node")
+$appTypes = @("react","dotnet","java","node", "none")
 
 function Get-StageParameters($stageFile) {
     $params =  @()
@@ -99,7 +99,10 @@ foreach ($app in $appTypes) {
                 }
             }
             else {
+                Write-Host "Stage $stage"
+                Write-Host "App $app"
                 $stageFile = Join-Path $TemplatesPath "$stage-$app.yaml"
+                Write-Host "Stage File $stageFile"
                 if (Test-Path $stageFile) {
                     $yaml += @(
                         "- template: ../templates/stages/$stage-$app.yaml"
