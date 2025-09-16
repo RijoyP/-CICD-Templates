@@ -5,9 +5,6 @@ parameters:
   - name: nodeVersion
     type: string
     default: "18.x"
-  - name: skipStage
-    type: boolean
-    default: false
 
 stages:
 - stage: Build
@@ -18,10 +15,6 @@ stages:
     pool:
       vmImage: "ubuntu-latest"
     steps:
-      - ${{ if eq(parameters.skipStage, true) }}:
-        - script: echo "React Build Stage Skipped"
-          displayName: "Stage Skipped"
-      - ${{ if eq(parameters.skipStage, false) }}:
         - task: UseNode@1
           inputs:
             version: ${{ parameters.nodeVersion }}
