@@ -80,8 +80,6 @@ foreach ($app in $appTypes) {
         # Stage YAML
         $yaml = @("stages:")
         foreach ($stage in $stageOrder) {
-            $skipStage = if ($combo[$stage]) { "false" } else { "true" }
-
             if ($stage -eq "sca") {
                 $yaml += @(
                     "- template: ../templates/stages/sca-sonarqube.yaml"
@@ -90,7 +88,6 @@ foreach ($app in $appTypes) {
                 foreach ($param in (Get-StageParameters (Join-Path $TemplatesPath "sca-sonarqube.yaml"))) {
                     $yaml += "    ${param}: " + '${{ parameters.' + $param + ' }}'
                 }
-                $yaml += "    skipStage: $skipStage"
             }
             elseif ($stage -eq "publish") {
                 $yaml += @(
@@ -100,7 +97,6 @@ foreach ($app in $appTypes) {
                 foreach ($param in (Get-StageParameters (Join-Path $TemplatesPath "publish-acr.yaml"))) {
                     $yaml += "    ${param}: " + '${{ parameters.' + $param + ' }}'
                 }
-                $yaml += "    skipStage: $skipStage"
             }
             else {
                 $stageFile = Join-Path $TemplatesPath "$stage-$app.yaml"
@@ -112,7 +108,6 @@ foreach ($app in $appTypes) {
                     foreach ($param in (Get-StageParameters $stageFile)) {
                         $yaml += "    ${param}: " + '${{ parameters.' + $param + ' }}'
                     }
-                    $yaml += "    skipStage: $skipStage"
                 }
             }
         }
