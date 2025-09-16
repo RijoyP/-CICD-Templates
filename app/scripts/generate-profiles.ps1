@@ -37,7 +37,7 @@ function Get-StageParameters($stageFile) {
 }
 
 foreach ($app in $appTypes) {
-    Write-Host "Generating profiles for $app..."
+    Write-Host "Generating profiles for $app"
    
     # Collect all possible parameters from stage templates for this app
     $allParams = @()
