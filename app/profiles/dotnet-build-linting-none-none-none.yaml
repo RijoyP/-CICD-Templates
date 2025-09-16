@@ -14,7 +14,6 @@ stages:
   parameters:
     applicationFolder: ${{ parameters.applicationFolder }}
     dotnetVersion: ${{ parameters.dotnetVersion }}
-    skipStage: ${{ parameters.skipStage }}
     skipStage: false
 - template: ../templates/stages/linting-dotnet.yaml
   parameters:
@@ -22,19 +21,16 @@ stages:
 - template: ../templates/stages/unit-tests-dotnet.yaml
   parameters:
     buildConfiguration: ${{ parameters.buildConfiguration }}
-    skipStage: ${{ parameters.skipStage }}
     skipStage: true
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
     projectKey: ${{ parameters.projectKey }}
     projectName: ${{ parameters.projectName }}
     sources: ${{ parameters.sources }}
-    skipStage: ${{ parameters.skipStage }}
     skipStage: true
 - template: ../templates/stages/publish-acr.yaml
   parameters:
     imageName: ${{ parameters.imageName }}
     dockerRegistryServiceConnection: ${{ parameters.dockerRegistryServiceConnection }}
     dockerRegistry: ${{ parameters.dockerRegistry }}
-    skipStage: ${{ parameters.skipStage }}
     skipStage: true
