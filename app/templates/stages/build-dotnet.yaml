@@ -5,9 +5,6 @@ parameters:
   - name: dotnetVersion
     type: string
     default: "8.0.x"
-  - name: skipStage
-    type: boolean
-    default: false
 
 stages:
 - stage: Build
@@ -18,10 +15,6 @@ stages:
     pool:
       vmImage: "windows-latest"
     steps:
-      - ${{ if eq(parameters.skipStage, true) }}:
-        - script: echo "Build Stage Skipped"
-          displayName: "Stage Skipped"
-      - ${{ if eq(parameters.skipStage, false) }}:
         - task: UseDotNet@2
           inputs:
             version: ${{ parameters.dotnetVersion }}
