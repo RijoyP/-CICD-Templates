@@ -9,7 +9,7 @@ parameters:
   projectName: ''
   skipStage: ''
   sources: ''
-- stages
+stages:
 - template: ../templates/stages/build-dotnet.yaml
   parameters:
     applicationFolder: ${{ parameters.applicationFolder }}
