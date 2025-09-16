@@ -1,0 +1,7 @@
+stages:
+- stage: UnitTest_None
+  displayName: "Skip Unit Test"
+  jobs:
+  - job: Skip
+    steps:
+    - script: echo "Unit Test skipped"
