@@ -1,0 +1,7 @@
+stages:
+- stage: SCA_None
+  displayName: "Skip Static Code Analysis"
+  jobs:
+  - job: Skip
+    steps:
+    - script: echo "Static Code Analysis skipped"
