@@ -18,7 +18,7 @@ steps:
     inputs:
       targetType: 'inline'
       script: |
-        if (Test-Path "profiles") {
+        if (Test-Path "app\profiles") {
           Write-Host "Deleting old profiles..."
           Remove-Item "app\profiles\*" -Force -Recurse
         }
