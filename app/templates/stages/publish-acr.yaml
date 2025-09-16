@@ -9,9 +9,6 @@ parameters:
     type: string
   - name: acrRegistry
     type: string
-  - name: skipStage
-    type: boolean
-    default: false
 
 stages:
   - stage: Publish
