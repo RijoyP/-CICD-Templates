@@ -37,7 +37,7 @@ function Get-StageParameters($stageFile) {
 }
 
 foreach ($app in $appTypes) {
-    Write-Output "Generating profiles for $app..."
+    Write-Host "Generating profiles for $app..."
    
     # Collect all possible parameters from stage templates for this app
     $allParams = @()
@@ -51,7 +51,7 @@ foreach ($app in $appTypes) {
         else {
             $stageFile = Join-Path $TemplatesPath "$stage-$app.yaml"
         }
-        Write-Output $stageFile
+        Write-Host $stageFile
         $allParams += Get-StageParameters $stageFile
     }
     $allParams = $allParams | Sort-Object -Unique
