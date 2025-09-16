@@ -3,6 +3,11 @@ parameters:
     type: string
     default: Release
 
+  - name: skipStage
+    type: boolean
+    default: false
+
+
 stages:
   - stage: UnitTests
     displayName: "Run .NET Unit Tests"
