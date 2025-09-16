@@ -12,21 +12,17 @@ stages:
 - template: ../templates/stages/build-node.yaml
   parameters:
     nodeVersion: ${{ parameters.nodeVersion }}
-    skipStage: true
 - template: ../templates/stages/linting-node.yaml
   parameters:
     nodeVersion: ${{ parameters.nodeVersion }}
-    skipStage: false
 - template: ../templates/stages/unit-tests-node.yaml
   parameters:
     nodeVersion: ${{ parameters.nodeVersion }}
-    skipStage: false
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
     projectKey: ${{ parameters.projectKey }}
     projectName: ${{ parameters.projectName }}
     sources: ${{ parameters.sources }}
-    skipStage: false
 - template: ../templates/stages/publish-acr.yaml
   parameters:
     applicationFilePath: ${{ parameters.applicationFilePath }}
@@ -34,4 +30,3 @@ stages:
     acrRepository: ${{ parameters.acrRepository }}
     imageTag: ${{ parameters.imageTag }}
     acrRegistry: ${{ parameters.acrRegistry }}
-    skipStage: true

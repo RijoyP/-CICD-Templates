@@ -14,21 +14,17 @@ stages:
   parameters:
     applicationFolder: ${{ parameters.applicationFolder }}
     nodeVersion: ${{ parameters.nodeVersion }}
-    skipStage: false
 - template: ../templates/stages/linting-react.yaml
   parameters:
     nodeVersion: ${{ parameters.nodeVersion }}
-    skipStage: false
 - template: ../templates/stages/unit-tests-react.yaml
   parameters:
     nodeVersion: ${{ parameters.nodeVersion }}
-    skipStage: false
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
     projectKey: ${{ parameters.projectKey }}
     projectName: ${{ parameters.projectName }}
     sources: ${{ parameters.sources }}
-    skipStage: false
 - template: ../templates/stages/publish-acr.yaml
   parameters:
     applicationFilePath: ${{ parameters.applicationFilePath }}
@@ -36,4 +32,3 @@ stages:
     acrRepository: ${{ parameters.acrRepository }}
     imageTag: ${{ parameters.imageTag }}
     acrRegistry: ${{ parameters.acrRegistry }}
-    skipStage: false
