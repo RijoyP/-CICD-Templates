@@ -9,7 +9,7 @@ $stageOrder = @("build","linting","unit-tests","sca","publish")
 $appTypes = @("react","dotnet","java","node")
 
 function Get-StageParameters($stageFile) {
-    $params = @()
+    $params =  @("stages:")
     if (Test-Path $stageFile) {
         $lines = Get-Content $stageFile
         $insideParams = $false
