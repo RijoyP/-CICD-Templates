@@ -1,11 +1,13 @@
 parameters:
+  acrRegistry: ''
+  acrRepository: ''
+  applicationFilePath: ''
   applicationFolder: ''
-  dockerRegistry: ''
-  dockerRegistryServiceConnection: ''
-  imageName: ''
+  imageTag: ''
   nodeVersion: ''
   projectKey: ''
   projectName: ''
+  serviceConnection: ''
   skipStage: ''
   sources: ''
 - template: ../templates/stages/build-react.yaml
@@ -31,8 +33,10 @@ parameters:
     skipStage: false
 - template: ../templates/stages/publish-acr.yaml
   parameters:
-    imageName: ${{ parameters.imageName }}
-    dockerRegistryServiceConnection: ${{ parameters.dockerRegistryServiceConnection }}
-    dockerRegistry: ${{ parameters.dockerRegistry }}
+    applicationFilePath: ${{ parameters.applicationFilePath }}
+    serviceConnection: ${{ parameters.serviceConnection }}
+    acrRepository: ${{ parameters.acrRepository }}
+    imageTag: ${{ parameters.imageTag }}
+    acrRegistry: ${{ parameters.acrRegistry }}
     skipStage: ${{ parameters.skipStage }}
     skipStage: false

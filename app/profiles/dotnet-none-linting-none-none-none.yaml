@@ -1,12 +1,14 @@
 parameters:
+  acrRegistry: ''
+  acrRepository: ''
+  applicationFilePath: ''
   applicationFolder: ''
   buildConfiguration: ''
-  dockerRegistry: ''
-  dockerRegistryServiceConnection: ''
   dotnetVersion: ''
-  imageName: ''
+  imageTag: ''
   projectKey: ''
   projectName: ''
+  serviceConnection: ''
   skipStage: ''
   sources: ''
 - template: ../templates/stages/build-dotnet.yaml
@@ -32,8 +34,10 @@ parameters:
     skipStage: true
 - template: ../templates/stages/publish-acr.yaml
   parameters:
-    imageName: ${{ parameters.imageName }}
-    dockerRegistryServiceConnection: ${{ parameters.dockerRegistryServiceConnection }}
-    dockerRegistry: ${{ parameters.dockerRegistry }}
+    applicationFilePath: ${{ parameters.applicationFilePath }}
+    serviceConnection: ${{ parameters.serviceConnection }}
+    acrRepository: ${{ parameters.acrRepository }}
+    imageTag: ${{ parameters.imageTag }}
+    acrRegistry: ${{ parameters.acrRegistry }}
     skipStage: ${{ parameters.skipStage }}
     skipStage: true
