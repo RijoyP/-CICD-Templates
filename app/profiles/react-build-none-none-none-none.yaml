@@ -10,22 +10,27 @@ parameters:
   serviceConnection: ''
   skipStage: ''
   sources: ''
+  stages:: ''
 - template: ../templates/stages/build-react.yaml
   parameters:
+    stages:: ${{ parameters.stages: }}
     applicationFolder: ${{ parameters.applicationFolder }}
     nodeVersion: ${{ parameters.nodeVersion }}
     skipStage: ${{ parameters.skipStage }}
     skipStage: false
 - template: ../templates/stages/linting-react.yaml
   parameters:
+    stages:: ${{ parameters.stages: }}
     nodeVersion: ${{ parameters.nodeVersion }}
     skipStage: true
 - template: ../templates/stages/unit-tests-react.yaml
   parameters:
+    stages:: ${{ parameters.stages: }}
     nodeVersion: ${{ parameters.nodeVersion }}
     skipStage: true
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
+    stages:: ${{ parameters.stages: }}
     projectKey: ${{ parameters.projectKey }}
     projectName: ${{ parameters.projectName }}
     sources: ${{ parameters.sources }}
@@ -33,6 +38,7 @@ parameters:
     skipStage: true
 - template: ../templates/stages/publish-acr.yaml
   parameters:
+    stages:: ${{ parameters.stages: }}
     applicationFilePath: ${{ parameters.applicationFilePath }}
     serviceConnection: ${{ parameters.serviceConnection }}
     acrRepository: ${{ parameters.acrRepository }}

@@ -9,20 +9,25 @@ parameters:
   serviceConnection: ''
   skipStage: ''
   sources: ''
+  stages:: ''
 - template: ../templates/stages/build-node.yaml
   parameters:
+    stages:: ${{ parameters.stages: }}
     nodeVersion: ${{ parameters.nodeVersion }}
     skipStage: true
 - template: ../templates/stages/linting-node.yaml
   parameters:
+    stages:: ${{ parameters.stages: }}
     nodeVersion: ${{ parameters.nodeVersion }}
     skipStage: true
 - template: ../templates/stages/unit-tests-node.yaml
   parameters:
+    stages:: ${{ parameters.stages: }}
     nodeVersion: ${{ parameters.nodeVersion }}
     skipStage: false
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
+    stages:: ${{ parameters.stages: }}
     projectKey: ${{ parameters.projectKey }}
     projectName: ${{ parameters.projectName }}
     sources: ${{ parameters.sources }}
@@ -30,6 +35,7 @@ parameters:
     skipStage: true
 - template: ../templates/stages/publish-acr.yaml
   parameters:
+    stages:: ${{ parameters.stages: }}
     applicationFilePath: ${{ parameters.applicationFilePath }}
     serviceConnection: ${{ parameters.serviceConnection }}
     acrRepository: ${{ parameters.acrRepository }}

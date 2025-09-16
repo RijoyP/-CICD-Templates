@@ -8,17 +8,22 @@ parameters:
   serviceConnection: ''
   skipStage: ''
   sources: ''
+  stages:: ''
 - template: ../templates/stages/build-java.yaml
   parameters:
+    stages:: ${{ parameters.stages: }}
     skipStage: false
 - template: ../templates/stages/linting-java.yaml
   parameters:
+    stages:: ${{ parameters.stages: }}
     skipStage: true
 - template: ../templates/stages/unit-tests-java.yaml
   parameters:
+    stages:: ${{ parameters.stages: }}
     skipStage: false
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
+    stages:: ${{ parameters.stages: }}
     projectKey: ${{ parameters.projectKey }}
     projectName: ${{ parameters.projectName }}
     sources: ${{ parameters.sources }}
@@ -26,6 +31,7 @@ parameters:
     skipStage: false
 - template: ../templates/stages/publish-acr.yaml
   parameters:
+    stages:: ${{ parameters.stages: }}
     applicationFilePath: ${{ parameters.applicationFilePath }}
     serviceConnection: ${{ parameters.serviceConnection }}
     acrRepository: ${{ parameters.acrRepository }}
