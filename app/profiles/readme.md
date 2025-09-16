@@ -100,38 +100,6 @@ This document lists all the auto-generated deployment profiles and their stage c
 | node-none-none-unit-tests-none-publish.yaml | none | none | unit | tests | none | publish |
 | node-none-none-unit-tests-sca-none.yaml | none | none | unit | tests | sca | none |
 | node-none-none-unit-tests-sca-publish.yaml | none | none | unit | tests | sca | publish |
-| none-build-linting-none-none-none.yaml | build | linting | none | none | none |
-| none-build-linting-none-none-publish.yaml | build | linting | none | none | publish |
-| none-build-linting-none-sca-none.yaml | build | linting | none | sca | none |
-| none-build-linting-none-sca-publish.yaml | build | linting | none | sca | publish |
-| none-build-linting-unit-tests-none-none.yaml | build | linting | unit | tests | none | none |
-| none-build-linting-unit-tests-none-publish.yaml | build | linting | unit | tests | none | publish |
-| none-build-linting-unit-tests-sca-none.yaml | build | linting | unit | tests | sca | none |
-| none-build-linting-unit-tests-sca-publish.yaml | build | linting | unit | tests | sca | publish |
-| none-build-none-none-none-none.yaml | build | none | none | none | none |
-| none-build-none-none-none-publish.yaml | build | none | none | none | publish |
-| none-build-none-none-sca-none.yaml | build | none | none | sca | none |
-| none-build-none-none-sca-publish.yaml | build | none | none | sca | publish |
-| none-build-none-unit-tests-none-none.yaml | build | none | unit | tests | none | none |
-| none-build-none-unit-tests-none-publish.yaml | build | none | unit | tests | none | publish |
-| none-build-none-unit-tests-sca-none.yaml | build | none | unit | tests | sca | none |
-| none-build-none-unit-tests-sca-publish.yaml | build | none | unit | tests | sca | publish |
-| none-none-linting-none-none-none.yaml | none | linting | none | none | none |
-| none-none-linting-none-none-publish.yaml | none | linting | none | none | publish |
-| none-none-linting-none-sca-none.yaml | none | linting | none | sca | none |
-| none-none-linting-none-sca-publish.yaml | none | linting | none | sca | publish |
-| none-none-linting-unit-tests-none-none.yaml | none | linting | unit | tests | none | none |
-| none-none-linting-unit-tests-none-publish.yaml | none | linting | unit | tests | none | publish |
-| none-none-linting-unit-tests-sca-none.yaml | none | linting | unit | tests | sca | none |
-| none-none-linting-unit-tests-sca-publish.yaml | none | linting | unit | tests | sca | publish |
-| none-none-none-none-none-none.yaml | none | none | none | none | none |
-| none-none-none-none-none-publish.yaml | none | none | none | none | publish |
-| none-none-none-none-sca-none.yaml | none | none | none | sca | none |
-| none-none-none-none-sca-publish.yaml | none | none | none | sca | publish |
-| none-none-none-unit-tests-none-none.yaml | none | none | unit | tests | none | none |
-| none-none-none-unit-tests-none-publish.yaml | none | none | unit | tests | none | publish |
-| none-none-none-unit-tests-sca-none.yaml | none | none | unit | tests | sca | none |
-| none-none-none-unit-tests-sca-publish.yaml | none | none | unit | tests | sca | publish |
 | react-build-linting-none-none-none.yaml | build | linting | none | none | none |
 | react-build-linting-none-none-publish.yaml | build | linting | none | none | publish |
 | react-build-linting-none-sca-none.yaml | build | linting | none | sca | none |
