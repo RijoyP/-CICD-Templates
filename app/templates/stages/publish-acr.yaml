@@ -1,9 +1,13 @@
 parameters:
-  - name: imageName
+  - name: applicationFilePath
     type: string
-  - name: dockerRegistryServiceConnection
+  - name: serviceConnection
     type: string
-  - name: dockerRegistry
+  - name: acrRepository
+    type: string
+  - name: imageTag
+    type: string
+  - name: acrRegistry
     type: string
   - name: skipStage
     type: boolean
@@ -17,11 +21,25 @@ stages:
         pool:
           vmImage: "ubuntu-latest"
         steps:
-          - task: Docker@2
-            inputs:
-              containerRegistry: ${{ parameters.dockerRegistryServiceConnection }}
-              repository: ${{ parameters.imageName }}
-              command: buildAndPush
-              Dockerfile: "**/Dockerfile"
-              tags: |
-                $(Build.BuildId)
+        - task: AzureCLI@2
+          displayName: Docker image build and push to ACR
+          inputs:
+            workingDirectory: ${{parameters.applicationFilePath}}
+            azureSubscription: ${{parameters.serviceConnection}}
+            scriptType: bash
+            scriptLocation: inlineScript
+            inlineScript: |
+              az --version
+              az account show
+
+              echo "docker build"
+              docker build -t ${{parameters.acrRepository}}:${{parameters.imageTag}} .
+
+              echo "login to acr"
+              az acr login --name ${{parameters.acrRegistry}}
+
+              echo "image tagging"
+              docker tag ${{parameters.acrRepository}}:${{parameters.imageTag}} ${{parameters.acrRegistry}}.azurecr.io/${{parameters.acrRepository}}:${{parameters.imageTag}}
+
+              echo "docker push"
+              docker push ${{parameters.acrRegistry}}.azurecr.io/${{parameters.acrRepository}}:${{parameters.imageTag}}
