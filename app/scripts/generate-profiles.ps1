@@ -80,36 +80,44 @@ foreach ($app in $appTypes) {
         # Stage YAML
         $yaml = @("stages:")
         foreach ($stage in $stageOrder) {
-            if ($stage -eq "sca") {
-                $yaml += @(
-                    "- template: ../templates/stages/sca-sonarqube.yaml"
-                    "  parameters:"
-                )
-                foreach ($param in (Get-StageParameters (Join-Path $TemplatesPath "sca-sonarqube.yaml"))) {
-                    $yaml += "    ${param}: " + '${{ parameters.' + $param + ' }}'
-                }
-            }
-            elseif ($stage -eq "publish") {
-                $yaml += @(
-                    "- template: ../templates/stages/publish-acr.yaml"
-                    "  parameters:"
-                )
-                foreach ($param in (Get-StageParameters (Join-Path $TemplatesPath "publish-acr.yaml"))) {
-                    $yaml += "    ${param}: " + '${{ parameters.' + $param + ' }}'
-                }
+            if (-not $combo[$stage]) {
+                # use the none template
+                $noneTemplate = "../templates/stages/$stage-none.yaml"
+                $yaml += "- template: $noneTemplate"
+                $yaml += "  parameters: {}"
             }
             else {
-                Write-Host "Stage $stage"
-                Write-Host "App $app"
-                $stageFile = Join-Path $TemplatesPath "$stage-$app.yaml"
-                Write-Host "Stage File $stageFile"
-                if (Test-Path $stageFile) {
+                if ($stage -eq "sca") {
                     $yaml += @(
-                        "- template: ../templates/stages/$stage-$app.yaml"
+                        "- template: ../templates/stages/sca-sonarqube.yaml"
                         "  parameters:"
                     )
-                    foreach ($param in (Get-StageParameters $stageFile)) {
+                    foreach ($param in (Get-StageParameters (Join-Path $TemplatesPath "sca-sonarqube.yaml"))) {
                         $yaml += "    ${param}: " + '${{ parameters.' + $param + ' }}'
+                    }
+                }
+                elseif ($stage -eq "publish") {
+                    $yaml += @(
+                        "- template: ../templates/stages/publish-acr.yaml"
+                        "  parameters:"
+                    )
+                    foreach ($param in (Get-StageParameters (Join-Path $TemplatesPath "publish-acr.yaml"))) {
+                        $yaml += "    ${param}: " + '${{ parameters.' + $param + ' }}'
+                    }
+                }
+                else {
+                    Write-Host "Stage $stage"
+                    Write-Host "App $app"
+                    $stageFile = Join-Path $TemplatesPath "$stage-$app.yaml"
+                    Write-Host "Stage File $stageFile"
+                    if (Test-Path $stageFile) {
+                        $yaml += @(
+                            "- template: ../templates/stages/$stage-$app.yaml"
+                            "  parameters:"
+                        )
+                        foreach ($param in (Get-StageParameters $stageFile)) {
+                            $yaml += "    ${param}: " + '${{ parameters.' + $param + ' }}'
+                        }
                     }
                 }
             }
