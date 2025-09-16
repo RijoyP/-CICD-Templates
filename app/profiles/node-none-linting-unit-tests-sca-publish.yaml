@@ -7,7 +7,6 @@ parameters:
   projectKey: ''
   projectName: ''
   serviceConnection: ''
-  skipStage: ''
   sources: ''
 stages:
 - template: ../templates/stages/build-node.yaml
@@ -27,7 +26,6 @@ stages:
     projectKey: ${{ parameters.projectKey }}
     projectName: ${{ parameters.projectName }}
     sources: ${{ parameters.sources }}
-    skipStage: ${{ parameters.skipStage }}
     skipStage: false
 - template: ../templates/stages/publish-acr.yaml
   parameters:
@@ -36,5 +34,4 @@ stages:
     acrRepository: ${{ parameters.acrRepository }}
     imageTag: ${{ parameters.imageTag }}
     acrRegistry: ${{ parameters.acrRegistry }}
-    skipStage: ${{ parameters.skipStage }}
     skipStage: false
