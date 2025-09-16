@@ -15,6 +15,7 @@ stages:
   parameters: {}
 - template: ../templates/stages/linting-dotnet.yaml
   parameters:
+    applicationFolder: ${{ parameters.applicationFolder }}
 - template: ../templates/stages/unit-tests-none.yaml
   parameters: {}
 - template: ../templates/stages/sca-none.yaml
