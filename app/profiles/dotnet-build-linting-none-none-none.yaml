@@ -11,11 +11,11 @@ parameters:
   serviceConnection: ''
   skipStage: ''
   sources: ''
+stages:
 - template: ../templates/stages/build-dotnet.yaml
   parameters:
     applicationFolder: ${{ parameters.applicationFolder }}
     dotnetVersion: ${{ parameters.dotnetVersion }}
-    skipStage: ${{ parameters.skipStage }}
     skipStage: false
 - template: ../templates/stages/linting-dotnet.yaml
   parameters:
@@ -23,14 +23,12 @@ parameters:
 - template: ../templates/stages/unit-tests-dotnet.yaml
   parameters:
     buildConfiguration: ${{ parameters.buildConfiguration }}
-    skipStage: ${{ parameters.skipStage }}
     skipStage: true
 - template: ../templates/stages/sca-sonarqube.yaml
   parameters:
     projectKey: ${{ parameters.projectKey }}
     projectName: ${{ parameters.projectName }}
     sources: ${{ parameters.sources }}
-    skipStage: ${{ parameters.skipStage }}
     skipStage: true
 - template: ../templates/stages/publish-acr.yaml
   parameters:
@@ -39,5 +37,4 @@ parameters:
     acrRepository: ${{ parameters.acrRepository }}
     imageTag: ${{ parameters.imageTag }}
     acrRegistry: ${{ parameters.acrRegistry }}
-    skipStage: ${{ parameters.skipStage }}
     skipStage: true
