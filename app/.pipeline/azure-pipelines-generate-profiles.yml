@@ -47,7 +47,7 @@ stages:
       displayName: 'Run Profile Generator'
       inputs:
         targetType: 'filePath'
-        filePath: '$(scriptsPath)/app/generate-files.ps1'
+        filePath: '$(scriptsPath)/generate-files.ps1'
         arguments: '-TemplatesPath "$(templatesPath)" -ProfilesPath "$(profilesPath)" -Force'
         errorActionPreference: 'stop'
         failOnStderr: false
