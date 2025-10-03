@@ -30,6 +30,7 @@ function Get-TemplateParameters {
     
     foreach ($line in $lines) {
         $trimmed = $line.Trim()
+        Write-Host $trimmed
         
         # Detect start of parameters block
         if ($trimmed -match "^parameters:\s*$") {
