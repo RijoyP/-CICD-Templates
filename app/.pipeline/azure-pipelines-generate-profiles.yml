@@ -8,10 +8,10 @@ trigger:
     - develop
   paths:
     include:
-    - templates/**/*.yaml
-    - scripts/generate-files.ps1
+    - app/templates/**/*.yaml
+    - app/scripts/generate-files.ps1
     exclude:
-    - profiles/**
+    - app/profiles/**
 
 pr:
   branches:
@@ -20,16 +20,16 @@ pr:
     - develop
   paths:
     include:
-    - templates/**/*.yaml
-    - scripts/generate-files.ps1
+    - app/templates/**/*.yaml
+    - app/scripts/generate-files.ps1
 
 pool:
   vmImage: 'windows-latest'
 
 variables:
-  templatesPath: '$(Build.SourcesDirectory)/templates'
-  profilesPath: '$(Build.SourcesDirectory)/profiles'
-  scriptsPath: '$(Build.SourcesDirectory)/scripts'
+  templatesPath: '$(Build.SourcesDirectory)/app/templates'
+  profilesPath: '$(Build.SourcesDirectory)/app/profiles'
+  scriptsPath: '$(Build.SourcesDirectory)/app/scripts'
 
 stages:
 - stage: GenerateProfiles
@@ -47,7 +47,7 @@ stages:
       displayName: 'Run Profile Generator'
       inputs:
         targetType: 'filePath'
-        filePath: '$(scriptsPath)/generate-files.ps1'
+        filePath: '$(scriptsPath)/app/generate-files.ps1'
         arguments: '-TemplatesPath "$(templatesPath)" -ProfilesPath "$(profilesPath)" -Force'
         errorActionPreference: 'stop'
         failOnStderr: false
