@@ -1,350 +1,161 @@
-# scripts/generate-profiles.ps1
-# Generates Azure DevOps pipeline profiles by reading parameters from stage templates
-
 param(
-    [string]$TemplatesPath = "./templates",
-    [string]$ProfilesPath = "./profiles",
-    [switch]$Force
+    [string]$TemplatesPath = ".\app\templates\stages",
+    [string]$ProfilesPath = ".\app\profiles"
 )
 
-# Define application types
-$appTypes = @("react", "dotnet", "java", "node")
+if (-not (Test-Path $ProfilesPath)) { New-Item -ItemType Directory -Path $ProfilesPath | Out-Null }
 
-# Define stages in order
-$stageOrder = @("build", "linting", "unit-tests", "sca", "publish")
+$stageOrder = @("build","linting","unit-tests","sca","publish")
+$appTypes = @("react","dotnet","java","node")
 
-# Stage naming mappings for file lookups
-$stageFileMapping = @{
-    "build" = "build"
-    "linting" = "linting"
-    "unit-tests" = "unit-tests"
-    "sca" = "sca"
-    "publish" = "publish"
-}
-
-# Function to extract parameters from a YAML template file
-function Get-StageParameters {
-    param(
-        [string]$FilePath
-    )
-    
-    $params = @()
-    
-    if (-not (Test-Path $FilePath)) {
-        Write-Host "  [WARN] File not found: $FilePath" -ForegroundColor Yellow
-        return $params
-    }
-    
-    $content = Get-Content $FilePath -Raw
-    $lines = Get-Content $FilePath
-    
-    $insideParameters = $false
-    $parameterBlock = @()
-    
-    foreach ($line in $lines) {
-        $trimmed = $line.Trim()
-        
-        # Detect start of parameters block
-        if ($trimmed -match "^parameters:\s*$") {
-            $insideParameters = $true
-            continue
-        }
-        
-        # Exit parameters block when we hit stages, jobs, or steps
-        if ($insideParameters -and $trimmed -match "^(stages:|jobs:|steps:)") {
-            break
-        }
-        
-        # Capture parameter definitions
-        if ($insideParameters) {
-            # Match "- name: paramName"
-            if ($trimmed -match "^-\s*name:\s*(\w+)") {
-                $paramName = $Matches[1]
-                $paramType = "string"  # default
-                $paramDefault = ""
-                
-                # Look ahead for type and default
-                $paramBlock = @{
-                    "name" = $paramName
-                    "type" = $paramType
-                    "default" = $paramDefault
-                }
-                
-                $params += $paramBlock
+function Get-StageParameters($stageFile) {
+    $params =  @()
+    if (Test-Path $stageFile) {
+        $lines = Get-Content $stageFile
+        $insideParams = $false
+        foreach ($line in $lines) {
+            if ($line.Trim() -match "^parameters:") { 
+                $insideParams = $true
+                continue 
             }
-            # Capture type
-            elseif ($trimmed -match "^\s*type:\s*(\w+)") {
-                if ($params.Count -gt 0) {
-                    $params[-1]["type"] = $Matches[1]
+            if ($insideParams) {
+                # Match "- name: something"
+                if ($line.Trim() -match "^- name:\s*(\w+)") {
+                    $paramName = $Matches[1]
+                    $params += $paramName
+                    # Remove or comment this line:
+                    # Write-Host "Found parameter: $paramName"
                 }
-            }
-            # Capture default value
-            elseif ($trimmed -match "^\s*default:\s*[""']?([^""']*)[""']?") {
-                if ($params.Count -gt 0) {
-                    $params[-1]["default"] = $Matches[1]
+                # Stop if we reach a new section
+                elseif ($line.Trim() -match "^(stages:|jobs:|- template:)") {
+                    break
                 }
             }
         }
     }
-    
     return $params
 }
 
-# Function to get stage template path
-function Get-StageTemplatePath {
-    param(
-        [string]$AppType,
-        [string]$Stage
-    )
-    
-    $stageName = $stageFileMapping[$Stage]
-    
-    # Special handling for SCA and Publish (shared across app types)
-    if ($Stage -eq "sca" -or $Stage -eq "publish") {
-        return Join-Path $TemplatesPath "$stageName-stage.yaml"
-    }
-    
-    # App-specific stages
-    return Join-Path $TemplatesPath $AppType "$stageName-$AppType.yaml"
-}
-
-# Function to generate profile content
-function Generate-ProfileContent {
-    param(
-        [string]$AppType,
-        [hashtable]$StageConfig,
-        [hashtable]$AllParameters
-    )
-    
-    $content = @()
-    
-    # Header comment
-    $enabledStages = ($StageConfig.Keys | Where-Object { $StageConfig[$_] -eq $true }) -join ", "
-    if ([string]::IsNullOrEmpty($enabledStages)) {
-        $enabledStages = "build only"
-    }
-    
-    $content += "# Auto-generated profile for $AppType"
-    $content += "# Enabled stages: $enabledStages"
-    $content += "# Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
-    $content += ""
-    
-    # Parameters section
-    $content += "parameters:"
-    
-    foreach ($paramName in ($AllParameters.Keys | Sort-Object)) {
-        $param = $AllParameters[$paramName]
-        $content += "  - name: $paramName"
-        $content += "    type: $($param.type)"
-        if (![string]::IsNullOrEmpty($param.default)) {
-            $content += "    default: '$($param.default)'"
+foreach ($app in $appTypes) {
+    Write-Host "Generating profiles for $app"
+   
+    # Collect all possible parameters from stage templates for this app
+    $allParams = @()
+    foreach ($stage in $stageOrder) {
+        if ($stage -eq "sca") {
+            $stageFile = Join-Path $TemplatesPath "sca-sonarqube.yaml"
+        }
+        elseif ($stage -eq "publish") {
+            $stageFile = Join-Path $TemplatesPath "publish-acr.yaml"
         }
         else {
-            $content += "    default: ''"
+            $stageFile = Join-Path $TemplatesPath "$stage-$app.yaml"
         }
+        Write-Host $stageFile
+        $allParams += Get-StageParameters $stageFile
     }
-    
-    $content += ""
-    
-    # Stages section
-    $content += "stages:"
-    
-    foreach ($stage in $stageOrder) {
-        $templatePath = Get-StageTemplatePath -AppType $AppType -Stage $stage
-        
-        if ($StageConfig[$stage]) {
-            # Stage is enabled - include the actual template
-            $relativeTemplatePath = $templatePath -replace [regex]::Escape((Resolve-Path ".").Path + "\"), ""
-            $relativeTemplatePath = $relativeTemplatePath -replace "\\", "/"
-            $relativeTemplatePath = "../" + $relativeTemplatePath
-            
-            $content += "  - template: $relativeTemplatePath"
-            
-            # Get parameters for this stage
-            $stageParams = Get-StageParameters -FilePath $templatePath
-            
-            if ($stageParams.Count -gt 0) {
-                $content += "    parameters:"
-                foreach ($param in $stageParams) {
-                    $paramName = $param.name
-                    $content += "      $paramName`: `${{ parameters.$paramName }}"
-                }
-            }
-            else {
-                $content += "    parameters: {}"
-            }
-        }
-        else {
-            # Stage is disabled - include none template
-            $content += "  - template: ../templates/$stage-none.yaml"
-            $content += "    parameters: {}"
-        }
-    }
-    
-    return ($content -join "`n")
-}
+    $allParams = $allParams | Sort-Object -Unique
 
-# Main execution
-Write-Host ""
-Write-Host "=========================================" -ForegroundColor Cyan
-Write-Host "Azure DevOps Profile Generator" -ForegroundColor Cyan
-Write-Host "=========================================" -ForegroundColor Cyan
-Write-Host ""
-
-# Create profiles directory if it doesn't exist
-if (-not (Test-Path $ProfilesPath)) {
-    New-Item -ItemType Directory -Path $ProfilesPath -Force | Out-Null
-    Write-Host "[CREATE] Profiles directory: $ProfilesPath" -ForegroundColor Green
-}
-
-$totalGenerated = 0
-$profileReport = @()
-
-# Process each app type
-foreach ($appType in $appTypes) {
-    Write-Host ""
-    Write-Host "Processing: $appType" -ForegroundColor Yellow
-    Write-Host "-----------------------------------------" -ForegroundColor Yellow
-    
-    # Create app-specific profiles directory
-    $appProfilePath = Join-Path $ProfilesPath $appType
-    if (-not (Test-Path $appProfilePath)) {
-        New-Item -ItemType Directory -Path $appProfilePath -Force | Out-Null
-    }
-    
-    # Collect all parameters from all stage templates for this app type
-    $allParameters = @{}
-    
-    foreach ($stage in $stageOrder) {
-        $templatePath = Get-StageTemplatePath -AppType $appType -Stage $stage
-        
-        if (Test-Path $templatePath) {
-            Write-Host "  [READ] $templatePath" -ForegroundColor Gray
-            $stageParams = Get-StageParameters -FilePath $templatePath
-            
-            foreach ($param in $stageParams) {
-                $paramName = $param.name
-                if (-not $allParameters.ContainsKey($paramName)) {
-                    $allParameters[$paramName] = $param
-                }
-            }
+    for ($i=0; $i -lt [math]::Pow(2, $stageOrder.Count); $i++) {
+        $flags = [Convert]::ToString($i,2).PadLeft($stageOrder.Count,'0').ToCharArray()
+        $combo = @{}
+        for ($j=0; $j -lt $stageOrder.Count; $j++) {
+            $combo[$stageOrder[$j]] = if ($flags[$j] -eq '1') { $true } else { $false }
         }
-    }
-    
-    Write-Host "  [INFO] Found $($allParameters.Count) unique parameters" -ForegroundColor Cyan
-    
-    # Generate all combinations (2^5 = 32 profiles per app type)
-    $totalCombinations = [Math]::Pow(2, $stageOrder.Count)
-    
-    for ($i = 0; $i -lt $totalCombinations; $i++) {
-        # Convert number to binary flags
-        $binary = [Convert]::ToString($i, 2).PadLeft($stageOrder.Count, '0')
-        
-        # Create stage configuration
-        $stageConfig = @{}
-        $fileNameParts = @($appType)
-        
-        for ($j = 0; $j -lt $stageOrder.Count; $j++) {
-            $stageName = $stageOrder[$j]
-            $isEnabled = $binary[$j] -eq '1'
-            $stageConfig[$stageName] = $isEnabled
-            
-            if ($isEnabled) {
-                $fileNameParts += $stageName
-            }
-            else {
-                $fileNameParts += "none"
-            }
+
+        $fileNameParts = @($app)
+        foreach ($stage in $stageOrder) {
+            if ($combo[$stage]) { $fileNameParts += $stage } else { $fileNameParts += "none" }
         }
-        
-        # Generate file name
         $fileName = ($fileNameParts -join "-") + ".yaml"
-        $filePath = Join-Path $appProfilePath $fileName
-        
-        # Skip if exists and not forcing
-        if ((Test-Path $filePath) -and -not $Force) {
-            Write-Host "  [SKIP] $fileName (already exists)" -ForegroundColor DarkGray
-            continue
+        $filePath = Join-Path $ProfilesPath $fileName
+
+        # Parameters section
+        $paramsSection = @("parameters:")
+        foreach ($param in $allParams) {
+            Write-Host $param
+            $paramsSection += "  ${param}: ''"
         }
-        
-        # Generate profile content
-        $profileContent = Generate-ProfileContent -AppType $appType -StageConfig $stageConfig -AllParameters $allParameters
-        
-        # Write to file
-        Set-Content -Path $filePath -Value $profileContent -Encoding UTF8
-        
-        Write-Host "  [OK] $fileName" -ForegroundColor Green
-        $totalGenerated++
-        
-        # Add to report
-        $profileReport += [PSCustomObject]@{
-            AppType = $appType
-            Profile = $fileName
-            Build = if ($stageConfig["build"]) { "✓" } else { "✗" }
-            Linting = if ($stageConfig["linting"]) { "✓" } else { "✗" }
-            UnitTests = if ($stageConfig["unit-tests"]) { "✓" } else { "✗" }
-            SCA = if ($stageConfig["sca"]) { "✓" } else { "✗" }
-            Publish = if ($stageConfig["publish"]) { "✓" } else { "✗" }
+
+        # Stage YAML
+        $yaml = @("stages:")
+        foreach ($stage in $stageOrder) {
+            if (-not $combo[$stage]) {
+                # use the none template
+                $noneTemplate = "../templates/stages/$stage-none.yaml"
+                $yaml += "- template: $noneTemplate"
+                $yaml += "  parameters: {}"
+            }
+            else {
+                if ($stage -eq "sca") {
+                    $yaml += @(
+                        "- template: ../templates/stages/sca-sonarqube.yaml"
+                        "  parameters:"
+                    )
+                    foreach ($param in (Get-StageParameters (Join-Path $TemplatesPath "sca-sonarqube.yaml"))) {
+                        $yaml += "    ${param}: " + '${{ parameters.' + $param + ' }}'
+                    }
+                }
+                elseif ($stage -eq "publish") {
+                    $yaml += @(
+                        "- template: ../templates/stages/publish-acr.yaml"
+                        "  parameters:"
+                    )
+                    foreach ($param in (Get-StageParameters (Join-Path $TemplatesPath "publish-acr.yaml"))) {
+                        $yaml += "    ${param}: " + '${{ parameters.' + $param + ' }}'
+                    }
+                }
+                else {
+                    Write-Host "Stage $stage"
+                    Write-Host "App $app"
+                    $stageFile = Join-Path $TemplatesPath "$stage-$app.yaml"
+                    Write-Host "Stage File $stageFile"
+                    if (Test-Path $stageFile) {
+                        $yaml += @(
+                            "- template: ../templates/stages/$stage-$app.yaml"
+                            "  parameters:"
+                        )
+                        foreach ($param in (Get-StageParameters $stageFile)) {
+                            $yaml += "    ${param}: " + '${{ parameters.' + $param + ' }}'
+                        }
+                    }
+                }
+            }
         }
+
+        # Write profile YAML
+        Set-Content -Path $filePath -Value ($paramsSection + $yaml -join "`n")
+        Write-Host "Generated $filePath"
     }
 }
 
-Write-Host ""
-Write-Host "=========================================" -ForegroundColor Cyan
-Write-Host "Generation Complete!" -ForegroundColor Green
-Write-Host "=========================================" -ForegroundColor Cyan
-Write-Host "Total profiles generated: $totalGenerated" -ForegroundColor Green
-Write-Host ""
+Write-Host "All profiles generated successfully."
 
-# Generate README.md
+
+$ProfilesPath=".\app\profiles"
+
+# Path for README
 $readmePath = Join-Path $ProfilesPath "README.md"
-$readme = @()
-$readme += "# Azure DevOps Deployment Profiles"
-$readme += ""
-$readme += "Auto-generated deployment profiles for different application types and stage combinations."
-$readme += ""
-$readme += "**Generated on:** $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
-$readme += "**Total Profiles:** $totalGenerated"
-$readme += ""
-$readme += "## Profile Matrix"
-$readme += ""
-$readme += "| App Type | Profile | Build | Linting | Unit Tests | SCA | Publish |"
-$readme += "|----------|---------|-------|---------|------------|-----|---------|"
 
-foreach ($item in $profileReport) {
-    $readme += "| $($item.AppType) | ``$($item.Profile)`` | $($item.Build) | $($item.Linting) | $($item.UnitTests) | $($item.SCA) | $($item.Publish) |"
+# Start README
+$readmeContent = @()
+$readmeContent += "# Azure DevOps Deployment Profiles"
+$readmeContent += ""
+$readmeContent += "This document lists all the auto-generated deployment profiles and their stage combinations."
+$readmeContent += ""
+$readmeContent += "| Profile | Build | Linting | Unit Test | SCA | Publish |"
+$readmeContent += "|---------|-------|---------|-----------|-----|---------|"
+
+# Loop through all YAML profiles in the Profiles folder
+Get-ChildItem -Path $ProfilesPath -Filter "*.yaml" | Sort-Object Name | ForEach-Object {
+    $fileName = $_.Name
+    $stages = $fileName -replace "\.yaml$", "" -split "-"
+    $app = $stages[0]
+    $stageFlags = $stages[1..($stages.Length-1)]
+    $readmeContent += "| $fileName | " + ($stageFlags -join " | ") + " |"
 }
 
-$readme += ""
-$readme += "## Usage Example"
-$readme += ""
-$readme += "```yaml"
-$readme += "# azure-pipelines.yml"
-$readme += "resources:"
-$readme += "  repositories:"
-$readme += "  - repository: templates"
-$readme += "    type: git"
-$readme += "    name: YourProject/pipeline-templates"
-$readme += ""
-$readme += "extends:"
-$readme += "  template: profiles/react/react-linting-unit-tests-sca-publish.yaml@templates"
-$readme += "  parameters:"
-$readme += "    applicationFolder: 'src/MyApp'"
-$readme += "    nodeVersion: '20.x'"
-$readme += "```"
-$readme += ""
-$readme += "## Stage Naming Convention"
-$readme += ""
-$readme += "Profiles follow the pattern: ``<appType>-<build>-<linting>-<unit-tests>-<sca>-<publish>.yaml``"
-$readme += ""
-$readme += "- **build**: Always first, represents the build stage"
-$readme += "- **linting**: Code quality and style checks"
-$readme += "- **unit-tests**: Unit testing stage"
-$readme += "- **sca**: Static code analysis (SonarQube, Trivy, etc.)"
-$readme += "- **publish**: Publish to Azure Container Registry"
-$readme += ""
-$readme += "Use ``none`` for disabled stages."
+# Write README
+Set-Content -Path $readmePath -Value ($readmeContent -join "`n")
+Write-Host "✅ README generated at $readmePath"
 
-Set-Content -Path $readmePath -Value ($readme -join "`n") -Encoding UTF8
-Write-Host "[README] Generated at $readmePath" -ForegroundColor Cyan
-Write-Host ""
