@@ -9,7 +9,7 @@ trigger:
   paths:
     include:
     - templates/**/*.yaml
-    - scripts/generate-profiles.ps1
+    - scripts/generate-files.ps1
     exclude:
     - profiles/**
 
@@ -21,7 +21,7 @@ pr:
   paths:
     include:
     - templates/**/*.yaml
-    - scripts/generate-profiles.ps1
+    - scripts/generate-files.ps1
 
 pool:
   vmImage: 'windows-latest'
@@ -47,7 +47,7 @@ stages:
       displayName: 'Run Profile Generator'
       inputs:
         targetType: 'filePath'
-        filePath: '$(scriptsPath)/generate-profiles.ps1'
+        filePath: '$(scriptsPath)/generate-files.ps1'
         arguments: '-TemplatesPath "$(templatesPath)" -ProfilesPath "$(profilesPath)" -Force'
         errorActionPreference: 'stop'
         failOnStderr: false
