@@ -1,0 +1,19 @@
+variables:
+  # Azure Container Registry
+  acrName: 'yourcompanyacr'
+  acrServiceConnection: 'acr-service-connection'
+  
+  # Azure Service Connection
+  azureServiceConnection: 'azure-service-connection'
+  
+  # SonarQube
+  sonarQubeServiceConnection: 'sonarqube-service-connection'
+  
+  # Build Configuration
+  buildConfiguration: 'Release'
+  
+  # Docker
+  dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
+  
+  # Agent Pool
+  vmImageName: 'ubuntu-latest'
