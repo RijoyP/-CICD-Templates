@@ -1,0 +1,55 @@
+parameters:
+  - name: applicationFolder
+    type: string
+    default: "."
+  - name: nodeVersion
+    type: string
+    default: "18.x"
+  - name: testCommand
+    type: string
+    default: "npm test"
+  - name: codeCoverageThreshold
+    type: number
+    default: 80
+
+stages:
+- stage: UnitTests
+  displayName: "Unit Testing"
+  dependsOn: Build
+  condition: succeeded()
+  jobs:
+  - job: Test
+    pool:
+      vmImage: "ubuntu-latest"
+    steps:
+    - task: NodeTool@0
+      displayName: "Install Node.js"
+      inputs:
+        versionSpec: ${{ parameters.nodeVersion }}
+    
+    - script: |
+        cd ${{ parameters.applicationFolder }}
+        npm ci
+      displayName: "Install Dependencies"
+    
+    - script: |
+        cd ${{ parameters.applicationFolder }}
+        ${{ parameters.testCommand }} -- --ci --coverage --reporters=default --reporters=jest-junit
+      displayName: "Run Unit Tests"
+      env:
+        JEST_JUNIT_OUTPUT_DIR: $(System.DefaultWorkingDirectory)/test-results
+    
+    - task: PublishTestResults@2
+      displayName: "Publish Test Results"
+      inputs:
+        testResultsFormat: 'JUnit'
+        testResultsFiles: '**/junit.xml'
+        mergeTestResults: true
+      condition: always()
+    
+    - task: PublishCodeCoverageResults@1
+      displayName: "Publish Code Coverage"
+      inputs:
+        codeCoverageTool: 'Cobertura'
+        summaryFileLocation: '${{ parameters.applicationFolder }}/coverage/cobertura-coverage.xml'
+      condition: always()
