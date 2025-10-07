@@ -4,8 +4,8 @@
 # Generates Azure DevOps pipeline profiles by dynamically reading stage templates
 
 param(
-    [string]$TemplatesPath = "./templates",
-    [string]$ProfilesPath = "./profiles",
+    [string]$TemplatesPath = "./apps/templates",
+    [string]$ProfilesPath = "./apps/profiles",
     [switch]$Force
 )
 
