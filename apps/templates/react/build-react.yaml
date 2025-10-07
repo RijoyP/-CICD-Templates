@@ -1,0 +1,53 @@
+parameters:
+  - name: applicationFolder
+    type: string
+    default: "."
+  - name: nodeVersion
+    type: string
+    default: "18.x"
+  - name: buildCommand
+    type: string
+    default: "npm run build"
+  - name: buildOutputFolder
+    type: string
+    default: "build"
+
+stages:
+- stage: Build
+  displayName: "Build React App"
+  condition: always()
+  jobs:
+  - job: Build
+    pool:
+      vmImage: "ubuntu-latest"
+    steps:
+    - task: NodeTool@0
+      displayName: "Install Node.js"
+      inputs:
+        versionSpec: ${{ parameters.nodeVersion }}
+    
+    - script: |
+        cd ${{ parameters.applicationFolder }}
+        npm ci
+      displayName: "Install Dependencies"
+    
+    - script: |
+        cd ${{ parameters.applicationFolder }}
+        ${{ parameters.buildCommand }}
+      displayName: "Build Application"
+      env:
+        CI: true
+    
+    - task: CopyFiles@2
+      displayName: "Copy Build Output"
+      inputs:
+        SourceFolder: '${{ parameters.applicationFolder }}/${{ parameters.buildOutputFolder }}'
+        Contents: '**'
+        TargetFolder: '$(Build.ArtifactStagingDirectory)/drop'
+    
+    - task: PublishPipelineArtifact@1
+      displayName: "Publish Build Artifacts"
+      inputs:
+        targetPath: '$(Build.ArtifactStagingDirectory)/drop'
+        artifact: 'drop'
+        publishLocation: 'pipeline'
