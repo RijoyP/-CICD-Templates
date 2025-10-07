@@ -1,7 +1,7 @@
 # Azure DevOps Pipeline Profiles
 
-**Generated:** 2025-10-07 19:34:53
-**Total Profiles:** 160
+**Generated:** 2025-10-07 20:03:04
+**Total Profiles:** 192
 
 ## Profile Naming Convention
 
@@ -27,6 +27,7 @@
 
 ### dotnet SCA Options
 
+- **all**: Runs ALL SCA jobs in parallel (template: `sca-all.yaml`)
 - **dependency**: Runs only dependency job (template: `sca-dependency.yaml`)
 - **sonarqube**: Runs only sonarqube job (template: `sca-sonarqube.yaml`)
 - **stage**: Runs only stage job (template: `sca-stage.yaml`)
@@ -34,6 +35,7 @@
 
 ### react SCA Options
 
+- **all**: Runs ALL SCA jobs in parallel (template: `sca-all.yaml`)
 - **dependency**: Runs only dependency job (template: `sca-dependency.yaml`)
 - **sonarqube**: Runs only sonarqube job (template: `sca-sonarqube.yaml`)
 - **stage**: Runs only stage job (template: `sca-stage.yaml`)
