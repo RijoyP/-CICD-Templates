@@ -1,0 +1,40 @@
+parameters:
+  - name: applicationFolder
+    type: string
+    default: "."
+  - name: dependencyCheckVersion
+    type: string
+    default: "8.4.0"
+
+stages:
+- stage: SCA_DependencyCheck
+  displayName: "Static Code Analysis - OWASP Dependency Check"
+  dependsOn: Build
+  condition: succeeded()
+  jobs:
+  - job: DependencyCheck
+    pool:
+      vmImage: "ubuntu-latest"
+    steps:
+    - script: |
+        wget https://github.com/jeremylong/DependencyCheck/releases/download/v${{ parameters.dependencyCheckVersion }}/dependency-check-${{ parameters.dependencyCheckVersion }}-release.zip
+        unzip dependency-check-${{ parameters.dependencyCheckVersion }}-release.zip
+      displayName: "Install OWASP Dependency Check"
+    
+    - script: |
+        ./dependency-check/bin/dependency-check.sh \
+          --scan ${{ parameters.applicationFolder }} \
+          --format JSON \
+          --format HTML \
+          --out $(Build.ArtifactStagingDirectory)/dependency-check \
+          --project "$(Build.Repository.Name)"
+      displayName: "Run Dependency Check"
+      continueOnError: true
+    
+    - task: PublishPipelineArtifact@1
+      displayName: "Publish Dependency Check Reports"
+      inputs:
+        targetPath: '$(Build.ArtifactStagingDirectory)/dependency-check'
+        artifact: 'dependency-check-results'
+        publishLocation: 'pipeline'
+      condition: always()
