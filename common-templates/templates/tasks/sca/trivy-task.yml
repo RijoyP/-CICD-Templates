@@ -1,0 +1,28 @@
+parameters:
+- name: appType
+  type: string
+
+steps:
+- script: |
+    wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo apt-key add -
+    echo "deb https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee -a /etc/apt/sources.list.d/trivy.list
+    sudo apt-get update
+    sudo apt-get install trivy -y
+  displayName: 'Install Trivy'
+
+- script: |
+    trivy fs --format json --output $(Build.ArtifactStagingDirectory)/sca-reports/trivy/trivy-fs-report.json .
+  displayName: 'Run Trivy Filesystem Scan'
+  continueOnError: true
+
+- script: |
+    trivy fs --format table --output $(Build.ArtifactStagingDirectory)/sca-reports/trivy/trivy-fs-report.txt .
+  displayName: 'Generate Trivy Readable Report'
+  continueOnError: true
+
+- script: |
+    if [ -f "$(Build.ArtifactStagingDirectory)/build/Dockerfile" ]; then
+      trivy config --format json --output $(Build.ArtifactStagingDirectory)/sca-reports/trivy/trivy-dockerfile-report.json $(Build.ArtifactStagingDirectory)/build/Dockerfile
+    fi
+  displayName: 'Scan Dockerfile with Trivy'
+  continueOnError: true
