@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting, unit-tests, sca(sonarqube)
-# Generated: 2025-10-07 12:17:36
+# Generated: 2025-10-07 19:34:53
 
 parameters:
   - name: acrName
@@ -80,11 +80,11 @@ stages:
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: .././apps/templates/sca-sonarqube.yaml
+  - template: ../apps/templates/sca-sonarqube.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
-  - template: ../templates/publish-none.yaml
+  - template: .././apps/templates/publish-none.yaml
     parameters: {}

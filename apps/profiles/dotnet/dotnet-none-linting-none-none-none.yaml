@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting
-# Generated: 2025-10-07 12:17:35
+# Generated: 2025-10-07 19:34:52
 
 parameters:
   - name: acrName
@@ -47,14 +47,12 @@ parameters:
     default: 'HIGH,CRITICAL'
 
 stages:
-  - template: ../templates/build-none.yaml
+  - template: .././apps/templates/build-none.yaml
     parameters: {}
   - template: .././apps/templates/dotnet/linting-dotnet.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
-  - template: ../templates/unit-tests-none.yaml
+  - template: .././apps/templates/unit-tests-none.yaml
     parameters: {}
-  - template: ../templates/sca-none.yaml
-    parameters: {}
-  - template: ../templates/publish-none.yaml
+  - template: .././apps/templates/publish-none.yaml
     parameters: {}

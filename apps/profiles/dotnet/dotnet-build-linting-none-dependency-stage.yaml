@@ -1,0 +1,69 @@
+# Auto-generated profile for dotnet
+# Stages: build, linting, sca(dependency), publish(stage)
+# Generated: 2025-10-07 19:34:53
+
+parameters:
+  - name: acrName
+    type: string
+    default: 'yourcompanyacr'
+  - name: acrServiceConnection
+    type: string
+    default: 'ACR-Connection'
+  - name: applicationFolder
+    type: string
+    default: 'src/MyApp'
+  - name: buildConfiguration
+    type: string
+    default: 'Release'
+  - name: dependencyCheckVersion
+    type: string
+    default: '8.4.0'
+  - name: dockerfilePath
+    type: string
+    default: 'Dockerfile'
+  - name: dotnetVersion
+    type: string
+    default: '8.0.x'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: ''
+  - name: sonarQubeProjectKey
+    type: string
+    default: ''
+  - name: sonarQubeProjectName
+    type: string
+    default: ''
+  - name: sonarQubeServiceConnection
+    type: string
+    default: 'SonarQube-Connection'
+  - name: trivyFormat
+    type: string
+    default: 'table'
+  - name: trivySeverity
+    type: string
+    default: 'HIGH,CRITICAL'
+
+stages:
+  - template: .././apps/templates/dotnet/build-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+  - template: .././apps/templates/dotnet/linting-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+  - template: .././apps/templates/unit-tests-none.yaml
+    parameters: {}
+  - template: ../apps/templates/sca-dependency.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
+  - template: ../apps/templates/publish-stage.yaml
+    parameters:
+      dockerfilePath: ${{ parameters.dockerfilePath }}
+      acrServiceConnection: ${{ parameters.acrServiceConnection }}
+      acrName: ${{ parameters.acrName }}
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}

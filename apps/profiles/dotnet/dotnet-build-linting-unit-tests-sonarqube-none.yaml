@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting, unit-tests, sca(sonarqube)
-# Generated: 2025-10-07 12:17:34
+# Generated: 2025-10-07 19:34:53
 
 parameters:
   - name: acrName
@@ -57,11 +57,11 @@ stages:
   - template: .././apps/templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
-  - template: .././apps/templates/sca-sonarqube.yaml
+  - template: ../apps/templates/sca-sonarqube.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
-  - template: ../templates/publish-none.yaml
+  - template: .././apps/templates/publish-none.yaml
     parameters: {}

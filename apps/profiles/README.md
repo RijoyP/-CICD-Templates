@@ -1,42 +1,68 @@
 # Azure DevOps Pipeline Profiles
 
-**Generated:** 2025-10-07 12:17:36
+**Generated:** 2025-10-07 19:34:53
 **Total Profiles:** 160
 
 ## Profile Naming Convention
 
 `apptype-build-linting-unit-tests-sca-publish.yaml`
 
-### Stage Options
-
-- **build**: `build` or `none`
-- **linting**: `none` or `linting`
-- **unit-tests**: `none` or `unit-tests`  
-- **sca**: `none`, `sonarqube`, `trivy`, `dependency`, or `all`
-- **publish**: `none` or `publish`
+- Use stage name (e.g., `build`, `linting`) when stage is enabled with app-specific template
+- Use `none` when stage is disabled
+- Use variant name (e.g., `sonarqube`, `trivy`, `all`) for multi-job stages
 
 ## Examples
 
 | Profile | Description |
 |---------|-------------|
 | `dotnet-build-none-none-none-none.yaml` | Build only |
+| `dotnet-build-linting-none-none-none.yaml` | Build + Linting |
 | `dotnet-build-linting-unit-tests-none-none.yaml` | Build + Linting + Tests |
-| `dotnet-build-linting-unit-tests-sonarqube-publish.yaml` | Full pipeline with SonarQube |
-| `dotnet-build-linting-unit-tests-trivy-publish.yaml` | Full pipeline with Trivy |
-| `dotnet-build-linting-unit-tests-all-publish.yaml` | Full pipeline with ALL SCA tools |
+| `dotnet-build-linting-unit-tests-sonarqube-none.yaml` | + SonarQube only |
+| `dotnet-build-linting-unit-tests-trivy-none.yaml` | + Trivy only |
+| `dotnet-build-linting-unit-tests-all-none.yaml` | + ALL SCA tools |
+| `dotnet-build-linting-unit-tests-all-publish.yaml` | Full pipeline |
 
-## Usage
+## SCA Variants Explained
 
+### dotnet SCA Options
+
+- **dependency**: Runs only dependency job (template: `sca-dependency.yaml`)
+- **sonarqube**: Runs only sonarqube job (template: `sca-sonarqube.yaml`)
+- **stage**: Runs only stage job (template: `sca-stage.yaml`)
+- **trivy**: Runs only trivy job (template: `sca-trivy.yaml`)
+
+### react SCA Options
+
+- **dependency**: Runs only dependency job (template: `sca-dependency.yaml`)
+- **sonarqube**: Runs only sonarqube job (template: `sca-sonarqube.yaml`)
+- **stage**: Runs only stage job (template: `sca-stage.yaml`)
+- **trivy**: Runs only trivy job (template: `sca-trivy.yaml`)
+
+## Usage Examples
+
+### Use Single SCA Tool
 ``yaml
-resources:
-  repositories:
-  - repository: templates
-    type: git
-    name: YourProject/pipeline-templates
+extends:
+  template: profiles/dotnet/dotnet-build-linting-unit-tests-sonarqube-none.yaml@templates
+  parameters:
+    sonarQubeProjectKey: 'my-project'
+``
 
+### Use All SCA Tools (Parallel Execution)
+``yaml
 extends:
   template: profiles/dotnet/dotnet-build-linting-unit-tests-all-publish.yaml@templates
   parameters:
-    applicationFolder: 'src/MyApp'
-    dotnetVersion: '8.0.x'
+    sonarQubeProjectKey: 'my-project'
+    trivySeverity: 'HIGH,CRITICAL'
+    dependencyCheckVersion: '8.4.0'
 ``
+
+## Adding New Jobs
+
+1. Create new template: `templates/sca-newjob.yaml`
+2. Run: `.\scripts\generate-profiles.ps1 -Force`
+3. New profiles automatically include new job as an option!
+
+**No code changes needed!**

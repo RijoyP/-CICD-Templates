@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting, unit-tests
-# Generated: 2025-10-07 12:17:36
+# Generated: 2025-10-07 19:34:53
 
 parameters:
   - name: acrName
@@ -80,7 +80,5 @@ stages:
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../templates/sca-none.yaml
-    parameters: {}
-  - template: ../templates/publish-none.yaml
+  - template: .././apps/templates/publish-none.yaml
     parameters: {}

@@ -1,6 +1,6 @@
 # Auto-generated profile for react
-# Stages: build only
-# Generated: 2025-10-07 12:17:36
+# Stages: none
+# Generated: 2025-10-07 19:34:53
 
 parameters:
   - name: acrName
@@ -62,13 +62,11 @@ parameters:
     default: 'HIGH,CRITICAL'
 
 stages:
-  - template: ../templates/build-none.yaml
+  - template: .././apps/templates/build-none.yaml
     parameters: {}
-  - template: ../templates/linting-none.yaml
+  - template: .././apps/templates/linting-none.yaml
     parameters: {}
-  - template: ../templates/unit-tests-none.yaml
+  - template: .././apps/templates/unit-tests-none.yaml
     parameters: {}
-  - template: ../templates/sca-none.yaml
-    parameters: {}
-  - template: ../templates/publish-none.yaml
+  - template: .././apps/templates/publish-none.yaml
     parameters: {}
