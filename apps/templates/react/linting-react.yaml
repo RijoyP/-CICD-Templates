@@ -1,0 +1,39 @@
+parameters:
+  - name: applicationFolder
+    type: string
+    default: "."
+  - name: nodeVersion
+    type: string
+    default: "18.x"
+  - name: lintCommand
+    type: string
+    default: "npm run lint"
+  - name: lintFailOnError
+    type: boolean
+    default: true
+
+stages:
+- stage: Linting
+  displayName: "Code Linting"
+  dependsOn: Build
+  condition: succeeded()
+  jobs:
+  - job: Lint
+    pool:
+      vmImage: "ubuntu-latest"
+    steps:
+    - task: NodeTool@0
+      displayName: "Install Node.js"
+      inputs:
+        versionSpec: ${{ parameters.nodeVersion }}
+    
+    - script: |
+        cd ${{ parameters.applicationFolder }}
+        npm ci
+      displayName: "Install Dependencies"
+    
+    - script: |
+        cd ${{ parameters.applicationFolder }}
+        ${{ parameters.lintCommand }}
+      displayName: "Run ESLint"
+      continueOnError: ${{ not(parameters.lintFailOnError) }}
