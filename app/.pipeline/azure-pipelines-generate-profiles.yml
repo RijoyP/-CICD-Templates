@@ -1,233 +1,39 @@
-# azure-pipelines-generate-profiles.yml
-# Pipeline to generate profile combinations from stage templates
-
 trigger:
   branches:
     include:
-    - main
-    - develop
+      - main   # change if your repo uses 'master' or another branch
   paths:
     include:
-    - app/templates/**/*.yaml
-    - app/scripts/generate-files.ps1
-    exclude:
-    - app/profiles/**
-
-pr:
-  branches:
-    include:
-    - main
-    - develop
-  paths:
-    include:
-    - app/templates/**/*.yaml
-    - app/scripts/generate-files.ps1
+      - app/templates/stages/*
 
 pool:
   vmImage: 'windows-latest'
 
-variables:
-  templatesPath: '$(Build.SourcesDirectory)/app/templates'
-  profilesPath: '$(Build.SourcesDirectory)/app/profiles'
-  scriptsPath: '$(Build.SourcesDirectory)/app/scripts'
+steps:
+  - checkout: self
+    persistCredentials: true   # allows git push using System.AccessToken
 
-stages:
-- stage: GenerateProfiles
-  displayName: 'Generate Pipeline Profiles'
-  jobs:
-  - job: Generate
-    displayName: 'Generate Profile Combinations'
-    steps:
-    - checkout: self
-      displayName: 'Checkout Repository'
-      persistCredentials: true
-      clean: true
+  - task: PowerShell@2
+    displayName: "Clean old profiles"
+    inputs:
+      targetType: 'inline'
+      script: |
+        if (Test-Path "app\profiles") {
+          Write-Host "Deleting old profiles..."
+          Remove-Item "app\profiles\*" -Force -Recurse
+        }
 
-    - task: PowerShell@2
-      displayName: 'Run Profile Generator'
-      inputs:
-        targetType: 'filePath'
-        filePath: '$(scriptsPath)/generate-files.ps1'
-        arguments: '-TemplatesPath "$(templatesPath)" -ProfilesPath "$(profilesPath)" -Force'
-        errorActionPreference: 'stop'
-        failOnStderr: false
-        pwsh: false
-        workingDirectory: '$(Build.SourcesDirectory)'
+  - task: PowerShell@2
+    displayName: "Generate Profiles from Stage Templates"
+    inputs:
+      filePath: "app/scripts/generate-files.ps1"
 
-    - task: PowerShell@2
-      displayName: 'Verify Generated Files'
-      inputs:
-        targetType: 'inline'
-        script: |
-          $profileCount = (Get-ChildItem -Path "$(profilesPath)" -Recurse -Filter "*.yaml" | Measure-Object).Count
-          Write-Host "Total profiles generated: $profileCount"
-          
-          if ($profileCount -eq 0) {
-            Write-Error "No profiles were generated!"
-            exit 1
-          }
-          
-          Write-Host "##vso[task.setvariable variable=ProfileCount;isOutput=true]$profileCount"
-        errorActionPreference: 'stop'
-      name: Verification
+  - script: |
+      git config user.email "rijoyp86.net@gmail.com"
+      git config user.name "Azure DevOps Bot"
 
-    - task: PublishPipelineArtifact@1
-      displayName: 'Publish Generated Profiles'
-      inputs:
-        targetPath: '$(profilesPath)'
-        artifact: 'generated-profiles'
-        publishLocation: 'pipeline'
+      git add -A
+      git commit -m "Auto-update profiles from stage templates [skip ci]" || echo "No changes to commit"
 
-    - task: PowerShell@2
-      displayName: 'Check for Changes'
-      inputs:
-        targetType: 'inline'
-        script: |
-          git config user.email "azure-pipelines@devops.com"
-          git config user.name "Azure Pipelines"
-          
-          git add profiles/
-          
-          $changes = git status --porcelain
-          
-          if ($changes) {
-            Write-Host "Changes detected in profiles directory:"
-            Write-Host $changes
-            Write-Host "##vso[task.setvariable variable=HasChanges;isOutput=true]true"
-          } else {
-            Write-Host "No changes detected in profiles directory"
-            Write-Host "##vso[task.setvariable variable=HasChanges;isOutput=true]false"
-          }
-        errorActionPreference: 'stop'
-      name: ChangeDetection
-
-    - task: PowerShell@2
-      displayName: 'Commit and Push Changes'
-      condition: and(succeeded(), eq(variables['ChangeDetection.HasChanges'], 'true'), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
-      inputs:
-        targetType: 'inline'
-        script: |
-          git add profiles/
-          git commit -m "Auto-generate profiles from templates [skip ci]"
-          git push origin HEAD:$(Build.SourceBranchName)
-        errorActionPreference: 'stop'
-
-- stage: ValidateProfiles
-  displayName: 'Validate Generated Profiles'
-  dependsOn: GenerateProfiles
-  condition: succeeded()
-  jobs:
-  - job: Validate
-    displayName: 'Validate Profile YAML'
-    steps:
-    - checkout: self
-      displayName: 'Checkout Repository'
-
-    - task: DownloadPipelineArtifact@2
-      displayName: 'Download Generated Profiles'
-      inputs:
-        buildType: 'current'
-        artifactName: 'generated-profiles'
-        targetPath: '$(profilesPath)'
-
-    - task: PowerShell@2
-      displayName: 'Validate YAML Syntax'
-      inputs:
-        targetType: 'inline'
-        script: |
-          $ErrorCount = 0
-          $profiles = Get-ChildItem -Path "$(profilesPath)" -Recurse -Filter "*.yaml"
-          
-          Write-Host "Validating $($profiles.Count) profile files..."
-          
-          foreach ($profile in $profiles) {
-            try {
-              $content = Get-Content $profile.FullName -Raw
-              
-              # Basic YAML validation
-              if ($content -match "^\s*#" -and $content -match "parameters:" -and $content -match "stages:") {
-                Write-Host "[OK] $($profile.Name)" -ForegroundColor Green
-              } else {
-                Write-Host "[WARN] $($profile.Name) - Missing expected sections" -ForegroundColor Yellow
-              }
-              
-              # Check for invalid characters
-              if ($content -match "[^\x00-\x7F]" -and $content -notmatch "[\u0080-\uFFFF]") {
-                Write-Host "[ERROR] $($profile.Name) - Contains invalid characters" -ForegroundColor Red
-                $ErrorCount++
-              }
-            }
-            catch {
-              Write-Host "[ERROR] $($profile.Name) - $($_.Exception.Message)" -ForegroundColor Red
-              $ErrorCount++
-            }
-          }
-          
-          if ($ErrorCount -gt 0) {
-            Write-Error "Validation failed with $ErrorCount errors"
-            exit 1
-          }
-          
-          Write-Host "All profiles validated successfully!" -ForegroundColor Green
-        errorActionPreference: 'stop'
-
-    - task: PowerShell@2
-      displayName: 'Generate Validation Report'
-      inputs:
-        targetType: 'inline'
-        script: |
-          $report = @()
-          $report += "# Profile Validation Report"
-          $report += "Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
-          $report += ""
-          $report += "## Summary"
-          
-          $appTypes = Get-ChildItem -Path "$(profilesPath)" -Directory
-          
-          foreach ($appType in $appTypes) {
-            $profiles = Get-ChildItem -Path $appType.FullName -Filter "*.yaml"
-            $report += "- **$($appType.Name)**: $($profiles.Count) profiles"
-          }
-          
-          $reportPath = Join-Path "$(Build.ArtifactStagingDirectory)" "validation-report.md"
-          $report -join "`n" | Out-File -FilePath $reportPath -Encoding UTF8
-          
-          Write-Host "Validation report created at: $reportPath"
-
-    - task: PublishPipelineArtifact@1
-      displayName: 'Publish Validation Report'
-      inputs:
-        targetPath: '$(Build.ArtifactStagingDirectory)'
-        artifact: 'validation-report'
-        publishLocation: 'pipeline'
-
-- stage: Notify
-  displayName: 'Notification'
-  dependsOn: 
-  - GenerateProfiles
-  - ValidateProfiles
-  condition: always()
-  jobs:
-  - job: SendNotification
-    displayName: 'Send Build Notification'
-    steps:
-    - task: PowerShell@2
-      displayName: 'Build Summary'
-      inputs:
-        targetType: 'inline'
-        script: |
-          Write-Host "========================================="
-          Write-Host "Profile Generation Pipeline Summary"
-          Write-Host "========================================="
-          Write-Host "Build ID: $(Build.BuildId)"
-          Write-Host "Build Number: $(Build.BuildNumber)"
-          Write-Host "Triggered By: $(Build.RequestedFor)"
-          Write-Host "Branch: $(Build.SourceBranchName)"
-          Write-Host "Commit: $(Build.SourceVersion)"
-          Write-Host "========================================="
-          
-          if ("$(Agent.JobStatus)" -eq "Succeeded") {
-            Write-Host "Status: SUCCESS" -ForegroundColor Green
-          } else {
-            Write-Host "Status: FAILED" -ForegroundColor Red
-          }
+      git push origin HEAD:$(Build.SourceBranchName)
+    displayName: "Commit & Push Updated Profiles"
