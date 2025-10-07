@@ -1,0 +1,93 @@
+# Auto-generated profile for react
+# Enabled stages: build, linting, publish, sca-dependency, unit-tests
+# Generated: 2025-10-07 11:17:59
+
+parameters:
+  - name: acrName
+    type: string
+    default: 'yourcompanyacr'
+  - name: acrServiceConnection
+    type: string
+    default: 'ACR-Connection'
+  - name: applicationFolder
+    type: string
+    default: '.'
+  - name: buildCommand
+    type: string
+    default: 'npm run build'
+  - name: buildOutputFolder
+    type: string
+    default: 'build'
+  - name: codeCoverageThreshold
+    type: number
+    default: '80'
+  - name: dependencyCheckVersion
+    type: string
+    default: '8.4.0'
+  - name: dockerfilePath
+    type: string
+    default: 'Dockerfile'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: ''
+  - name: lintCommand
+    type: string
+    default: 'npm run lint'
+  - name: lintFailOnError
+    type: boolean
+    default: 'true'
+  - name: nodeVersion
+    type: string
+    default: '18.x'
+  - name: sonarQubeProjectKey
+    type: string
+    default: ''
+  - name: sonarQubeProjectName
+    type: string
+    default: ''
+  - name: sonarQubeServiceConnection
+    type: string
+    default: 'SonarQube-Connection'
+  - name: testCommand
+    type: string
+    default: 'npm test'
+  - name: trivyFormat
+    type: string
+    default: 'table'
+  - name: trivySeverity
+    type: string
+    default: 'HIGH,CRITICAL'
+
+stages:
+  - template: ../apps/templates/react/build-react.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      nodeVersion: ${{ parameters.nodeVersion }}
+      buildCommand: ${{ parameters.buildCommand }}
+      buildOutputFolder: ${{ parameters.buildOutputFolder }}
+  - template: ../apps/templates/react/linting-react.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      nodeVersion: ${{ parameters.nodeVersion }}
+      lintCommand: ${{ parameters.lintCommand }}
+      lintFailOnError: ${{ parameters.lintFailOnError }}
+  - template: ../apps/templates/publish-stage.yaml
+    parameters:
+      dockerfilePath: ${{ parameters.dockerfilePath }}
+      acrServiceConnection: ${{ parameters.acrServiceConnection }}
+      acrName: ${{ parameters.acrName }}
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+  - template: ../apps/templates/sca-dependency.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
+  - template: ../apps/templates/react/unit-tests-react.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      nodeVersion: ${{ parameters.nodeVersion }}
+      testCommand: ${{ parameters.testCommand }}
+      codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
