@@ -1,0 +1,16 @@
+parameters:
+  - name: applicationFolder
+    type: string
+    default: "src/MyApp"
+
+stages:
+  - stage: Linting
+    displayName: "Lint .NET Code"
+    jobs:
+      - job: Lint
+        pool:
+          vmImage: "windows-latest"
+        steps:
+          - script: dotnet format --verify-no-changes
+            displayName: "Run dotnet format (linting)"
+            workingDirectory: ${{parameters.applicationFolder}}
