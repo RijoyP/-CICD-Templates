@@ -1,0 +1,44 @@
+# templates/stages/build-stage.yml
+parameters:
+- name: appType
+  type: string
+
+jobs:
+- job: Build
+  displayName: 'Build ${{ parameters.appType }} Application'
+  pool:
+    vmImage: 'ubuntu-latest'
+  
+  steps:
+  - checkout: self
+    displayName: 'Checkout Source Code'
+  
+  - task: NodeTool@0
+    condition: or(eq('${{ parameters.appType }}', 'react'), eq('${{ parameters.appType }}', 'nodejs'))
+    inputs:
+      versionSpec: '18.x'
+    displayName: 'Install Node.js'
+  
+  - task: UseDotNet@2
+    condition: eq('${{ parameters.appType }}', 'dotnet')
+    inputs:
+      version: '8.x'
+    displayName: 'Install .NET SDK'
+  
+  - task: JavaToolInstaller@0
+    condition: eq('${{ parameters.appType }}', 'java')
+    inputs:
+      versionSpec: '17'
+      jdkArchitectureOption: 'x64'
+      jdkSourceOption: 'PreInstalled'
+    displayName: 'Install Java JDK'
+  
+  # Call app-specific build job
+  - template: ../jobs/${{ parameters.appType }}/build-job.yml
+  
+  - task: PublishPipelineArtifact@1
+    inputs:
+      targetPath: '$(Build.ArtifactStagingDirectory)'
+      artifact: 'build-output'
+      publishLocation: 'pipeline'
+    displayName: 'Publish Build Artifacts'
