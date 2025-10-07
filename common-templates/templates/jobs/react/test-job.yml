@@ -8,3 +8,15 @@ steps:
   displayName: 'Run Unit Tests'
   env:
     JEST_JUNIT_OUTPUT_DIR: $(System.DefaultWorkingDirectory)/test-results
+
+- task: PublishTestResults@2
+  inputs:
+    testResultsFormat: 'JUnit'
+    testResultsFiles: '**/junit.xml'
+  displayName: 'Publish Test Results'
+
+- task: PublishCodeCoverageResults@1
+  inputs:
+    codeCoverageTool: 'Cobertura'
+    summaryFileLocation: '$(System.DefaultWorkingDirectory)/coverage/cobertura-coverage.xml'
+  displayName: 'Publish Coverage'
