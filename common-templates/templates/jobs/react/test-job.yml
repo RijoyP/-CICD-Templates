@@ -1,0 +1,10 @@
+steps:
+- script: |
+    npm ci
+  displayName: 'Install Dependencies'
+
+- script: |
+    npm run test -- --ci --coverage --reporters=default --reporters=jest-junit
+  displayName: 'Run Unit Tests'
+  env:
+    JEST_JUNIT_OUTPUT_DIR: $(System.DefaultWorkingDirectory)/test-results
