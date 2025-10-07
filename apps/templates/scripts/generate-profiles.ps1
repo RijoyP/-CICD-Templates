@@ -1,6 +1,6 @@
 param(
-    [string]$TemplatesPath = "./templates",
-    [string]$ProfilesPath = "./profiles",
+    [string]$TemplatesPath = "./apps/templates",
+    [string]$ProfilesPath = "./apps/profiles",
     [switch]$Force
 )
 
