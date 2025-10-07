@@ -1,0 +1,46 @@
+parameters:
+  - name: applicationFolder
+    type: string
+    default: "."
+  - name: trivySeverity
+    type: string
+    default: "HIGH,CRITICAL"
+  - name: trivyFormat
+    type: string
+    default: "table"
+
+stages:
+- stage: SCA_Trivy
+  displayName: "Static Code Analysis - Trivy"
+  dependsOn: Build
+  condition: succeeded()
+  jobs:
+  - job: Trivy
+    pool:
+      vmImage: "ubuntu-latest"
+    steps:
+    - script: |
+        wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo apt-key add -
+        echo "deb https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee -a /etc/apt/sources.list.d/trivy.list
+        sudo apt-get update
+        sudo apt-get install trivy -y
+      displayName: "Install Trivy"
+    
+    - script: |
+        cd ${{ parameters.applicationFolder }}
+        trivy fs --severity ${{ parameters.trivySeverity }} --format ${{ parameters.trivyFormat }} .
+      displayName: "Run Trivy Filesystem Scan"
+    
+    - script: |
+        cd ${{ parameters.applicationFolder }}
+        trivy fs --severity ${{ parameters.trivySeverity }} --format json --output $(Build.ArtifactStagingDirectory)/trivy-report.json .
+      displayName: "Generate Trivy JSON Report"
+      continueOnError: true
+    
+    - task: PublishPipelineArtifact@1
+      displayName: "Publish Trivy Report"
+      inputs:
+        targetPath: '$(Build.ArtifactStagingDirectory)/trivy-report.json'
+        artifact: 'trivy-scan-results'
+        publishLocation: 'pipeline'
+      condition: always()
