@@ -1,0 +1,11 @@
+stages:
+- stage: Linting_Skipped
+  displayName: "Linting - Skipped"
+  condition: false
+  jobs:
+  - job: Placeholder
+    pool:
+      vmImage: "ubuntu-latest"
+    steps:
+    - script: echo "Linting stage is disabled in this profile"
+      displayName: "Skipped"
