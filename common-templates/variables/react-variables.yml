@@ -1,0 +1,18 @@
+variables:
+  # Node.js Configuration
+  nodeVersion: '18.x'
+  
+  # Build Settings
+  buildCommand: 'npm run build'
+  buildOutputPath: 'build'
+  
+  # Test Settings
+  testCommand: 'npm test'
+  testResultsPath: 'test-results'
+  coveragePath: 'coverage'
+  
+  # Lint Settings
+  lintCommand: 'npm run lint'
+  
+  # Package Manager
+  packageManager: 'npm'
