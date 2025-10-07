@@ -1,0 +1,17 @@
+variables:
+  # .NET Configuration
+  dotnetVersion: '8.x'
+  
+  # Build Settings
+  buildConfiguration: 'Release'
+  
+  # Project Paths
+  projectPath: '**/*.csproj'
+  testProjectPath: '**/*Tests.csproj'
+  
+  # Output Paths
+  publishPath: '$(Build.ArtifactStagingDirectory)/publish'
+  
+  # Test Settings
+  testResultsPath: 'test-results'
+  coverageFormat: 'cobertura'
