@@ -1,0 +1,13 @@
+steps:
+- task: DotNetCoreCLI@2
+  inputs:
+    command: 'restore'
+    projects: '**/*.csproj'
+  displayName: 'Restore NuGet Packages'
+
+- task: DotNetCoreCLI@2
+  inputs:
+    command: 'test'
+    projects: '**/*Tests.csproj'
+    arguments: '--configuration Release --collect:"XPlat Code Coverage" --logger trx --results-directory $(Build.ArtifactStagingDirectory)/test-results'
+  displayName: 'Run Unit Tests'
