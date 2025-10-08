@@ -362,6 +362,49 @@ Write-Host "=========================================" -ForegroundColor Cyan
 Write-Host "Total profiles generated: $totalGenerated" -ForegroundColor Green
 Write-Host ""
 
+# Generate Enhanced README with colors and categorization
+Write-Host "  Generating enhanced README..." -ForegroundColor Yellow
+
+$readmePath = Join-Path $ProfilesPath "README.md"
+
+# Categorize profiles by stage count
+$profilesByCategory = @{
+    "Basic" = @()
+    "Standard" = @()
+    "Advanced" = @()
+    "Complete" = @()
+}
+
+foreach ($appType in $appTypes) {
+    $appProfilePath = Join-Path $ProfilesPath $appType
+    if (-not (Test-Path $appProfilePath)) { continue }
+    
+    $appProfiles = Get-ChildItem -Path $appProfilePath -Filter "*.yaml" | Sort-Object Name
+    
+    foreach ($profile in $appProfiles) {
+        $parts = $profile.BaseName -split "-"
+        $stageParts = $parts[1..($parts.Length-1)]
+        $enabledCount = ($stageParts | Where-Object { $_ -ne "none" }).Count
+        
+        $profileInfo = @{
+            "AppType" = $appType
+            "FileName" = $profile.Name
+            "Stages" = $stageParts
+            "EnabledCount" = $enabledCount
+        }
+        
+        if ($enabledCount -le 2) {
+            $profilesByCategory["Basic"] += $profileInfo
+        } elseif ($enabledCount -eq 3) {
+            $profilesByCategory["Standard"] += $profileInfo
+        } elseif ($enabledCount -eq 4) {
+            $profilesByCategory["Advanced"] += $profileInfo
+        } else {
+            $profilesByCategory["Complete"] += $profileInfo
+        }
+    }
+}
+
 $readme = @"
 # 🚀 Azure DevOps Pipeline Profiles
 
