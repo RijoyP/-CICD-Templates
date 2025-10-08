@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: unit-tests, sca(stage), publish(stage)
-# Generated: 2025-10-07 20:03:03
+# Generated: 2025-10-08 05:50:59
 
 parameters:
   - name: acrName

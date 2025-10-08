@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting, unit-tests, sca(trivy)
-# Generated: 2025-10-07 20:03:03
+# Generated: 2025-10-08 05:51:00
 
 parameters:
   - name: acrName

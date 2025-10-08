@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting
-# Generated: 2025-10-07 20:03:04
+# Generated: 2025-10-08 05:51:01
 
 parameters:
   - name: acrName

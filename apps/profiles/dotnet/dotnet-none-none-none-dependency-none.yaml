@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: sca(dependency)
-# Generated: 2025-10-07 20:03:02
+# Generated: 2025-10-08 05:50:59
 
 parameters:
   - name: acrName
