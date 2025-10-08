@@ -442,10 +442,10 @@ $readme = @"
 
 # Add each category
 $categories = @(
-    @{ "Key" = "Basic"; "Icon" = "🔵"; "Description" = "Build only or minimal stages (1-2 enabled)"; "Color" = "blue" }
-    @{ "Key" = "Standard"; "Icon" = "🟢"; "Description" = "Build + Linting + Tests (3 enabled)"; "Color" = "green" }
-    @{ "Key" = "Advanced"; "Icon" = "🟡"; "Description" = "Includes SCA analysis (4 enabled)"; "Color" = "yellow" }
-    @{ "Key" = "Complete"; "Icon" = "🔴"; "Description" = "Full pipeline with all stages (5 enabled)"; "Color" = "red" }
+    @{ Key = "Basic"; Icon = "[BASIC]"; Description = "Build only or minimal stages (1-2 enabled)"; Color = "blue" }
+    @{ Key = "Standard"; Icon = "[STANDARD]"; Description = "Build + Linting + Tests (3 enabled)"; Color = "green" }
+    @{ Key = "Advanced"; Icon = "[ADVANCED]"; Description = "Includes SCA analysis (4 enabled)"; Color = "yellow" }
+    @{ Key = "Complete"; Icon = "[COMPLETE]"; Description = "Full pipeline with all stages (5 enabled)"; Color = "red" }
 )
 
 foreach ($category in $categories) {
