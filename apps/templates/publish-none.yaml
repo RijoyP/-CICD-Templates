@@ -9,12 +9,3 @@ stages:
     steps:
     - script: echo "Publish stage is disabled in this profile"
       displayName: "Skipped"
-      displayName: "Build Docker Image"
-      inputs:
-        command: 'build'
-        dockerfile: '${{ parameters.dockerfilePath }}'
-        repository: '${{ parameters.acrName }}/${{ parameters.imageName }}'
-        tags: |
-          ${{ parameters.imageTag }}
-          $(Build.BuildId)
-          latest
