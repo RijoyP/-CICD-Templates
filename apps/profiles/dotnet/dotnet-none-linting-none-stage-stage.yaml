@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting, sca(stage), publish(stage)
-# Generated: 2025-10-08 05:50:59
+# Generated: 2025-10-08 12:21:04
 
 parameters:
   - name: acrName

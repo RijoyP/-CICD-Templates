@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting, unit-tests
-# Generated: 2025-10-08 05:51:00
+# Generated: 2025-10-08 12:21:04
 
 parameters:
   - name: acrName
