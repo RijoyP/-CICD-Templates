@@ -362,87 +362,230 @@ Write-Host "=========================================" -ForegroundColor Cyan
 Write-Host "Total profiles generated: $totalGenerated" -ForegroundColor Green
 Write-Host ""
 
-# Generate summary
-$readmePath = Join-Path $ProfilesPath "README.md"
 $readme = @"
-# Azure DevOps Pipeline Profiles
+# 🚀 Azure DevOps Pipeline Profiles
 
-**Generated:** $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
-**Total Profiles:** $totalGenerated
+> Auto-generated pipeline profiles with intelligent categorization and visual indicators
 
-## Profile Naming Convention
+**Generated:** ``$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')``  
+**Total Profiles:** **$totalGenerated**  
+**App Types:** ``$($appTypes -join ', ')``
 
-``apptype-build-linting-unit-tests-sca-publish.yaml``
+---
 
-- Use stage name (e.g., ``build``, ``linting``) when stage is enabled with app-specific template
-- Use ``none`` when stage is disabled
-- Use variant name (e.g., ``sonarqube``, ``trivy``, ``all``) for multi-job stages
+## 📊 Quick Stats
 
-## Examples
+| Metric | Value |
+|--------|-------|
+| 🔵 Basic Profiles | **$($profilesByCategory["Basic"].Count)** |
+| 🟢 Standard Profiles | **$($profilesByCategory["Standard"].Count)** |
+| 🟡 Advanced Profiles | **$($profilesByCategory["Advanced"].Count)** |
+| 🔴 Complete Profiles | **$($profilesByCategory["Complete"].Count)** |
+| **Total** | **$totalGenerated** |
 
-| Profile | Description |
-|---------|-------------|
-| ``dotnet-build-none-none-none-none.yaml`` | Build only |
-| ``dotnet-build-linting-none-none-none.yaml`` | Build + Linting |
-| ``dotnet-build-linting-unit-tests-none-none.yaml`` | Build + Linting + Tests |
-| ``dotnet-build-linting-unit-tests-sonarqube-none.yaml`` | + SonarQube only |
-| ``dotnet-build-linting-unit-tests-trivy-none.yaml`` | + Trivy only |
-| ``dotnet-build-linting-unit-tests-all-none.yaml`` | + ALL SCA tools |
-| ``dotnet-build-linting-unit-tests-all-publish.yaml`` | Full pipeline |
+---
 
-## SCA Variants Explained
+## 🎨 Profile Categories
+
+### Legend
+- **⬜** = Stage disabled
+- **✅** = Stage enabled (main template)
+- **🔹** = Job variant (e.g., sonarqube, trivy)
+- **🔷** = All jobs (parallel execution)
+
+---
 
 "@
 
-foreach ($appType in $appTypes) {
-    $templateStructure = Get-AppTemplateStructure -AppType $appType -TemplatesPath $TemplatesPath
+# Add each category
+$categories = @(
+    @{ "Key" = "Basic"; "Icon" = "🔵"; "Description" = "Build only or minimal stages (1-2 enabled)"; "Color" = "blue" }
+    @{ "Key" = "Standard"; "Icon" = "🟢"; "Description" = "Build + Linting + Tests (3 enabled)"; "Color" = "green" }
+    @{ "Key" = "Advanced"; "Icon" = "🟡"; "Description" = "Includes SCA analysis (4 enabled)"; "Color" = "yellow" }
+    @{ "Key" = "Complete"; "Icon" = "🔴"; "Description" = "Full pipeline with all stages (5 enabled)"; "Color" = "red" }
+)
+
+foreach ($category in $categories) {
+    $profiles = $profilesByCategory[$category.Key]
     
-    $readme += "`n### $appType SCA Options`n`n"
+    $readme += "## $($category.Icon) $($category.Key) Profiles`n`n"
+    $readme += "> $($category.Description)`n`n"
+    $readme += "**Count:** $($profiles.Count) profiles`n`n"
     
-    $scaVariants = $templateStructure["sca"]["variants"].Keys | Where-Object { $_ -ne "none" } | Sort-Object
-    foreach ($variant in $scaVariants) {
-        $templateFile = Split-Path $templateStructure["sca"]["variants"][$variant] -Leaf
-        if ($variant -eq "all") {
-            $readme += "- **$variant**: Runs ALL SCA jobs in parallel (template: ``$templateFile``)`n"
-        }
-        elseif ($variant -eq "sca") {
-            $readme += "- **$variant**: Runs the main SCA stage`n"
-        }
-        else {
-            $readme += "- **$variant**: Runs only $variant job (template: ``$templateFile``)`n"
+    $readme += "<details>`n<summary>📋 Click to view all $($category.Key.ToLower()) profiles</summary>`n`n"
+    
+    foreach ($appType in $appTypes) {
+        $appProfiles = $profiles | Where-Object { $_.AppType -eq $appType } | Sort-Object FileName
+        
+        if ($appProfiles.Count -gt 0) {
+            $readme += "### ``$appType``  ($($appProfiles.Count) profiles)`n`n"
+            
+            foreach ($profile in $appProfiles) {
+                $stages = $profile.Stages
+                $visual = ""
+                $stageNames = @("build", "linting", "unit-tests", "sca", "publish")
+                
+                for ($i = 0; $i -lt $stages.Count; $i++) {
+                    $stage = $stages[$i]
+                    $stageName = $stageNames[$i]
+                    
+                    if ($stage -eq "none") {
+                        $visual += "⬜"
+                    } elseif ($stage -eq $stageName) {
+                        $visual += "✅"
+                    } elseif ($stage -eq "all") {
+                        $visual += "🔷"
+                    } else {
+                        $visual += "🔹"
+                    }
+                    
+                    if ($i -lt $stages.Count - 1) { $visual += " → " }
+                }
+                
+                $enabledStages = @()
+                for ($i = 0; $i -lt $stages.Count; $i++) {
+                    if ($stages[$i] -ne "none") {
+                        $enabledStages += $stages[$i]
+                    }
+                }
+                
+                $readme += "#### ``$($profile.FileName)``  `n`n"
+                $readme += "``````text`n$visual`n``````  `n"
+                $readme += "![Stages](<https://img.shields.io/badge/stages-$($profile.EnabledCount)-$($category.Color)>) "
+                
+                if ($enabledStages.Count -gt 0) {
+                    $badgeText = ($enabledStages -join ', ') -replace ' ', '%20'
+                    $readme += "![Enabled](https://img.shields.io/badge/enabled-$badgeText-brightgreen)  `n"
+                }
+                
+                $readme += "`n"
+            }
+            
+            $readme += "---`n`n"
         }
     }
+    
+    $readme += "</details>`n`n"
 }
 
 $readme += @"
+---
 
-## Usage Examples
+## 📖 Usage Guide
 
-### Use Single SCA Tool
-````yaml
+### Profile Naming Convention
+
+``````
+<apptype>-<build>-<linting>-<unit-tests>-<sca>-<publish>.yaml
+``````
+
+**Stage Options:**
+| Stage | Values | Description |
+|-------|--------|-------------|
+| build | ``build``, ``none`` | Build application |
+| linting | ``linting``, ``none`` | Code quality checks |
+| unit-tests | ``unit-tests``, ``none`` | Run unit tests |
+| sca | ``none``, ``sonarqube``, ``trivy``, ``dependency``, ``all`` | Static code analysis |
+| publish | ``publish``, ``none`` | Publish to registry |
+
+---
+
+## 💡 Quick Start Examples
+
+### 🔵 Basic: Build Only
+``````yaml
+extends:
+  template: profiles/dotnet/dotnet-build-none-none-none-none.yaml@templates
+  parameters:
+    applicationFolder: 'src/MyApp'
+``````
+
+### 🟢 Standard: Build + Lint + Test
+``````yaml
+extends:
+  template: profiles/dotnet/dotnet-build-linting-unit-tests-none-none.yaml@templates
+  parameters:
+    applicationFolder: 'src/MyApp'
+    dotnetVersion: '8.0.x'
+``````
+
+### 🟡 Advanced: Add Single SCA Tool
+``````yaml
 extends:
   template: profiles/dotnet/dotnet-build-linting-unit-tests-sonarqube-none.yaml@templates
   parameters:
+    applicationFolder: 'src/MyApp'
     sonarQubeProjectKey: 'my-project'
-````
+``````
 
-### Use All SCA Tools (Parallel Execution)
-````yaml
+### 🔴 Complete: Full Pipeline
+``````yaml
 extends:
   template: profiles/dotnet/dotnet-build-linting-unit-tests-all-publish.yaml@templates
   parameters:
+    applicationFolder: 'src/MyApp'
     sonarQubeProjectKey: 'my-project'
     trivySeverity: 'HIGH,CRITICAL'
-    dependencyCheckVersion: '8.4.0'
-````
+    acrName: 'mycompanyacr'
+    imageName: 'my-app'
+``````
 
-## Adding New Jobs
+---
 
-1. Create new template: ``templates/sca-newjob.yaml``
-2. Run: ``.\scripts\generate-profiles.ps1 -Force``
-3. New profiles automatically include new job as an option!
+## 🎯 Profile Selection Guide
 
-**No code changes needed!**
+| Scenario | Recommended Profile | Category |
+|----------|-------------------|----------|
+| Quick build test | ``*-build-none-none-none-none.yaml`` | 🔵 Basic |
+| Development phase | ``*-build-linting-none-none-none.yaml`` | 🔵 Basic |
+| Testing phase | ``*-build-linting-unit-tests-none-none.yaml`` | 🟢 Standard |
+| Code review | ``*-build-linting-unit-tests-sonarqube-none.yaml`` | 🟡 Advanced |
+| Pre-production | ``*-build-linting-unit-tests-all-none.yaml`` | 🟡 Advanced |
+| Production deploy | ``*-build-linting-unit-tests-all-publish.yaml`` | 🔴 Complete |
+
+---
+
+## 🔧 SCA Tool Comparison
+
+| Tool | Focus | Speed | Profile Suffix |
+|------|-------|-------|----------------|
+| **SonarQube** | Code quality & security | Medium | ``-sonarqube-*`` |
+| **Trivy** | Vulnerability scanning | Fast | ``-trivy-*`` |
+| **Dependency** | Dependency check | Medium | ``-dependency-*`` |
+| **All** | Comprehensive (parallel) | Medium | ``-all-*`` |
+
+---
+
+## 🚀 Progressive Pipeline Adoption
+
+Start simple and add stages as your project matures:
+
+``````
+Stage 1: Build Only (🔵)
+    ↓
+Stage 2: Add Linting (🔵)
+    ↓
+Stage 3: Add Testing (🟢)
+    ↓
+Stage 4: Add SCA (🟡)
+    ↓
+Stage 5: Add Publish (🔴)
+``````
+
+---
+
+## 📚 Learn More
+
+- [Template Structure Documentation](./STRUCTURE.md)
+- [Adding Custom Stages](./CUSTOM-STAGES.md)
+- [Parameter Reference](./PARAMETERS.md)
+- [Troubleshooting](./TROUBLESHOOTING.md)
+
+---
+
+**Last Updated:** $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  
+**Generator:** Fully Dynamic Profile Generator v2.0
+
 "@
 
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
