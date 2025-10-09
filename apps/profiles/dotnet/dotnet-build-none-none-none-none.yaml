@@ -11,15 +11,15 @@ parameters:
     default: '8.0.x'
 
 stages:
-  - template: .././apps/templates/dotnet/build-dotnet.yaml
+  - template: ../../../apps/templates/dotnet/build-dotnet.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
-  - template: .././apps/templates/linting-none.yaml
+  - template: ../../../apps/templates/linting-none.yaml
     parameters: {}
-  - template: .././apps/templates/unit-tests-none.yaml
+  - template: ../../../apps/templates/unit-tests-none.yaml
     parameters: {}
-  - template: .././apps/templates/sca-none.yaml
+  - template: ../../../apps/templates/sca-none.yaml
     parameters: {}
-  - template: .././apps/templates/publish-none.yaml
+  - template: ../../../apps/templates/publish-none.yaml
     parameters: {}
