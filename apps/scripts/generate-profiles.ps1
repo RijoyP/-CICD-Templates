@@ -499,7 +499,7 @@ foreach ($category in $categories) {
     $readme += "> $($category.Description)`n`n"
     $readme += "**Count:** $($profiles.Count) profiles`n`n"
     
-    $readme += "<details>`n<summary>📋 Click to view all $($category.Key.ToLower()) profiles</summary>`n`n"
+    $readme += "<details>`n<summary> Click to view all $($category.Key.ToLower()) profiles</summary>`n`n"
     
     foreach ($appType in $appTypes) {
         $appProfiles = $profiles | Where-Object { $_.AppType -eq $appType } | Sort-Object FileName
@@ -558,7 +558,7 @@ foreach ($category in $categories) {
 $readme += @"
 ---
 
-## 📖 Usage Guide
+## Usage Guide
 
 ### Profile Naming Convention
 
@@ -632,7 +632,7 @@ extends:
 
 ---
 
-## 🔧 SCA Tool Comparison
+## SCA Tool Comparison
 
 | Tool | Focus | Speed | Profile Suffix |
 |------|-------|-------|----------------|
