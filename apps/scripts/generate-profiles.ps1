@@ -177,8 +177,15 @@ function Generate-ProfileContent {
             
             foreach ($param in $templateParams) {
                 $paramName = $param.name
-                if ($AllParameters.ContainsKey($paramName) -and -not $usedParameters.ContainsKey($paramName)) {
-                    $usedParameters[$paramName] = $AllParameters[$paramName]
+                # Look for this parameter in AllParameters by matching stage and variant
+                foreach ($key in $AllParameters.Keys) {
+                    $p = $AllParameters[$key]
+                    if ($p.name -eq $paramName -and $p.stage -eq $stage -and $p.variant -eq $variant) {
+                        if (-not $usedParameters.ContainsKey($paramName)) {
+                            $usedParameters[$paramName] = $p
+                        }
+                        break
+                    }
                 }
             }
         }
