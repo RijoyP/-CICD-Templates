@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting, unit-tests, sca(trivy), publish(stage)
-# Generated: 2025-10-08 12:21:04
+# Generated: 2025-10-09 10:16:43
 
 parameters:
   - name: acrName
@@ -15,9 +15,6 @@ parameters:
   - name: buildConfiguration
     type: string
     default: 'Release'
-  - name: dependencyCheckVersion
-    type: string
-    default: '8.4.0'
   - name: dockerfilePath
     type: string
     default: 'Dockerfile'
@@ -30,15 +27,6 @@ parameters:
   - name: imageTag
     type: string
     default: ''
-  - name: sonarQubeProjectKey
-    type: string
-    default: ''
-  - name: sonarQubeProjectName
-    type: string
-    default: ''
-  - name: sonarQubeServiceConnection
-    type: string
-    default: 'SonarQube-Connection'
   - name: trivyFormat
     type: string
     default: 'table'

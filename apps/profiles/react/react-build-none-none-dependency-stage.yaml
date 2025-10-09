@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, sca(dependency), publish(stage)
-# Generated: 2025-10-08 12:21:05
+# Generated: 2025-10-09 10:16:44
 
 parameters:
   - name: acrName
@@ -18,9 +18,6 @@ parameters:
   - name: buildOutputFolder
     type: string
     default: 'build'
-  - name: codeCoverageThreshold
-    type: number
-    default: '80'
   - name: dependencyCheckVersion
     type: string
     default: '8.4.0'
@@ -33,33 +30,9 @@ parameters:
   - name: imageTag
     type: string
     default: ''
-  - name: lintCommand
-    type: string
-    default: 'npm run lint'
-  - name: lintFailOnError
-    type: boolean
-    default: 'true'
   - name: nodeVersion
     type: string
     default: '18.x'
-  - name: sonarQubeProjectKey
-    type: string
-    default: ''
-  - name: sonarQubeProjectName
-    type: string
-    default: ''
-  - name: sonarQubeServiceConnection
-    type: string
-    default: 'SonarQube-Connection'
-  - name: testCommand
-    type: string
-    default: 'npm test'
-  - name: trivyFormat
-    type: string
-    default: 'table'
-  - name: trivySeverity
-    type: string
-    default: 'HIGH,CRITICAL'
 
 stages:
   - template: .././apps/templates/react/build-react.yaml

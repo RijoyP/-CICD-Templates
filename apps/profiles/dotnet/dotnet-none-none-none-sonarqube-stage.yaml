@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: sca(sonarqube), publish(stage)
-# Generated: 2025-10-08 12:21:03
+# Generated: 2025-10-09 10:16:42
 
 parameters:
   - name: acrName
@@ -11,19 +11,10 @@ parameters:
     default: 'ACR-Connection'
   - name: applicationFolder
     type: string
-    default: 'src/MyApp'
-  - name: buildConfiguration
-    type: string
-    default: 'Release'
-  - name: dependencyCheckVersion
-    type: string
-    default: '8.4.0'
+    default: '.'
   - name: dockerfilePath
     type: string
     default: 'Dockerfile'
-  - name: dotnetVersion
-    type: string
-    default: '8.0.x'
   - name: imageName
     type: string
     default: ''
@@ -39,12 +30,6 @@ parameters:
   - name: sonarQubeServiceConnection
     type: string
     default: 'SonarQube-Connection'
-  - name: trivyFormat
-    type: string
-    default: 'table'
-  - name: trivySeverity
-    type: string
-    default: 'HIGH,CRITICAL'
 
 stages:
   - template: .././apps/templates/build-none.yaml

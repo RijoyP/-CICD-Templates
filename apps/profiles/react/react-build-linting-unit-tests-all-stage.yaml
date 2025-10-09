@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting, unit-tests, sca(all jobs), publish(stage)
-# Generated: 2025-10-08 12:21:05
+# Generated: 2025-10-09 10:16:45
 
 parameters:
   - name: acrName

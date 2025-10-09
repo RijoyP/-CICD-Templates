@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting, unit-tests, sca(trivy), publish(stage)
-# Generated: 2025-10-08 12:21:05
+# Generated: 2025-10-09 10:16:44
 
 parameters:
   - name: acrName
@@ -21,9 +21,6 @@ parameters:
   - name: codeCoverageThreshold
     type: number
     default: '80'
-  - name: dependencyCheckVersion
-    type: string
-    default: '8.4.0'
   - name: dockerfilePath
     type: string
     default: 'Dockerfile'
@@ -42,15 +39,6 @@ parameters:
   - name: nodeVersion
     type: string
     default: '18.x'
-  - name: sonarQubeProjectKey
-    type: string
-    default: ''
-  - name: sonarQubeProjectName
-    type: string
-    default: ''
-  - name: sonarQubeServiceConnection
-    type: string
-    default: 'SonarQube-Connection'
   - name: testCommand
     type: string
     default: 'npm test'

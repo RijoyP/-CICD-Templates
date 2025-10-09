@@ -1,14 +1,8 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting, unit-tests, sca(all jobs)
-# Generated: 2025-10-08 12:21:04
+# Generated: 2025-10-09 10:16:43
 
 parameters:
-  - name: acrName
-    type: string
-    default: 'yourcompanyacr'
-  - name: acrServiceConnection
-    type: string
-    default: 'ACR-Connection'
   - name: applicationFolder
     type: string
     default: 'src/MyApp'
@@ -18,18 +12,9 @@ parameters:
   - name: dependencyCheckVersion
     type: string
     default: '8.4.0'
-  - name: dockerfilePath
-    type: string
-    default: 'Dockerfile'
   - name: dotnetVersion
     type: string
     default: '8.0.x'
-  - name: imageName
-    type: string
-    default: ''
-  - name: imageTag
-    type: string
-    default: ''
   - name: sonarQubeProjectKey
     type: string
     default: ''

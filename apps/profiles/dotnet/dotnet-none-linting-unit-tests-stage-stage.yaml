@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting, unit-tests, sca(stage), publish(stage)
-# Generated: 2025-10-08 12:21:04
+# Generated: 2025-10-09 10:16:43
 
 parameters:
   - name: acrName
@@ -21,9 +21,6 @@ parameters:
   - name: dockerfilePath
     type: string
     default: 'Dockerfile'
-  - name: dotnetVersion
-    type: string
-    default: '8.0.x'
   - name: imageName
     type: string
     default: ''
@@ -39,9 +36,6 @@ parameters:
   - name: sonarQubeServiceConnection
     type: string
     default: 'SonarQube-Connection'
-  - name: trivyFormat
-    type: string
-    default: 'table'
   - name: trivySeverity
     type: string
     default: 'HIGH,CRITICAL'

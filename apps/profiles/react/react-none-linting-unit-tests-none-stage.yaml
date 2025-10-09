@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting, unit-tests, publish(stage)
-# Generated: 2025-10-08 12:21:04
+# Generated: 2025-10-09 10:16:44
 
 parameters:
   - name: acrName
@@ -12,18 +12,9 @@ parameters:
   - name: applicationFolder
     type: string
     default: '.'
-  - name: buildCommand
-    type: string
-    default: 'npm run build'
-  - name: buildOutputFolder
-    type: string
-    default: 'build'
   - name: codeCoverageThreshold
     type: number
     default: '80'
-  - name: dependencyCheckVersion
-    type: string
-    default: '8.4.0'
   - name: dockerfilePath
     type: string
     default: 'Dockerfile'
@@ -42,24 +33,9 @@ parameters:
   - name: nodeVersion
     type: string
     default: '18.x'
-  - name: sonarQubeProjectKey
-    type: string
-    default: ''
-  - name: sonarQubeProjectName
-    type: string
-    default: ''
-  - name: sonarQubeServiceConnection
-    type: string
-    default: 'SonarQube-Connection'
   - name: testCommand
     type: string
     default: 'npm test'
-  - name: trivyFormat
-    type: string
-    default: 'table'
-  - name: trivySeverity
-    type: string
-    default: 'HIGH,CRITICAL'
 
 stages:
   - template: .././apps/templates/build-none.yaml
@@ -76,6 +52,8 @@ stages:
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
+  - template: .././apps/templates/sca-none.yaml
+    parameters: {}
   - template: ../apps/templates/publish-stage.yaml
     parameters:
       dockerfilePath: ${{ parameters.dockerfilePath }}

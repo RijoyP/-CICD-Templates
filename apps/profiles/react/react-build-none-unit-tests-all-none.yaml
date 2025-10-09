@@ -1,14 +1,8 @@
 # Auto-generated profile for react
 # Stages: build, unit-tests, sca(all jobs)
-# Generated: 2025-10-08 12:21:05
+# Generated: 2025-10-09 10:16:44
 
 parameters:
-  - name: acrName
-    type: string
-    default: 'yourcompanyacr'
-  - name: acrServiceConnection
-    type: string
-    default: 'ACR-Connection'
   - name: applicationFolder
     type: string
     default: '.'
@@ -24,21 +18,6 @@ parameters:
   - name: dependencyCheckVersion
     type: string
     default: '8.4.0'
-  - name: dockerfilePath
-    type: string
-    default: 'Dockerfile'
-  - name: imageName
-    type: string
-    default: ''
-  - name: imageTag
-    type: string
-    default: ''
-  - name: lintCommand
-    type: string
-    default: 'npm run lint'
-  - name: lintFailOnError
-    type: boolean
-    default: 'true'
   - name: nodeVersion
     type: string
     default: '18.x'
