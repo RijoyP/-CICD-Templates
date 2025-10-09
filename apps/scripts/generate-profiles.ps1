@@ -287,8 +287,15 @@ foreach ($appType in $appTypes) {
             $params = Get-TemplateParameters -FilePath $templatePath
             
             foreach ($p in $params) {
-                if (-not $allParameters.ContainsKey($p.name)) {
-                    $allParameters[$p.name] = $p
+                $paramKey = "$stage-$variant-$($p.name)"  # Create unique key with stage context
+                if (-not $allParameters.ContainsKey($paramKey)) {
+                    $allParameters[$paramKey] = @{
+                        "name" = $p.name
+                        "type" = $p.type
+                        "default" = $p.default
+                        "stage" = $stage
+                        "variant" = $variant
+                    }
                 }
             }
         }
