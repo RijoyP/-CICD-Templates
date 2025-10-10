@@ -1,0 +1,30 @@
+parameters:
+  - name: applicationFolder
+    type: string
+    default: ''
+  - name: buildConfiguration
+    type: string
+    default: 'Release'
+  - name: artifactName
+    type: string
+    default: 'build-output'
+
+steps:
+  - script: |
+      echo "Building application in ${{ parameters.buildConfiguration }} mode"
+      echo "Application folder: ${{ parameters.applicationFolder }}"
+    displayName: 'Display Build Configuration'
+
+  - script: |
+      cd ${{ parameters.applicationFolder }}
+      # Create output directory
+      mkdir -p $(Build.ArtifactStagingDirectory)/build
+    displayName: 'Prepare Build Directory'
+
+  - task: PublishPipelineArtifact@1
+    displayName: 'Publish Build Artifacts'
+    condition: succeededOrFailed()
+    inputs:
+      targetPath: '$(Build.ArtifactStagingDirectory)/build'
+      artifactName: '${{ parameters.artifactName }}'
+      publishLocation: 'pipeline'

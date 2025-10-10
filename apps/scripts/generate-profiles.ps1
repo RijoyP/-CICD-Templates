@@ -1,8 +1,8 @@
 # ==============================================================================
-# FILE: scripts/generate-profiles.ps1 (FULLY DYNAMIC - FIXED)
+# FILE: scripts/generate-profiles.ps1 (COMPLETE AUTO-DISCOVERY)
 # ==============================================================================
-# Generates profiles by dynamically discovering all templates and jobs
-# Only hardcoded: Stage order (build, linting, unit-tests, sca, publish)
+# Fully dynamic profile generator with automatic stage discovery
+# ONLY HARDCODED: Stage execution order
 
 param(
     [string]$TemplatesPath = "./apps/templates",
@@ -12,7 +12,7 @@ param(
 
 Write-Host ""
 Write-Host "=========================================" -ForegroundColor Cyan
-Write-Host "Azure DevOps Profile Generator (Dynamic)" -ForegroundColor Cyan
+Write-Host "Azure DevOps Profile Generator" -ForegroundColor Cyan
 Write-Host "=========================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -21,13 +21,53 @@ if (-not (Test-Path $TemplatesPath)) {
     exit 1
 }
 
-# ONLY HARDCODED THING: Stage execution order
+# ============================================================================
+# ONLY HARDCODED CONFIGURATION
+# ============================================================================
 $stageOrder = @("build", "linting", "unit-tests", "sca", "publish")
 
 Write-Host "[CONFIG] Stage Order: $($stageOrder -join ' -> ')" -ForegroundColor Cyan
 Write-Host ""
 
-# Function to extract parameters from YAML
+# ============================================================================
+# AUTOMATIC DISCOVERY OF FOLDER STRUCTURE
+# ============================================================================
+
+# Define special folders to exclude from app type discovery
+$specialFolders = @("shared", "none", "sca", "publish")
+
+# Discover app types (any folder not in special folders)
+$appTypes = Get-ChildItem -Path $TemplatesPath -Directory | Where-Object {
+    $_.Name -notin $specialFolders
+} | Select-Object -ExpandProperty Name
+
+# Determine which stages are app-specific vs common based on folder existence
+$commonStages = @()
+$appSpecificStages = @()
+
+foreach ($stage in $stageOrder) {
+    $stageFolderPath = Join-Path $TemplatesPath $stage
+    if (Test-Path $stageFolderPath) {
+        # Stage folder exists at root = common stage
+        $commonStages += $stage
+    }
+    else {
+        # No stage folder at root = app-specific stage
+        $appSpecificStages += $stage
+    }
+}
+
+Write-Host "[AUTO-DISCOVERED]" -ForegroundColor Green
+Write-Host "  App Types: $($appTypes -join ', ')" -ForegroundColor Yellow
+Write-Host "  App-Specific Stages: $($appSpecificStages -join ', ')" -ForegroundColor Yellow
+Write-Host "  Common Stages: $($commonStages -join ', ')" -ForegroundColor Green
+Write-Host "  Special Folders: $($specialFolders -join ', ')" -ForegroundColor Magenta
+Write-Host ""
+
+# ============================================================================
+# HELPER FUNCTIONS
+# ============================================================================
+
 function Get-TemplateParameters {
     param([string]$FilePath)
     
@@ -68,61 +108,92 @@ function Get-TemplateParameters {
     return $params
 }
 
-# Function to discover all templates for an app type
 function Get-AppTemplateStructure {
     param(
         [string]$AppType,
-        [string]$TemplatesPath
+        [string]$TemplatesPath,
+        [array]$AppSpecificStages,
+        [array]$CommonStages
     )
     
     $structure = @{}
+    $appTypePath = Join-Path $TemplatesPath $AppType
+    $nonePath = Join-Path $TemplatesPath "none"
     
     Write-Host "  Discovering templates for: $AppType" -ForegroundColor Yellow
     
     foreach ($stageName in $stageOrder) {
         $structure[$stageName] = @{
             "variants" = @{}
-            "hasAppSpecific" = $false
+            "isCommon" = $false
         }
         
-        # 1. Check for app-specific template (this becomes the main stage variant)
-        $appTemplatePath = Join-Path $TemplatesPath $AppType
-        $appStageFile = Join-Path $appTemplatePath "$stageName-$AppType.yaml"
-        
-        if (Test-Path $appStageFile) {
-            $structure[$stageName]["variants"][$stageName] = $appStageFile
-            $structure[$stageName]["hasAppSpecific"] = $true
-            Write-Host "    [APP] $stageName -> $stageName-$AppType.yaml" -ForegroundColor Green
+        if ($stageName -in $AppSpecificStages) {
+            # App-specific stage: Look in app folder
+            if (Test-Path $appTypePath) {
+                $stageFiles = Get-ChildItem -Path $appTypePath -Filter "$stageName-*.yaml"
+                
+                foreach ($templateFile in $stageFiles) {
+                    if ($templateFile.BaseName -match "^$stageName-(.+)$") {
+                        $variantName = $Matches[1]
+                        $structure[$stageName]["variants"][$variantName] = $templateFile.FullName
+                        
+                        if ($variantName -eq $AppType -or $variantName -eq $stageName) {
+                            Write-Host "    [APP-MAIN] $stageName -> $variantName" -ForegroundColor Green
+                        }
+                        else {
+                            Write-Host "    [APP-TOOL] $stageName -> $variantName" -ForegroundColor Cyan
+                        }
+                    }
+                }
+            }
+            
+            # Look for none template in common none/ folder
+            $noneFile = Join-Path $nonePath "$stageName-none.yaml"
+            if (Test-Path $noneFile) {
+                $structure[$stageName]["variants"]["none"] = $noneFile
+                Write-Host "    [NONE] $stageName -> none" -ForegroundColor Gray
+            }
+            else {
+                Write-Host "    [WARN] Missing none/$stageName-none.yaml" -ForegroundColor Yellow
+            }
         }
-        
-        # 2. Discover all job-level variants for this stage
-        # Pattern: stage-jobname.yaml (e.g., sca-sonarqube.yaml, sca-trivy.yaml)
-        $stageVariants = Get-ChildItem -Path $TemplatesPath -Filter "$stageName-*.yaml" | Where-Object {
-            $_.BaseName -notmatch "-$AppType$" -and $_.BaseName -notmatch "-none$"
-        }
-        
-        foreach ($variantFile in $stageVariants) {
-            if ($variantFile.BaseName -match "^$stageName-(.+)$") {
-                $variantName = $Matches[1]
-                $structure[$stageName]["variants"][$variantName] = $variantFile.FullName
-                Write-Host "    [VAR] $stageName -> $variantName ($($variantFile.Name))" -ForegroundColor Cyan
+        elseif ($stageName -in $CommonStages) {
+            # Common stage: Look in stage folder at root
+            $stagePath = Join-Path $TemplatesPath $stageName
+            $structure[$stageName]["isCommon"] = $true
+            
+            if (Test-Path $stagePath) {
+                $stageFiles = Get-ChildItem -Path $stagePath -Filter "$stageName-*.yaml"
+                
+                foreach ($templateFile in $stageFiles) {
+                    if ($templateFile.BaseName -match "^$stageName-(.+)$") {
+                        $variantName = $Matches[1]
+                        $structure[$stageName]["variants"][$variantName] = $templateFile.FullName
+                        
+                        if ($variantName -eq "none") {
+                            Write-Host "    [NONE] $stageName -> none" -ForegroundColor Gray
+                        }
+                        elseif ($variantName -eq "all") {
+                            Write-Host "    [COMMON-ALL] $stageName -> all" -ForegroundColor Magenta
+                        }
+                        else {
+                            Write-Host "    [COMMON-TOOL] $stageName -> $variantName" -ForegroundColor Blue
+                        }
+                    }
+                }
             }
         }
         
-        # 3. Always ensure 'none' option exists
-        $noneFile = Join-Path $TemplatesPath "$stageName-none.yaml"
-        if (Test-Path $noneFile) {
-            $structure[$stageName]["variants"]["none"] = $noneFile
-        }
-        else {
-            Write-Host "    [WARN] Missing $stageName-none.yaml" -ForegroundColor Yellow
+        # Validation: Ensure 'none' variant exists
+        if (-not $structure[$stageName]["variants"].ContainsKey("none")) {
+            Write-Host "    [ERROR] No 'none' template found for $stageName" -ForegroundColor Red
         }
     }
     
     return $structure
 }
 
-# Function to generate profile content
 function Generate-ProfileContent {
     param(
         [string]$AppType,
@@ -138,11 +209,10 @@ function Generate-ProfileContent {
     foreach ($stage in $stageOrder) {
         $variant = $StageSelection[$stage]
         if ($variant -and $variant -ne "none") {
-            # For "all" variant or stage name variant
             if ($variant -eq "all") {
-                $enabledDesc += "$stage(all jobs)"
+                $enabledDesc += "$stage(all)"
             }
-            elseif ($variant -eq $stage) {
+            elseif ($variant -eq $stage -or $variant -eq $AppType) {
                 $enabledDesc += $stage
             }
             else {
@@ -157,27 +227,23 @@ function Generate-ProfileContent {
     $content += "# Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
     $content += ""
     
-    # Collect only parameters used by enabled stages
+    # Collect parameters
     $usedParameters = @{}
     
     foreach ($stage in $stageOrder) {
         $variant = $StageSelection[$stage]
         
-        # Skip disabled stages
         if (-not $variant -or $variant -eq "none") {
             continue
         }
         
-        # Get template path for this stage
         $templatePath = $TemplateStructure[$stage]["variants"][$variant]
         
         if ($templatePath) {
-            # Get parameters for this specific template
             $templateParams = Get-TemplateParameters -FilePath $templatePath
             
             foreach ($param in $templateParams) {
                 $paramName = $param.name
-                # Look for this parameter in AllParameters by matching stage and variant
                 foreach ($key in $AllParameters.Keys) {
                     $p = $AllParameters[$key]
                     if ($p.name -eq $paramName -and $p.stage -eq $stage -and $p.variant -eq $variant) {
@@ -191,7 +257,7 @@ function Generate-ProfileContent {
         }
     }
     
-    # Parameters section - only include used parameters
+    # Parameters section
     $content += "parameters:"
     if ($usedParameters.Count -gt 0) {
         foreach ($paramName in ($usedParameters.Keys | Sort-Object)) {
@@ -214,7 +280,6 @@ function Generate-ProfileContent {
         $variant = $StageSelection[$stage]
         
         if (-not $variant -or $variant -eq "none") {
-            # Use none template
             $noneTemplate = $TemplateStructure[$stage]["variants"]["none"]
             if ($noneTemplate) {
                 $relativePath = $noneTemplate -replace [regex]::Escape((Resolve-Path ".").Path), ""
@@ -226,7 +291,6 @@ function Generate-ProfileContent {
             }
         }
         else {
-            # Use specified variant
             $templatePath = $TemplateStructure[$stage]["variants"][$variant]
             
             if ($templatePath) {
@@ -236,7 +300,6 @@ function Generate-ProfileContent {
                 
                 $content += "  - template: $relativePath"
                 
-                # Get parameters for this template
                 $templateParams = Get-TemplateParameters -FilePath $templatePath
                 
                 if ($templateParams.Count -gt 0) {
@@ -255,21 +318,18 @@ function Generate-ProfileContent {
     return ($content -join "`n")
 }
 
-# Main execution
+# ============================================================================
+# MAIN EXECUTION
+# ============================================================================
+
 if (-not (Test-Path $ProfilesPath)) {
     New-Item -ItemType Directory -Path $ProfilesPath -Force | Out-Null
 }
-
-# Discover app types
-$appTypes = Get-ChildItem -Path $TemplatesPath -Directory | Select-Object -ExpandProperty Name
 
 if ($appTypes.Count -eq 0) {
     Write-Error "No app type directories found in $TemplatesPath"
     exit 1
 }
-
-Write-Host "[INFO] Discovered app types: $($appTypes -join ', ')" -ForegroundColor Green
-Write-Host ""
 
 $totalGenerated = 0
 
@@ -279,9 +339,13 @@ foreach ($appType in $appTypes) {
     Write-Host "=========================================" -ForegroundColor Cyan
     
     # Discover template structure
-    $templateStructure = Get-AppTemplateStructure -AppType $appType -TemplatesPath $TemplatesPath
+    $templateStructure = Get-AppTemplateStructure `
+        -AppType $appType `
+        -TemplatesPath $TemplatesPath `
+        -AppSpecificStages $appSpecificStages `
+        -CommonStages $commonStages
     
-    # Collect all parameters from all templates
+    # Collect parameters
     Write-Host ""
     Write-Host "  Collecting parameters..." -ForegroundColor Yellow
     $allParameters = @{}
@@ -294,7 +358,7 @@ foreach ($appType in $appTypes) {
             $params = Get-TemplateParameters -FilePath $templatePath
             
             foreach ($p in $params) {
-                $paramKey = "$stage-$variant-$($p.name)"  # Create unique key with stage context
+                $paramKey = "$stage-$variant-$($p.name)"
                 if (-not $allParameters.ContainsKey($paramKey)) {
                     $allParameters[$paramKey] = @{
                         "name" = $p.name
@@ -310,7 +374,7 @@ foreach ($appType in $appTypes) {
     
     Write-Host "  Found $($allParameters.Count) unique parameters" -ForegroundColor Green
     
-    # Build variant options for each stage
+    # Build variant options
     Write-Host ""
     Write-Host "  Building stage variant options..." -ForegroundColor Yellow
     
@@ -318,7 +382,6 @@ foreach ($appType in $appTypes) {
     foreach ($stage in $stageOrder) {
         $options = @("none")
         
-        # Add all discovered variants except 'none'
         foreach ($variant in $templateStructure[$stage]["variants"].Keys) {
             if ($variant -ne "none") {
                 $options += $variant
@@ -326,10 +389,11 @@ foreach ($appType in $appTypes) {
         }
         
         $stageOptions[$stage] = $options
-        Write-Host "    $stage`: $($options -join ', ')" -ForegroundColor Cyan
+        $stageType = if ($templateStructure[$stage]["isCommon"]) { "COMMON" } else { "APP" }
+        Write-Host "    [$stageType] $stage`: $($options -join ', ')" -ForegroundColor Cyan
     }
     
-    # Generate all combinations
+    # Generate profiles
     Write-Host ""
     Write-Host "  Generating profiles..." -ForegroundColor Yellow
     
@@ -340,7 +404,6 @@ foreach ($appType in $appTypes) {
     
     $profileCount = 0
     
-    # Generate combinations recursively
     function Generate-Combinations {
         param(
             [int]$StageIndex,
@@ -348,10 +411,8 @@ foreach ($appType in $appTypes) {
         )
         
         if ($StageIndex -ge $stageOrder.Count) {
-            # Generate profile for this combination
             $script:profileCount++
             
-            # Build filename - use stage name or variant name, "none" if not used
             $nameParts = @($appType)
             foreach ($stage in $stageOrder) {
                 $variant = $CurrentSelection[$stage]
@@ -374,7 +435,7 @@ foreach ($appType in $appTypes) {
             $utf8NoBom = New-Object System.Text.UTF8Encoding $false
             [System.IO.File]::WriteAllText($filePath, $profileContent, $utf8NoBom)
             
-            if ($profileCount % 50 -eq 0) {
+            if ($profileCount % 100 -eq 0) {
                 Write-Host "    Generated $profileCount profiles..." -ForegroundColor Gray
             }
             
@@ -391,7 +452,6 @@ foreach ($appType in $appTypes) {
         }
     }
     
-    # Start generation
     Generate-Combinations -StageIndex 0 -CurrentSelection @{}
     
     Write-Host ""
@@ -406,288 +466,10 @@ Write-Host "=========================================" -ForegroundColor Cyan
 Write-Host "Total profiles generated: $totalGenerated" -ForegroundColor Green
 Write-Host ""
 
-# Generate Enhanced README with colors and categorization
-Write-Host "  Generating enhanced README..." -ForegroundColor Yellow
-
-$readmePath = Join-Path $ProfilesPath "README.md"
-
-# Categorize profiles by stage count
-$profilesByCategory = @{
-    "Basic" = @()
-    "Standard" = @()
-    "Advanced" = @()
-    "Complete" = @()
-}
-
-foreach ($appType in $appTypes) {
-    $appProfilePath = Join-Path $ProfilesPath $appType
-    if (-not (Test-Path $appProfilePath)) { continue }
-    
-    $appProfiles = Get-ChildItem -Path $appProfilePath -Filter "*.yaml" | Sort-Object Name
-    
-    foreach ($profile in $appProfiles) {
-        $parts = $profile.BaseName -split "-"
-        $stageParts = $parts[1..($parts.Length-1)]
-        $enabledCount = ($stageParts | Where-Object { $_ -ne "none" }).Count
-        
-        $profileInfo = @{
-            "AppType" = $appType
-            "FileName" = $profile.Name
-            "Stages" = $stageParts
-            "EnabledCount" = $enabledCount
-        }
-        
-        if ($enabledCount -le 2) {
-            $profilesByCategory["Basic"] += $profileInfo
-        } elseif ($enabledCount -eq 3) {
-            $profilesByCategory["Standard"] += $profileInfo
-        } elseif ($enabledCount -eq 4) {
-            $profilesByCategory["Advanced"] += $profileInfo
-        } else {
-            $profilesByCategory["Complete"] += $profileInfo
-        }
-    }
-}
-
-$readme = @"
-# Azure DevOps Pipeline Profiles
-
-> Auto-generated pipeline profiles with intelligent categorization and visual indicators
-
-**Generated:** ``$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')``  
-**Total Profiles:** **$totalGenerated**  
-**App Types:** ``$($appTypes -join ', ')``
-
----
-
-## Quick Stats
-
-| Metric | Value |
-|--------|-------|
-| [BASIC] Basic Profiles | **$($profilesByCategory["Basic"].Count)** |
-| [STANDARD] Standard Profiles | **$($profilesByCategory["Standard"].Count)** |
-| [ADVANCED] Advanced Profiles | **$($profilesByCategory["Advanced"].Count)** |
-| [COMPLETE] Complete Profiles | **$($profilesByCategory["Complete"].Count)** |
-| **Total** | **$totalGenerated** |
-
----
-
-## Profile Categories
-
-### Legend
-- **[ ]** = Stage disabled
-- **[X]** = Stage enabled (main template)
-- **[V]** = Job variant (e.g., sonarqube, trivy)
-- **[A]** = All jobs (parallel execution)
-
----
-
-"@
-
-# Add each category
-$categories = @(
-    @{ Key = "Basic"; Icon = "[BASIC]"; Description = "Build only or minimal stages (1-2 enabled)"; Color = "blue" }
-    @{ Key = "Standard"; Icon = "[STANDARD]"; Description = "Build + Linting + Tests (3 enabled)"; Color = "green" }
-    @{ Key = "Advanced"; Icon = "[ADVANCED]"; Description = "Includes SCA analysis (4 enabled)"; Color = "yellow" }
-    @{ Key = "Complete"; Icon = "[COMPLETE]"; Description = "Full pipeline with all stages (5 enabled)"; Color = "red" }
-)
-
-foreach ($category in $categories) {
-    $profiles = $profilesByCategory[$category.Key]
-    
-    $readme += "## $($category.Icon) $($category.Key) Profiles`n`n"
-    $readme += "> $($category.Description)`n`n"
-    $readme += "**Count:** $($profiles.Count) profiles`n`n"
-    
-    $readme += "<details>`n<summary> Click to view all $($category.Key.ToLower()) profiles</summary>`n`n"
-    
-    foreach ($appType in $appTypes) {
-        $appProfiles = $profiles | Where-Object { $_.AppType -eq $appType } | Sort-Object FileName
-        
-        if ($appProfiles.Count -gt 0) {
-            $readme += "### ``$appType``  ($($appProfiles.Count) profiles)`n`n"
-            
-            foreach ($profile in $appProfiles) {
-                $stages = $profile.Stages
-                $visual = ""
-                $stageNames = @("build", "linting", "unit-tests", "sca", "publish")
-                
-                for ($i = 0; $i -lt $stages.Count; $i++) {
-                    $stage = $stages[$i]
-                    $stageName = $stageNames[$i]
-                    
-                    if ($stage -eq "none") {
-                        $visual += "[ ]"
-                    } elseif ($stage -eq $stageName) {
-                        $visual += "[X]"
-                    } elseif ($stage -eq "all") {
-                        $visual += "[A]"
-                    } else {
-                        $visual += "[V]"
-                    }
-                    
-                    if ($i -lt $stages.Count - 1) { $visual += " -> " }
-                }
-                
-                $enabledStages = @()
-                for ($i = 0; $i -lt $stages.Count; $i++) {
-                    if ($stages[$i] -ne "none") {
-                        $enabledStages += $stages[$i]
-                    }
-                }
-                
-                $readme += "#### ``$($profile.FileName)``  `n`n"
-                $readme += "``````text`n$visual`n``````  `n"
-                $readme += "![Stages](<https://img.shields.io/badge/stages-$($profile.EnabledCount)-$($category.Color)>) "
-                
-                if ($enabledStages.Count -gt 0) {
-                    $badgeText = ($enabledStages -join ', ') -replace ' ', '%20'
-                    $readme += "![Enabled](https://img.shields.io/badge/enabled-$badgeText-brightgreen)  `n"
-                }
-                
-                $readme += "`n"
-            }
-            
-            $readme += "---`n`n"
-        }
-    }
-    
-    $readme += "</details>`n`n"
-}
-
-$readme += @"
----
-
-## Usage Guide
-
-### Profile Naming Convention
-
-``````
-<apptype>-<build>-<linting>-<unit-tests>-<sca>-<publish>.yaml
-``````
-
-**Stage Options:**
-| Stage | Values | Description |
-|-------|--------|-------------|
-| build | ``build``, ``none`` | Build application |
-| linting | ``linting``, ``none`` | Code quality checks |
-| unit-tests | ``unit-tests``, ``none`` | Run unit tests |
-| sca | ``none``, ``sonarqube``, ``trivy``, ``dependency``, ``all`` | Static code analysis |
-| publish | ``publish``, ``none`` | Publish to registry |
-
----
-
-## Quick Start Examples
-
-### [BASIC] Basic: Build Only
-``````yaml
-extends:
-  template: profiles/dotnet/dotnet-build-none-none-none-none.yaml@templates
-  parameters:
-    applicationFolder: 'src/MyApp'
-``````
-
-### [STANDARD] Standard: Build + Lint + Test
-``````yaml
-extends:
-  template: profiles/dotnet/dotnet-build-linting-unit-tests-none-none.yaml@templates
-  parameters:
-    applicationFolder: 'src/MyApp'
-    dotnetVersion: '8.0.x'
-``````
-
-### [ADVANCED] Advanced: Add Single SCA Tool
-``````yaml
-extends:
-  template: profiles/dotnet/dotnet-build-linting-unit-tests-sonarqube-none.yaml@templates
-  parameters:
-    applicationFolder: 'src/MyApp'
-    sonarQubeProjectKey: 'my-project'
-``````
-
-### [COMPLETE] Complete: Full Pipeline
-``````yaml
-extends:
-  template: profiles/dotnet/dotnet-build-linting-unit-tests-all-publish.yaml@templates
-  parameters:
-    applicationFolder: 'src/MyApp'
-    sonarQubeProjectKey: 'my-project'
-    trivySeverity: 'HIGH,CRITICAL'
-    acrName: 'mycompanyacr'
-    imageName: 'my-app'
-``````
-
----
-
-## Profile Selection Guide
-
-| Scenario | Recommended Profile | Category |
-|----------|-------------------|----------|
-| Quick build test | ``*-build-none-none-none-none.yaml`` | [BASIC] |
-| Development phase | ``*-build-linting-none-none-none.yaml`` | [BASIC] |
-| Testing phase | ``*-build-linting-unit-tests-none-none.yaml`` | [STANDARD] |
-| Code review | ``*-build-linting-unit-tests-sonarqube-none.yaml`` | [ADVANCED] |
-| Pre-production | ``*-build-linting-unit-tests-all-none.yaml`` | [ADVANCED] |
-| Production deploy | ``*-build-linting-unit-tests-all-publish.yaml`` | [COMPLETE] |
-
----
-
-## SCA Tool Comparison
-
-| Tool | Focus | Speed | Profile Suffix |
-|------|-------|-------|----------------|
-| **SonarQube** | Code quality & security | Medium | ``-sonarqube-*`` |
-| **Trivy** | Vulnerability scanning | Fast | ``-trivy-*`` |
-| **Dependency** | Dependency check | Medium | ``-dependency-*`` |
-| **All** | Comprehensive (parallel) | Medium | ``-all-*`` |
-
----
-
-## Progressive Pipeline Adoption
-
-Start simple and add stages as your project matures:
-
-``````
-Stage 1: Build Only [BASIC]
-    |
-    v
-Stage 2: Add Linting [BASIC]
-    |
-    v
-Stage 3: Add Testing [STANDARD]
-    |
-    v
-Stage 4: Add SCA [ADVANCED]
-    |
-    v
-Stage 5: Add Publish [COMPLETE]
-``````
-
----
-
-## Learn More
-
-- Template Structure Documentation
-- Adding Custom Stages Guide  
-- Parameter Reference Guide
-- Troubleshooting Guide
-
----
-
-**Last Updated:** $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  
-**Generator:** Fully Dynamic Profile Generator v2.0
-
-"@
-
-$utf8NoBom = New-Object System.Text.UTF8Encoding $false
-[System.IO.File]::WriteAllText($readmePath, $readme, $utf8NoBom)
-
-Write-Host "[README] Generated at $readmePath" -ForegroundColor Cyan
-Write-Host ""
 Write-Host "[SUCCESS] All profiles generated!" -ForegroundColor Green
 Write-Host ""
-Write-Host "Profile naming:" -ForegroundColor Yellow
-Write-Host "  - Stage name (e.g., 'build', 'linting') = stage enabled" -ForegroundColor White
-Write-Host "  - 'none' = stage disabled" -ForegroundColor White
-Write-Host "  - Variant name (e.g., 'sonarqube', 'all') = specific job or all jobs" -ForegroundColor White
+Write-Host "Structure:" -ForegroundColor Yellow
+Write-Host "  App-Specific: templates/<apptype>/<stage>-<variant>.yaml" -ForegroundColor White
+Write-Host "  Common: templates/<stage>/<stage>-<variant>.yaml" -ForegroundColor White
+Write-Host "  None: templates/none/<stage>-none.yaml" -ForegroundColor White
 Write-Host ""

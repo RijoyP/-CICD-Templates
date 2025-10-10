@@ -1,0 +1,48 @@
+parameters:
+  - name: applicationFolder
+    type: string
+    default: ''
+  - name: dotnetVersion
+    type: string
+    default: '8.0.x'
+  - name: analyzerLevel
+    type: string
+    default: 'latest'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - stage: Linting
+    displayName: 'Roslyn Analysis'
+    dependsOn: []
+    jobs:
+      - job: RoslynAnalysis
+        displayName: 'Run Roslyn Analyzers'
+        pool:
+          vmImage: ${{ parameters.vmImage }}
+        steps:
+          - checkout: self
+            displayName: 'Checkout Code'
+
+          - task: UseDotNet@2
+            displayName: 'Install .NET SDK'
+            inputs:
+              version: ${{ parameters.dotnetVersion }}
+
+          - script: |
+              cd ${{ parameters.applicationFolder }}
+              dotnet restore
+            displayName: 'Restore Dependencies'
+
+          - script: |
+              cd ${{ parameters.applicationFolder }}
+              dotnet build --no-restore /p:AnalysisLevel=${{ parameters.analyzerLevel }} /p:EnforceCodeStyleInBuild=true
+            displayName: 'Run Roslyn Analyzers'
+
+          - task: PublishBuildArtifacts@1
+            displayName: 'Publish Analysis Results'
+            condition: always()
+            inputs:
+              pathToPublish: '${{ parameters.applicationFolder }}/bin'
+              artifactName: 'roslyn-results'

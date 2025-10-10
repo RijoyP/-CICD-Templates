@@ -1,0 +1,11 @@
+stages:
+- stage: Publish_Skipped
+  displayName: "Publish - Skipped"
+  condition: false
+  jobs:
+  - job: Placeholder
+    pool:
+      vmImage: "ubuntu-latest"
+    steps:
+    - script: echo "Publish stage is disabled in this profile"
+      displayName: "Skipped"

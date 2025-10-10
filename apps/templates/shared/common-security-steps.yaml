@@ -1,0 +1,90 @@
+parameters:
+  - name: scanPath
+    type: string
+    default: '.'
+  - name: severity
+    type: string
+    default: 'HIGH,CRITICAL'
+  - name: scanType
+    type: string
+    default: 'filesystem'  # filesystem, image, repo
+  - name: imageName
+    type: string
+    default: ''
+  - name: exitCode
+    type: string
+    default: '0'
+
+steps:
+  - script: |
+      echo "Security Scan Configuration:"
+      echo "  Scan Type: ${{ parameters.scanType }}"
+      echo "  Scan Path: ${{ parameters.scanPath }}"
+      echo "  Severity: ${{ parameters.severity }}"
+      echo "  Image: ${{ parameters.imageName }}"
+    displayName: 'Display Security Scan Configuration'
+
+  - script: |
+      # Install Trivy
+      wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo apt-key add -
+      echo "deb https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee -a /etc/apt/sources.list.d/trivy.list
+      sudo apt-get update
+      sudo apt-get install trivy -y
+    displayName: 'Install Trivy Scanner'
+
+  - ${{ if eq(parameters.scanType, 'filesystem') }}:
+      - script: |
+          trivy fs \
+            --severity ${{ parameters.severity }} \
+            --exit-code ${{ parameters.exitCode }} \
+            --format json \
+            --output $(Build.ArtifactStagingDirectory)/trivy-scan.json \
+            ${{ parameters.scanPath }}
+        displayName: 'Scan Filesystem'
+
+      - script: |
+          trivy fs \
+            --severity ${{ parameters.severity }} \
+            --format table \
+            ${{ parameters.scanPath }}
+        displayName: 'Display Filesystem Scan Results'
+
+  - ${{ if eq(parameters.scanType, 'image') }}:
+      - script: |
+          trivy image \
+            --severity ${{ parameters.severity }} \
+            --exit-code ${{ parameters.exitCode }} \
+            --format json \
+            --output $(Build.ArtifactStagingDirectory)/trivy-scan.json \
+            ${{ parameters.imageName }}
+        displayName: 'Scan Docker Image'
+
+      - script: |
+          trivy image \
+            --severity ${{ parameters.severity }} \
+            --format table \
+            ${{ parameters.imageName }}
+        displayName: 'Display Image Scan Results'
+
+  - ${{ if eq(parameters.scanType, 'repo') }}:
+      - script: |
+          trivy repo \
+            --severity ${{ parameters.severity }} \
+            --exit-code ${{ parameters.exitCode }} \
+            --format json \
+            --output $(Build.ArtifactStagingDirectory)/trivy-scan.json \
+            ${{ parameters.scanPath }}
+        displayName: 'Scan Repository'
+
+  - script: |
+      trivy --version
+      echo "✅ Security scan completed"
+    displayName: 'Security Scan Summary'
+
+  - task: PublishPipelineArtifact@1
+    displayName: 'Publish Security Scan Results'
+    condition: always()
+    inputs:
+      targetPath: '$(Build.ArtifactStagingDirectory)/trivy-scan.json'
+      artifactName: 'security-scan-results'
+      publishLocation: 'pipeline'

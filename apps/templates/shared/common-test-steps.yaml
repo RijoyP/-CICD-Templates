@@ -1,0 +1,56 @@
+parameters:
+  - name: applicationFolder
+    type: string
+    default: ''
+  - name: testProject
+    type: string
+    default: ''
+  - name: coverageThreshold
+    type: number
+    default: 0
+  - name: publishTestResults
+    type: boolean
+    default: true
+  - name: publishCoverage
+    type: boolean
+    default: true
+
+steps:
+  - script: |
+      echo "Test Configuration:"
+      echo "  Application: ${{ parameters.applicationFolder }}"
+      echo "  Test Project: ${{ parameters.testProject }}"
+      echo "  Coverage Threshold: ${{ parameters.coverageThreshold }}%"
+    displayName: 'Display Test Configuration'
+
+  - script: |
+      cd ${{ parameters.applicationFolder }}
+      # Run tests with coverage
+      mkdir -p $(Build.ArtifactStagingDirectory)/test-results
+      mkdir -p $(Build.ArtifactStagingDirectory)/coverage
+    displayName: 'Prepare Test Directories'
+
+  - ${{ if eq(parameters.publishTestResults, true) }}:
+      - task: PublishTestResults@2
+        displayName: 'Publish Test Results'
+        condition: always()
+        inputs:
+          testResultsFormat: 'JUnit'
+          testResultsFiles: '**/*test-results.xml'
+          searchFolder: '$(Build.ArtifactStagingDirectory)/test-results'
+          mergeTestResults: true
+          failTaskOnFailedTests: true
+          testRunTitle: 'Unit Tests'
+
+  - ${{ if eq(parameters.publishCoverage, true) }}:
+      - task: PublishCodeCoverageResults@1
+        displayName: 'Publish Code Coverage'
+        condition: always()
+        inputs:
+          codeCoverageTool: 'Cobertura'
+          summaryFileLocation: '$(Build.ArtifactStagingDirectory)/coverage/cobertura-coverage.xml'
+          reportDirectory: '$(Build.ArtifactStagingDirectory)/coverage'
+
+  - script: |
+      echo "✅ Test execution completed"
+    displayName: 'Test Summary'

@@ -1,0 +1,71 @@
+parameters:
+  - name: dockerfilePath
+    type: string
+    default: 'Dockerfile'
+  - name: buildContext
+    type: string
+    default: '.'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: '$(Build.BuildId)'
+  - name: buildArgs
+    type: string
+    default: ''
+  - name: registry
+    type: string
+    default: ''
+  - name: registryServiceConnection
+    type: string
+    default: ''
+
+steps:
+  - script: |
+      echo "Docker Build Configuration:"
+      echo "  Dockerfile: ${{ parameters.dockerfilePath }}"
+      echo "  Context: ${{ parameters.buildContext }}"
+      echo "  Image: ${{ parameters.imageName }}"
+      echo "  Tag: ${{ parameters.imageTag }}"
+      echo "  Registry: ${{ parameters.registry }}"
+    displayName: 'Display Docker Configuration'
+
+  - task: Docker@2
+    displayName: 'Build Docker Image'
+    inputs:
+      command: 'build'
+      dockerfile: '${{ parameters.dockerfilePath }}'
+      buildContext: '${{ parameters.buildContext }}'
+      repository: '${{ parameters.imageName }}'
+      tags: |
+        ${{ parameters.imageTag }}
+        latest
+      arguments: ${{ parameters.buildArgs }}
+
+  - ${{ if ne(parameters.registry, '') }}:
+      - task: Docker@2
+        displayName: 'Login to Registry'
+        inputs:
+          command: 'login'
+          containerRegistry: '${{ parameters.registryServiceConnection }}'
+
+      - task: Docker@2
+        displayName: 'Tag Image for Registry'
+        inputs:
+          command: 'tag'
+          arguments: '${{ parameters.imageName }}:${{ parameters.imageTag }} ${{ parameters.registry }}/${{ parameters.imageName }}:${{ parameters.imageTag }}'
+
+      - task: Docker@2
+        displayName: 'Push to Registry'
+        inputs:
+          command: 'push'
+          repository: '${{ parameters.registry }}/${{ parameters.imageName }}'
+          tags: |
+            ${{ parameters.imageTag }}
+            latest
+
+  - script: |
+      echo "✅ Docker operations completed"
+      docker images | grep "${{ parameters.imageName }}"
+    displayName: 'Display Docker Images'

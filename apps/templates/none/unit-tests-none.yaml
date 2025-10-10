@@ -1,0 +1,11 @@
+stages:
+- stage: UnitTests_Skipped
+  displayName: "Unit Tests - Skipped"
+  condition: false
+  jobs:
+  - job: Placeholder
+    pool:
+      vmImage: "ubuntu-latest"
+    steps:
+    - script: echo "Unit tests stage is disabled in this profile"
+      displayName: "Skipped"

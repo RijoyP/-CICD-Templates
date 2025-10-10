@@ -1,0 +1,54 @@
+parameters:
+  - name: applicationFolder
+    type: string
+    default: ''
+  - name: dotnetVersion
+    type: string
+    default: '8.0.x'
+  - name: treatWarningsAsErrors
+    type: boolean
+    default: false
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - stage: Linting
+    displayName: 'StyleCop Analysis'
+    dependsOn: []
+    jobs:
+      - job: StyleCopAnalysis
+        displayName: 'Run StyleCop'
+        pool:
+          vmImage: ${{ parameters.vmImage }}
+        steps:
+          - checkout: self
+            displayName: 'Checkout Code'
+
+          - task: UseDotNet@2
+            displayName: 'Install .NET SDK'
+            inputs:
+              version: ${{ parameters.dotnetVersion }}
+
+          - script: |
+              cd ${{ parameters.applicationFolder }}
+              dotnet restore
+            displayName: 'Restore Dependencies'
+
+          - script: |
+              cd ${{ parameters.applicationFolder }}
+              dotnet build --no-restore /p:TreatWarningsAsErrors=${{ parameters.treatWarningsAsErrors }}
+            displayName: 'Build with StyleCop'
+
+          - script: |
+              cd ${{ parameters.applicationFolder }}
+              dotnet build --no-restore /p:RunCodeAnalysis=true /p:CodeAnalysisTreatWarningsAsErrors=${{ parameters.treatWarningsAsErrors }}
+            displayName: 'Run StyleCop Analysis'
+
+          - task: PublishPipelineArtifact@1
+            displayName: 'Publish StyleCop Results'
+            condition: always()
+            inputs:
+              targetPath: '${{ parameters.applicationFolder }}/BuildErrors.log'
+              artifactName: 'stylecop-results'
+              publishLocation: 'pipeline'

@@ -1,0 +1,52 @@
+parameters:
+  - name: applicationFolder
+    type: string
+    default: ''
+  - name: nodeVersion
+    type: string
+    default: '20.x'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - stage: Linting
+    displayName: 'Prettier Check'
+    dependsOn: []
+    jobs:
+      - job: PrettierCheck
+        displayName: 'Run Prettier'
+        pool:
+          vmImage: ${{ parameters.vmImage }}
+        steps:
+          - checkout: self
+            displayName: 'Checkout Code'
+
+          - task: NodeTool@0
+            displayName: 'Install Node.js'
+            inputs:
+              versionSpec: ${{ parameters.nodeVersion }}
+
+          - script: |
+              cd ${{ parameters.applicationFolder }}
+              npm ci
+            displayName: 'Install Dependencies'
+
+          - script: |
+              cd ${{ parameters.applicationFolder }}
+              npx prettier --check "src/**/*.{js,jsx,ts,tsx,json,css,scss,md}"
+            displayName: 'Check Code Formatting'
+
+          - script: |
+              cd ${{ parameters.applicationFolder }}
+              npx prettier --list-different "src/**/*.{js,jsx,ts,tsx,json,css,scss,md}" > $(Build.ArtifactStagingDirectory)/prettier-changes.txt || true
+            displayName: 'Generate Prettier Report'
+            condition: failed()
+
+          - task: PublishPipelineArtifact@1
+            displayName: 'Publish Prettier Results'
+            condition: failed()
+            inputs:
+              targetPath: '$(Build.ArtifactStagingDirectory)/prettier-changes.txt'
+              artifactName: 'prettier-results'
+              publishLocation: 'pipeline'
