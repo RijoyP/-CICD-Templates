@@ -136,10 +136,16 @@ function Get-AppTemplateStructure {
                 foreach ($templateFile in $stageFiles) {
                     if ($templateFile.BaseName -match "^$stageName-(.+)$") {
                         $variantName = $Matches[1]
+                        
+                        # Store the original variant name for template path
                         $structure[$stageName]["variants"][$variantName] = $templateFile.FullName
                         
-                        if ($variantName -eq $AppType -or $variantName -eq $stageName) {
-                            Write-Host "    [APP-MAIN] $stageName -> $variantName" -ForegroundColor Green
+                        # Determine display name
+                        if ($variantName -eq $AppType) {
+                            Write-Host "    [APP-MAIN] $stageName -> $variantName (will use '$stageName' in profile name)" -ForegroundColor Green
+                        }
+                        elseif ($variantName -eq $stageName) {
+                            Write-Host "    [APP-MAIN] $stageName -> $variantName (will use '$stageName' in profile name)" -ForegroundColor Green
                         }
                         else {
                             Write-Host "    [APP-TOOL] $stageName -> $variantName" -ForegroundColor Cyan
@@ -209,13 +215,20 @@ function Generate-ProfileContent {
     foreach ($stage in $stageOrder) {
         $variant = $StageSelection[$stage]
         if ($variant -and $variant -ne "none") {
-            if ($variant -eq "all") {
-                $enabledDesc += "$stage(all)"
-            }
-            elseif ($variant -eq $stage -or $variant -eq $AppType) {
+            if ($variant -eq $AppType) {
+                # Main app template (e.g., build-dotnet)
                 $enabledDesc += $stage
             }
+            elseif ($variant -eq $stage) {
+                # Main stage template (e.g., linting-linting)
+                $enabledDesc += $stage
+            }
+            elseif ($variant -eq "all") {
+                # All variants
+                $enabledDesc += "$stage(all)"
+            }
             else {
+                # Specific tool (e.g., stylecop, eslint)
                 $enabledDesc += "$stage($variant)"
             }
         }
@@ -413,10 +426,32 @@ foreach ($appType in $appTypes) {
         if ($StageIndex -ge $stageOrder.Count) {
             $script:profileCount++
             
+            # Build filename with proper naming
             $nameParts = @($appType)
             foreach ($stage in $stageOrder) {
                 $variant = $CurrentSelection[$stage]
-                $nameParts += $variant
+                
+                # Determine what to put in the filename
+                if ($variant -eq "none") {
+                    # Use "none" for skipped stages
+                    $nameParts += "none"
+                }
+                elseif ($variant -eq $AppType) {
+                    # If variant matches app type (e.g., build-dotnet), use stage name
+                    $nameParts += $stage
+                }
+                elseif ($variant -eq $stage) {
+                    # If variant matches stage name (e.g., linting-linting), use stage name
+                    $nameParts += $stage
+                }
+                elseif ($variant -eq "all") {
+                    # Use "all" for all variants
+                    $nameParts += "all"
+                }
+                else {
+                    # Use the tool name (e.g., stylecop, eslint, sonarqube)
+                    $nameParts += $variant
+                }
             }
             
             $fileName = ($nameParts -join "-") + ".yaml"
