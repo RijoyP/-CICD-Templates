@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting, unit-tests, publish(push-acr)
-# Generated: 2025-10-10 15:33:57
+# Generated: 2025-10-10 15:51:51
 
 parameters:
   - name: applicationFolder
@@ -24,5 +24,7 @@ stages:
   - template: ../apps/templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
+  - template: ../apps/templates/sca/sca-none.yaml
+    parameters: {}
   - template: ../apps/templates/publish/publish-push-acr.yaml
     parameters: {}

@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting, sca(all)
-# Generated: 2025-10-10 15:33:54
+# Generated: 2025-10-10 15:51:49
 
 parameters:
   - name: applicationFolder
@@ -42,3 +42,5 @@ stages:
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
       dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
+  - template: ../apps/templates/publish/publish-none.yaml
+    parameters: {}

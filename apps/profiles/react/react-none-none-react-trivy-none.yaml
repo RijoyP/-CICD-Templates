@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: unit-tests, sca(trivy)
-# Generated: 2025-10-10 15:33:59
+# Generated: 2025-10-10 15:51:52
 
 parameters:
   - name: applicationFolder
@@ -38,3 +38,5 @@ stages:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
+  - template: ../apps/templates/publish/publish-none.yaml
+    parameters: {}

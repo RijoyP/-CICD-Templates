@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, unit-tests, publish(push-acr)
-# Generated: 2025-10-10 15:34:02
+# Generated: 2025-10-10 15:51:53
 
 parameters:
   - name: applicationFolder
@@ -37,5 +37,7 @@ stages:
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
+  - template: ../apps/templates/sca/sca-none.yaml
+    parameters: {}
   - template: ../apps/templates/publish/publish-push-acr.yaml
     parameters: {}

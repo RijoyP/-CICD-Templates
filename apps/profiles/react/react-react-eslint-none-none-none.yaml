@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting(eslint)
-# Generated: 2025-10-10 15:34:04
+# Generated: 2025-10-10 15:51:54
 
 parameters:
   - name: applicationFolder
@@ -36,4 +36,8 @@ stages:
       eslintMaxWarnings: ${{ parameters.eslintMaxWarnings }}
       vmImage: ${{ parameters.vmImage }}
   - template: .././apps/templates/none/unit-tests-none.yaml
+    parameters: {}
+  - template: ../apps/templates/sca/sca-none.yaml
+    parameters: {}
+  - template: ../apps/templates/publish/publish-none.yaml
     parameters: {}

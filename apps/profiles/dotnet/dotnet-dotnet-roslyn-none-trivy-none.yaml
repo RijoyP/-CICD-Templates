@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting(roslyn), sca(trivy)
-# Generated: 2025-10-10 15:33:56
+# Generated: 2025-10-10 15:51:50
 
 parameters:
   - name: analyzerLevel
@@ -40,3 +40,5 @@ stages:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
+  - template: ../apps/templates/publish/publish-none.yaml
+    parameters: {}

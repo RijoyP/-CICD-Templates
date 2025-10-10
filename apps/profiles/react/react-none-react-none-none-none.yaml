@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting
-# Generated: 2025-10-10 15:34:00
+# Generated: 2025-10-10 15:51:52
 
 parameters:
   - name: applicationFolder
@@ -26,4 +26,8 @@ stages:
       lintCommand: ${{ parameters.lintCommand }}
       lintFailOnError: ${{ parameters.lintFailOnError }}
   - template: .././apps/templates/none/unit-tests-none.yaml
+    parameters: {}
+  - template: ../apps/templates/sca/sca-none.yaml
+    parameters: {}
+  - template: ../apps/templates/publish/publish-none.yaml
     parameters: {}

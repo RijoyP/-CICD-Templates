@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting(roslyn), sca(sonarqube)
-# Generated: 2025-10-10 15:33:53
+# Generated: 2025-10-10 15:51:48
 
 parameters:
   - name: analyzerLevel
@@ -42,3 +42,5 @@ stages:
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
+  - template: ../apps/templates/publish/publish-none.yaml
+    parameters: {}

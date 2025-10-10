@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting, unit-tests, publish(all)
-# Generated: 2025-10-10 15:34:04
+# Generated: 2025-10-10 15:51:54
 
 parameters:
   - name: applicationFolder
@@ -47,5 +47,7 @@ stages:
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
+  - template: ../apps/templates/sca/sca-none.yaml
+    parameters: {}
   - template: ../apps/templates/publish/publish-all.yaml
     parameters: {}

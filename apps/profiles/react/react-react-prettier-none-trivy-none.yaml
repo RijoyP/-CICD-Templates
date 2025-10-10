@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting(prettier), sca(trivy)
-# Generated: 2025-10-10 15:34:02
+# Generated: 2025-10-10 15:51:53
 
 parameters:
   - name: applicationFolder
@@ -44,3 +44,5 @@ stages:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
+  - template: ../apps/templates/publish/publish-none.yaml
+    parameters: {}

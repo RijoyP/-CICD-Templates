@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting(eslint), sca(sonarqube), publish(scan-image)
-# Generated: 2025-10-10 15:34:01
+# Generated: 2025-10-10 15:51:53
 
 parameters:
   - name: applicationFolder

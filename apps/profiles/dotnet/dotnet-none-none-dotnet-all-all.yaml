@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: unit-tests, sca(all), publish(all)
-# Generated: 2025-10-10 15:33:52
+# Generated: 2025-10-10 15:51:48
 
 parameters:
   - name: applicationFolder
