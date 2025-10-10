@@ -1,0 +1,52 @@
+# Auto-generated profile for dotnet
+# Stages: build, linting(roslyn), unit-tests, sca(sonarqube), publish(scan-image)
+# Generated: 2025-10-10 17:01:53
+
+parameters:
+  - name: analyzerLevel
+    type: string
+    default: 'latest'
+  - name: applicationFolder
+    type: string
+    default: 'src/MyApp'
+  - name: buildConfiguration
+    type: string
+    default: 'Release'
+  - name: dotnetVersion
+    type: string
+    default: '8.0.x'
+  - name: sonarQubeProjectKey
+    type: string
+    default: ''
+  - name: sonarQubeProjectName
+    type: string
+    default: ''
+  - name: sonarQubeServiceConnection
+    type: string
+    default: 'SonarQube-Connection'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - template: ../apps/templates/dotnet/build-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+  - template: ../apps/templates/dotnet/linting-roslyn.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+      analyzerLevel: ${{ parameters.analyzerLevel }}
+      vmImage: ${{ parameters.vmImage }}
+  - template: ../apps/templates/dotnet/unit-tests-dotnet.yaml
+    parameters:
+      buildConfiguration: ${{ parameters.buildConfiguration }}
+  - template: ../apps/templates/sca/sca-sonarqube.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
+      sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
+      sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
+  - template: ../apps/templates/publish/publish-scan-image.yaml
+    parameters: {}

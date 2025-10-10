@@ -1,0 +1,37 @@
+# Auto-generated profile for dotnet
+# Stages: linting(stylecop), unit-tests
+# Generated: 2025-10-10 17:01:52
+
+parameters:
+  - name: applicationFolder
+    type: string
+    default: ''
+  - name: buildConfiguration
+    type: string
+    default: 'Release'
+  - name: dotnetVersion
+    type: string
+    default: '8.0.x'
+  - name: treatWarningsAsErrors
+    type: boolean
+    default: 'false'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - template: .././apps/templates/none/build-none.yaml
+    parameters: {}
+  - template: ../apps/templates/dotnet/linting-stylecop.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+      treatWarningsAsErrors: ${{ parameters.treatWarningsAsErrors }}
+      vmImage: ${{ parameters.vmImage }}
+  - template: ../apps/templates/dotnet/unit-tests-dotnet.yaml
+    parameters:
+      buildConfiguration: ${{ parameters.buildConfiguration }}
+  - template: ../apps/templates/sca/sca-none.yaml
+    parameters: {}
+  - template: ../apps/templates/publish/publish-none.yaml
+    parameters: {}

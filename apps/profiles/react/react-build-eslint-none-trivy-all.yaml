@@ -1,0 +1,52 @@
+# Auto-generated profile for react
+# Stages: build, linting(eslint), sca(trivy), publish(all)
+# Generated: 2025-10-10 17:01:55
+
+parameters:
+  - name: applicationFolder
+    type: string
+    default: '.'
+  - name: buildCommand
+    type: string
+    default: 'npm run build'
+  - name: buildOutputFolder
+    type: string
+    default: 'build'
+  - name: eslintMaxWarnings
+    type: string
+    default: '0'
+  - name: nodeVersion
+    type: string
+    default: '18.x'
+  - name: trivyFormat
+    type: string
+    default: 'table'
+  - name: trivySeverity
+    type: string
+    default: 'HIGH,CRITICAL'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - template: ../apps/templates/react/build-react.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      nodeVersion: ${{ parameters.nodeVersion }}
+      buildCommand: ${{ parameters.buildCommand }}
+      buildOutputFolder: ${{ parameters.buildOutputFolder }}
+  - template: ../apps/templates/react/linting-eslint.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      nodeVersion: ${{ parameters.nodeVersion }}
+      eslintMaxWarnings: ${{ parameters.eslintMaxWarnings }}
+      vmImage: ${{ parameters.vmImage }}
+  - template: .././apps/templates/none/unit-tests-none.yaml
+    parameters: {}
+  - template: ../apps/templates/sca/sca-trivy.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      trivySeverity: ${{ parameters.trivySeverity }}
+      trivyFormat: ${{ parameters.trivyFormat }}
+  - template: ../apps/templates/publish/publish-all.yaml
+    parameters: {}

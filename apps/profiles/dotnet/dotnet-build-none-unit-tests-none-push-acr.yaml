@@ -1,0 +1,29 @@
+# Auto-generated profile for dotnet
+# Stages: build, unit-tests, publish(push-acr)
+# Generated: 2025-10-10 17:01:52
+
+parameters:
+  - name: applicationFolder
+    type: string
+    default: 'src/MyApp'
+  - name: buildConfiguration
+    type: string
+    default: 'Release'
+  - name: dotnetVersion
+    type: string
+    default: '8.0.x'
+
+stages:
+  - template: ../apps/templates/dotnet/build-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+  - template: .././apps/templates/none/linting-none.yaml
+    parameters: {}
+  - template: ../apps/templates/dotnet/unit-tests-dotnet.yaml
+    parameters:
+      buildConfiguration: ${{ parameters.buildConfiguration }}
+  - template: ../apps/templates/sca/sca-none.yaml
+    parameters: {}
+  - template: ../apps/templates/publish/publish-push-acr.yaml
+    parameters: {}
