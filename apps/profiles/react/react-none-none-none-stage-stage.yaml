@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: sca(stage), publish(stage)
-# Generated: 2025-10-09 10:16:44
+# Generated: 2025-10-10 15:33:59
 
 parameters:
   - name: acrName
@@ -38,13 +38,13 @@ parameters:
     default: 'HIGH,CRITICAL'
 
 stages:
-  - template: .././apps/templates/build-none.yaml
+  - template: .././apps/templates/none/build-none.yaml
     parameters: {}
-  - template: .././apps/templates/linting-none.yaml
+  - template: .././apps/templates/none/linting-none.yaml
     parameters: {}
-  - template: .././apps/templates/unit-tests-none.yaml
+  - template: .././apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../apps/templates/sca-stage.yaml
+  - template: ../apps/templates/sca/sca-stage.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
@@ -52,7 +52,7 @@ stages:
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
       trivySeverity: ${{ parameters.trivySeverity }}
       dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
-  - template: ../apps/templates/publish-stage.yaml
+  - template: ../apps/templates/publish/publish-stage.yaml
     parameters:
       dockerfilePath: ${{ parameters.dockerfilePath }}
       acrServiceConnection: ${{ parameters.acrServiceConnection }}

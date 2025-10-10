@@ -1,0 +1,33 @@
+# Auto-generated profile for dotnet
+# Stages: unit-tests, sca(trivy), publish(push-acr)
+# Generated: 2025-10-10 15:33:52
+
+parameters:
+  - name: applicationFolder
+    type: string
+    default: '.'
+  - name: buildConfiguration
+    type: string
+    default: 'Release'
+  - name: trivyFormat
+    type: string
+    default: 'table'
+  - name: trivySeverity
+    type: string
+    default: 'HIGH,CRITICAL'
+
+stages:
+  - template: .././apps/templates/none/build-none.yaml
+    parameters: {}
+  - template: .././apps/templates/none/linting-none.yaml
+    parameters: {}
+  - template: ../apps/templates/dotnet/unit-tests-dotnet.yaml
+    parameters:
+      buildConfiguration: ${{ parameters.buildConfiguration }}
+  - template: ../apps/templates/sca/sca-trivy.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      trivySeverity: ${{ parameters.trivySeverity }}
+      trivyFormat: ${{ parameters.trivyFormat }}
+  - template: ../apps/templates/publish/publish-push-acr.yaml
+    parameters: {}

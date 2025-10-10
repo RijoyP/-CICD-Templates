@@ -1,0 +1,33 @@
+# Auto-generated profile for react
+# Stages: sca(sonarqube), publish(all)
+# Generated: 2025-10-10 15:33:59
+
+parameters:
+  - name: applicationFolder
+    type: string
+    default: '.'
+  - name: sonarQubeProjectKey
+    type: string
+    default: ''
+  - name: sonarQubeProjectName
+    type: string
+    default: ''
+  - name: sonarQubeServiceConnection
+    type: string
+    default: 'SonarQube-Connection'
+
+stages:
+  - template: .././apps/templates/none/build-none.yaml
+    parameters: {}
+  - template: .././apps/templates/none/linting-none.yaml
+    parameters: {}
+  - template: .././apps/templates/none/unit-tests-none.yaml
+    parameters: {}
+  - template: ../apps/templates/sca/sca-sonarqube.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
+      sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
+      sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
+  - template: ../apps/templates/publish/publish-all.yaml
+    parameters: {}

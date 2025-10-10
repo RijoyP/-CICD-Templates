@@ -1,0 +1,60 @@
+# Auto-generated profile for dotnet
+# Stages: build, linting(roslyn), sca(all), publish(scan-image)
+# Generated: 2025-10-10 15:33:56
+
+parameters:
+  - name: analyzerLevel
+    type: string
+    default: 'latest'
+  - name: applicationFolder
+    type: string
+    default: 'src/MyApp'
+  - name: dependencyCheckVersion
+    type: string
+    default: '8.4.0'
+  - name: dotnetVersion
+    type: string
+    default: '8.0.x'
+  - name: sonarQubeProjectKey
+    type: string
+    default: ''
+  - name: sonarQubeProjectName
+    type: string
+    default: ''
+  - name: sonarQubeServiceConnection
+    type: string
+    default: 'SonarQube-Connection'
+  - name: trivyFormat
+    type: string
+    default: 'table'
+  - name: trivySeverity
+    type: string
+    default: 'HIGH,CRITICAL'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - template: ../apps/templates/dotnet/build-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+  - template: ../apps/templates/dotnet/linting-roslyn.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+      analyzerLevel: ${{ parameters.analyzerLevel }}
+      vmImage: ${{ parameters.vmImage }}
+  - template: .././apps/templates/none/unit-tests-none.yaml
+    parameters: {}
+  - template: ../apps/templates/sca/sca-all.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
+      sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
+      sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
+      trivySeverity: ${{ parameters.trivySeverity }}
+      trivyFormat: ${{ parameters.trivyFormat }}
+      dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
+  - template: ../apps/templates/publish/publish-scan-image.yaml
+    parameters: {}
