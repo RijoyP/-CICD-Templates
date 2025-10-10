@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: sca(trivy), publish(stage)
-# Generated: 2025-10-09 10:16:42
+# Generated: 2025-10-10 15:33:52
 
 parameters:
   - name: acrName
@@ -29,18 +29,18 @@ parameters:
     default: 'HIGH,CRITICAL'
 
 stages:
-  - template: .././apps/templates/build-none.yaml
+  - template: .././apps/templates/none/build-none.yaml
     parameters: {}
-  - template: .././apps/templates/linting-none.yaml
+  - template: .././apps/templates/none/linting-none.yaml
     parameters: {}
-  - template: .././apps/templates/unit-tests-none.yaml
+  - template: .././apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../apps/templates/sca-trivy.yaml
+  - template: ../apps/templates/sca/sca-trivy.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: ../apps/templates/publish-stage.yaml
+  - template: ../apps/templates/publish/publish-stage.yaml
     parameters:
       dockerfilePath: ${{ parameters.dockerfilePath }}
       acrServiceConnection: ${{ parameters.acrServiceConnection }}

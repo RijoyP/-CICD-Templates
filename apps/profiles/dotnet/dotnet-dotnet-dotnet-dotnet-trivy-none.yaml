@@ -1,0 +1,37 @@
+# Auto-generated profile for dotnet
+# Stages: build, linting, unit-tests, sca(trivy)
+# Generated: 2025-10-10 15:33:57
+
+parameters:
+  - name: applicationFolder
+    type: string
+    default: 'src/MyApp'
+  - name: buildConfiguration
+    type: string
+    default: 'Release'
+  - name: dotnetVersion
+    type: string
+    default: '8.0.x'
+  - name: trivyFormat
+    type: string
+    default: 'table'
+  - name: trivySeverity
+    type: string
+    default: 'HIGH,CRITICAL'
+
+stages:
+  - template: ../apps/templates/dotnet/build-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+  - template: ../apps/templates/dotnet/linting-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+  - template: ../apps/templates/dotnet/unit-tests-dotnet.yaml
+    parameters:
+      buildConfiguration: ${{ parameters.buildConfiguration }}
+  - template: ../apps/templates/sca/sca-trivy.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      trivySeverity: ${{ parameters.trivySeverity }}
+      trivyFormat: ${{ parameters.trivyFormat }}

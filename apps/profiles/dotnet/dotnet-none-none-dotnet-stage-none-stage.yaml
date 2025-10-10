@@ -1,0 +1,41 @@
+# Auto-generated profile for dotnet
+# Stages: unit-tests, sca(stage-none), publish(stage)
+# Generated: 2025-10-10 15:33:53
+
+parameters:
+  - name: acrName
+    type: string
+    default: 'yourcompanyacr'
+  - name: acrServiceConnection
+    type: string
+    default: 'ACR-Connection'
+  - name: buildConfiguration
+    type: string
+    default: 'Release'
+  - name: dockerfilePath
+    type: string
+    default: 'Dockerfile'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: ''
+
+stages:
+  - template: .././apps/templates/none/build-none.yaml
+    parameters: {}
+  - template: .././apps/templates/none/linting-none.yaml
+    parameters: {}
+  - template: ../apps/templates/dotnet/unit-tests-dotnet.yaml
+    parameters:
+      buildConfiguration: ${{ parameters.buildConfiguration }}
+  - template: ../apps/templates/sca/sca-stage-none.yaml
+    parameters: {}
+  - template: ../apps/templates/publish/publish-stage.yaml
+    parameters:
+      dockerfilePath: ${{ parameters.dockerfilePath }}
+      acrServiceConnection: ${{ parameters.acrServiceConnection }}
+      acrName: ${{ parameters.acrName }}
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}

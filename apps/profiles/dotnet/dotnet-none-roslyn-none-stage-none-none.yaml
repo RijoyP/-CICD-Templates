@@ -1,0 +1,31 @@
+# Auto-generated profile for dotnet
+# Stages: linting(roslyn), sca(stage-none)
+# Generated: 2025-10-10 15:33:53
+
+parameters:
+  - name: analyzerLevel
+    type: string
+    default: 'latest'
+  - name: applicationFolder
+    type: string
+    default: ''
+  - name: dotnetVersion
+    type: string
+    default: '8.0.x'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - template: .././apps/templates/none/build-none.yaml
+    parameters: {}
+  - template: ../apps/templates/dotnet/linting-roslyn.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+      analyzerLevel: ${{ parameters.analyzerLevel }}
+      vmImage: ${{ parameters.vmImage }}
+  - template: .././apps/templates/none/unit-tests-none.yaml
+    parameters: {}
+  - template: ../apps/templates/sca/sca-stage-none.yaml
+    parameters: {}

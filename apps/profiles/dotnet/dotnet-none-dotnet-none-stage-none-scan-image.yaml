@@ -1,0 +1,21 @@
+# Auto-generated profile for dotnet
+# Stages: linting, sca(stage-none), publish(scan-image)
+# Generated: 2025-10-10 15:33:54
+
+parameters:
+  - name: applicationFolder
+    type: string
+    default: 'src/MyApp'
+
+stages:
+  - template: .././apps/templates/none/build-none.yaml
+    parameters: {}
+  - template: ../apps/templates/dotnet/linting-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+  - template: .././apps/templates/none/unit-tests-none.yaml
+    parameters: {}
+  - template: ../apps/templates/sca/sca-stage-none.yaml
+    parameters: {}
+  - template: ../apps/templates/publish/publish-scan-image.yaml
+    parameters: {}

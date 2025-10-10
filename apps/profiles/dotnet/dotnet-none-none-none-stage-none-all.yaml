@@ -1,0 +1,18 @@
+# Auto-generated profile for dotnet
+# Stages: sca(stage-none), publish(all)
+# Generated: 2025-10-10 15:33:52
+
+parameters:
+  # No parameters required for this profile
+
+stages:
+  - template: .././apps/templates/none/build-none.yaml
+    parameters: {}
+  - template: .././apps/templates/none/linting-none.yaml
+    parameters: {}
+  - template: .././apps/templates/none/unit-tests-none.yaml
+    parameters: {}
+  - template: ../apps/templates/sca/sca-stage-none.yaml
+    parameters: {}
+  - template: ../apps/templates/publish/publish-all.yaml
+    parameters: {}

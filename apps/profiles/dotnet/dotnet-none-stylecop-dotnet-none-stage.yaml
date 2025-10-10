@@ -1,0 +1,55 @@
+# Auto-generated profile for dotnet
+# Stages: linting(stylecop), unit-tests, publish(stage)
+# Generated: 2025-10-10 15:33:55
+
+parameters:
+  - name: acrName
+    type: string
+    default: 'yourcompanyacr'
+  - name: acrServiceConnection
+    type: string
+    default: 'ACR-Connection'
+  - name: applicationFolder
+    type: string
+    default: ''
+  - name: buildConfiguration
+    type: string
+    default: 'Release'
+  - name: dockerfilePath
+    type: string
+    default: 'Dockerfile'
+  - name: dotnetVersion
+    type: string
+    default: '8.0.x'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: ''
+  - name: treatWarningsAsErrors
+    type: boolean
+    default: 'false'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - template: .././apps/templates/none/build-none.yaml
+    parameters: {}
+  - template: ../apps/templates/dotnet/linting-stylecop.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+      treatWarningsAsErrors: ${{ parameters.treatWarningsAsErrors }}
+      vmImage: ${{ parameters.vmImage }}
+  - template: ../apps/templates/dotnet/unit-tests-dotnet.yaml
+    parameters:
+      buildConfiguration: ${{ parameters.buildConfiguration }}
+  - template: ../apps/templates/publish/publish-stage.yaml
+    parameters:
+      dockerfilePath: ${{ parameters.dockerfilePath }}
+      acrServiceConnection: ${{ parameters.acrServiceConnection }}
+      acrName: ${{ parameters.acrName }}
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}

@@ -1,0 +1,61 @@
+# Auto-generated profile for react
+# Stages: build, linting(eslint), publish(stage)
+# Generated: 2025-10-10 15:34:04
+
+parameters:
+  - name: acrName
+    type: string
+    default: 'yourcompanyacr'
+  - name: acrServiceConnection
+    type: string
+    default: 'ACR-Connection'
+  - name: applicationFolder
+    type: string
+    default: '.'
+  - name: buildCommand
+    type: string
+    default: 'npm run build'
+  - name: buildOutputFolder
+    type: string
+    default: 'build'
+  - name: dockerfilePath
+    type: string
+    default: 'Dockerfile'
+  - name: eslintMaxWarnings
+    type: string
+    default: '0'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: ''
+  - name: nodeVersion
+    type: string
+    default: '18.x'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - template: ../apps/templates/react/build-react.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      nodeVersion: ${{ parameters.nodeVersion }}
+      buildCommand: ${{ parameters.buildCommand }}
+      buildOutputFolder: ${{ parameters.buildOutputFolder }}
+  - template: ../apps/templates/react/linting-eslint.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      nodeVersion: ${{ parameters.nodeVersion }}
+      eslintMaxWarnings: ${{ parameters.eslintMaxWarnings }}
+      vmImage: ${{ parameters.vmImage }}
+  - template: .././apps/templates/none/unit-tests-none.yaml
+    parameters: {}
+  - template: ../apps/templates/publish/publish-stage.yaml
+    parameters:
+      dockerfilePath: ${{ parameters.dockerfilePath }}
+      acrServiceConnection: ${{ parameters.acrServiceConnection }}
+      acrName: ${{ parameters.acrName }}
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}

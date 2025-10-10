@@ -1,0 +1,33 @@
+# Auto-generated profile for dotnet
+# Stages: linting(stylecop), sca(stage-none), publish(scan-image)
+# Generated: 2025-10-10 15:33:55
+
+parameters:
+  - name: applicationFolder
+    type: string
+    default: ''
+  - name: dotnetVersion
+    type: string
+    default: '8.0.x'
+  - name: treatWarningsAsErrors
+    type: boolean
+    default: 'false'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - template: .././apps/templates/none/build-none.yaml
+    parameters: {}
+  - template: ../apps/templates/dotnet/linting-stylecop.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+      treatWarningsAsErrors: ${{ parameters.treatWarningsAsErrors }}
+      vmImage: ${{ parameters.vmImage }}
+  - template: .././apps/templates/none/unit-tests-none.yaml
+    parameters: {}
+  - template: ../apps/templates/sca/sca-stage-none.yaml
+    parameters: {}
+  - template: ../apps/templates/publish/publish-scan-image.yaml
+    parameters: {}

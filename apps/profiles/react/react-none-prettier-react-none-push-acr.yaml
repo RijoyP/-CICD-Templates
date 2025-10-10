@@ -1,0 +1,37 @@
+# Auto-generated profile for react
+# Stages: linting(prettier), unit-tests, publish(push-acr)
+# Generated: 2025-10-10 15:33:59
+
+parameters:
+  - name: applicationFolder
+    type: string
+    default: ''
+  - name: codeCoverageThreshold
+    type: number
+    default: '80'
+  - name: nodeVersion
+    type: string
+    default: '20.x'
+  - name: testCommand
+    type: string
+    default: 'npm test'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - template: .././apps/templates/none/build-none.yaml
+    parameters: {}
+  - template: ../apps/templates/react/linting-prettier.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      nodeVersion: ${{ parameters.nodeVersion }}
+      vmImage: ${{ parameters.vmImage }}
+  - template: ../apps/templates/react/unit-tests-react.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      nodeVersion: ${{ parameters.nodeVersion }}
+      testCommand: ${{ parameters.testCommand }}
+      codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
+  - template: ../apps/templates/publish/publish-push-acr.yaml
+    parameters: {}
