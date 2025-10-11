@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: sca(all), publish(scan-image)
-# Generated: 2025-10-10 15:33:59
+# Generated: 2025-10-10 17:01:53
 
 parameters:
   - name: applicationFolder

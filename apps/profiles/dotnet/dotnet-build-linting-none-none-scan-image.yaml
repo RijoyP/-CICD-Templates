@@ -1,0 +1,26 @@
+# Auto-generated profile for dotnet
+# Stages: build, linting, publish(scan-image)
+# Generated: 2025-10-10 17:01:53
+
+parameters:
+  - name: applicationFolder
+    type: string
+    default: 'src/MyApp'
+  - name: dotnetVersion
+    type: string
+    default: '8.0.x'
+
+stages:
+  - template: ../apps/templates/dotnet/build-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+  - template: ../apps/templates/dotnet/linting-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+  - template: .././apps/templates/none/unit-tests-none.yaml
+    parameters: {}
+  - template: ../apps/templates/sca/sca-none.yaml
+    parameters: {}
+  - template: ../apps/templates/publish/publish-scan-image.yaml
+    parameters: {}

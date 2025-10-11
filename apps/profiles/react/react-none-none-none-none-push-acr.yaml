@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: publish(push-acr)
-# Generated: 2025-10-10 15:33:59
+# Generated: 2025-10-10 17:01:53
 
 parameters:
   # No parameters required for this profile
@@ -11,6 +11,8 @@ stages:
   - template: .././apps/templates/none/linting-none.yaml
     parameters: {}
   - template: .././apps/templates/none/unit-tests-none.yaml
+    parameters: {}
+  - template: ../apps/templates/sca/sca-none.yaml
     parameters: {}
   - template: ../apps/templates/publish/publish-push-acr.yaml
     parameters: {}

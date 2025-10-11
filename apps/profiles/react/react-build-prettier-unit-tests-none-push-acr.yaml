@@ -1,0 +1,49 @@
+# Auto-generated profile for react
+# Stages: build, linting(prettier), unit-tests, publish(push-acr)
+# Generated: 2025-10-10 17:01:54
+
+parameters:
+  - name: applicationFolder
+    type: string
+    default: '.'
+  - name: buildCommand
+    type: string
+    default: 'npm run build'
+  - name: buildOutputFolder
+    type: string
+    default: 'build'
+  - name: codeCoverageThreshold
+    type: number
+    default: '80'
+  - name: nodeVersion
+    type: string
+    default: '18.x'
+  - name: testCommand
+    type: string
+    default: 'npm test'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - template: ../apps/templates/react/build-react.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      nodeVersion: ${{ parameters.nodeVersion }}
+      buildCommand: ${{ parameters.buildCommand }}
+      buildOutputFolder: ${{ parameters.buildOutputFolder }}
+  - template: ../apps/templates/react/linting-prettier.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      nodeVersion: ${{ parameters.nodeVersion }}
+      vmImage: ${{ parameters.vmImage }}
+  - template: ../apps/templates/react/unit-tests-react.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      nodeVersion: ${{ parameters.nodeVersion }}
+      testCommand: ${{ parameters.testCommand }}
+      codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
+  - template: ../apps/templates/sca/sca-none.yaml
+    parameters: {}
+  - template: ../apps/templates/publish/publish-push-acr.yaml
+    parameters: {}
