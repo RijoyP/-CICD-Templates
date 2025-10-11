@@ -821,17 +821,11 @@ foreach ($appType in $appTypes) {
     
     if ($profiles.Count -eq 0) { continue }
     
-    $appReadmeContent = @"
-# $($appType.ToUpper()) Pipeline Profiles
-
-**Total Profiles**: $($profiles.Count)  
-**Generated**: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
-
----
-
-## Available Profiles
-
-"@
+    $appReadmeContent = "# $($appType.ToUpper()) Pipeline Profiles`n`n"
+    $appReadmeContent += "**Total Profiles**: $($profiles.Count)  `n"
+    $appReadmeContent += "**Generated**: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')`n`n"
+    $appReadmeContent += "---`n`n"
+    $appReadmeContent += "## Available Profiles`n`n"
     
     # Group profiles by complexity
     $profilesByComplexity = @{
@@ -868,10 +862,10 @@ foreach ($appType in $appTypes) {
     
     # Generate sections
     $categories = @(
-        @{ Name = "Basic"; Icon = ""; Description = "Fast CI - Build and basic checks" }
-        @{ Name = "Standard"; Icon = ""; Description = "Development - Build, Linting, Tests" }
-        @{ Name = "Advanced"; Icon = ""; Description = "Security - Adds SCA scanning" }
-        @{ Name = "Complete"; Icon = ""; Description = "Production - Full pipeline with Docker" }
+        @{ Name = "Basic"; Icon = "🟢"; Description = "Fast CI - Build and basic checks" }
+        @{ Name = "Standard"; Icon = "🟡"; Description = "Development - Build, Linting, Tests" }
+        @{ Name = "Advanced"; Icon = "🟠"; Description = "Security - Adds SCA scanning" }
+        @{ Name = "Complete"; Icon = "🔴"; Description = "Production - Full pipeline with Docker" }
     )
     
     foreach ($category in $categories) {
@@ -879,14 +873,10 @@ foreach ($appType in $appTypes) {
         
         if ($categoryProfiles.Count -eq 0) { continue }
         
-        $appReadmeContent += @"
-
-### $($category.Icon) $($category.Name) ($($categoryProfiles.Count) profiles)
-> $($category.Description)
-
-| Profile | Stages | Description |
-|---------|--------|-------------|
-"@
+        $appReadmeContent += "`n### $($category.Icon) $($category.Name) ($($categoryProfiles.Count) profiles)`n"
+        $appReadmeContent += "> $($category.Description)`n`n"
+        $appReadmeContent += "| Profile | Stages | Description |`n"
+        $appReadmeContent += "|---------|--------|-------------|`n"
         
         foreach ($profileInfo in $categoryProfiles) {
             $parts = $profileInfo.Parts
@@ -908,87 +898,57 @@ foreach ($appType in $appTypes) {
     
     # Add usage example
     $exampleProfile = $profiles[0].Name
-    $appReadmeContent += @"
-
----
-
-## Usage Example
-
-``````yaml
-# File: azure-pipelines.yml
-
-extends:
-  template: profiles/$appType/$exampleProfile@templates
-  parameters:
-    applicationFolder: 'src/MyApp'
-"@
+    $appReadmeContent += "`n---`n`n"
+    $appReadmeContent += "## Usage Example`n`n"
+    $appReadmeContent += "``````yaml`n"
+    $appReadmeContent += "# File: azure-pipelines.yml`n`n"
+    $appReadmeContent += "extends:`n"
+    $appReadmeContent += "  template: profiles/$appType/$exampleProfile@templates`n"
+    $appReadmeContent += "  parameters:`n"
+    $appReadmeContent += "    applicationFolder: 'src/MyApp'`n"
     
     if ($appType -eq "dotnet") {
-        $appReadmeContent += "`n    dotnetVersion: '8.0.x'"
+        $appReadmeContent += "    dotnetVersion: '8.0.x'`n"
     }
     elseif ($appType -eq "react") {
-        $appReadmeContent += "`n    nodeVersion: '20.x'"
+        $appReadmeContent += "    nodeVersion: '20.x'`n"
     }
     elseif ($appType -eq "java") {
-        $appReadmeContent += "`n    javaVersion: '17'"
+        $appReadmeContent += "    javaVersion: '17'`n"
     }
     
-    $appReadmeContent += @"
-
-    # Add more parameters as needed
-``````
-
----
-
-## Profile Naming
-
-``````
-$appType-<build>-<linting>-<unit-tests>-<sca>-<publish>.yaml
-``````
-
-**Stage Options**:
-"@
+    $appReadmeContent += "    # Add more parameters as needed`n"
+    $appReadmeContent += "``````"
+    $appReadmeContent += "`n`n---`n`n"
+    $appReadmeContent += "## Profile Naming`n`n"
+    $appReadmeContent += "``````"
+    $appReadmeContent += "`n$appType-<build>-<linting>-<unit-tests>-<sca>-<publish>.yaml`n"
+    $appReadmeContent += "``````"
+    $appReadmeContent += "`n`n**Stage Options**:`n"
     
     # Add stage options
     if ($appType -eq "dotnet") {
-        $appReadmeContent += @"
-
-- **linting**: ``linting`` (all), ``stylecop``, ``roslyn``, ``dotnet-format``, ``none``
-"@
+        $appReadmeContent += "`n- **linting**: ``linting`` (all), ``stylecop``, ``roslyn``, ``dotnet-format``, ``none```n"
     }
     elseif ($appType -eq "react") {
-        $appReadmeContent += @"
-
-- **linting**: ``linting`` (all), ``eslint``, ``prettier``, ``stylelint``, ``none``
-"@
+        $appReadmeContent += "`n- **linting**: ``linting`` (all), ``eslint``, ``prettier``, ``stylelint``, ``none```n"
     }
     elseif ($appType -eq "java") {
-        $appReadmeContent += @"
-
-- **linting**: ``linting`` (all), ``checkstyle``, ``pmd``, ``spotbugs``, ``none``
-"@
+        $appReadmeContent += "`n- **linting**: ``linting`` (all), ``checkstyle``, ``pmd``, ``spotbugs``, ``none```n"
     }
     
-    $appReadmeContent += @"
-
-- **sca**: ``sonarqube``, ``trivy``, ``all``, ``none``
-- **publish**: ``all``, ``build-image``, ``scan-image``, ``push-acr``, ``simple``, ``none``
-
----
-
-## Quick Selection
-
-| Use Case | Recommended Profile |
-|----------|-------------------|
-| PR Validation | ``$appType-build-linting-none-none-none.yaml`` |
-| Feature Branch | ``$appType-build-linting-unit-tests-none-none.yaml`` |
-| Main Branch | ``$appType-build-linting-unit-tests-sonarqube-none.yaml`` |
-| Production | ``$appType-build-linting-unit-tests-all-all.yaml`` |
-
----
-
-For detailed parameter documentation, see the main README: ``../README.md``
-"@
+    $appReadmeContent += "- **sca**: ``sonarqube``, ``trivy``, ``all``, ``none```n"
+    $appReadmeContent += "- **publish**: ``all``, ``build-image``, ``scan-image``, ``push-acr``, ``simple``, ``none```n"
+    $appReadmeContent += "`n---`n`n"
+    $appReadmeContent += "## Quick Selection`n`n"
+    $appReadmeContent += "| Use Case | Recommended Profile |`n"
+    $appReadmeContent += "|----------|-------------------|`n"
+    $appReadmeContent += "| PR Validation | ``$appType-build-linting-none-none-none.yaml`` |`n"
+    $appReadmeContent += "| Feature Branch | ``$appType-build-linting-unit-tests-none-none.yaml`` |`n"
+    $appReadmeContent += "| Main Branch | ``$appType-build-linting-unit-tests-sonarqube-none.yaml`` |`n"
+    $appReadmeContent += "| Production | ``$appType-build-linting-unit-tests-all-all.yaml`` |`n"
+    $appReadmeContent += "`n---`n`n"
+    $appReadmeContent += "For detailed parameter documentation, see the main README: ``../README.md```n"
     
     # Write app-specific README
     [System.IO.File]::WriteAllText($appReadmePath, $appReadmeContent, $utf8NoBom)
