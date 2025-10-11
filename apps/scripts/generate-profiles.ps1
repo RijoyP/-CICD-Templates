@@ -868,10 +868,10 @@ foreach ($appType in $appTypes) {
     
     # Generate sections
     $categories = @(
-        @{ Name = "Basic"; Icon = "🟢"; Description = "Fast CI - Build and basic checks" }
-        @{ Name = "Standard"; Icon = "🟡"; Description = "Development - Build, Linting, Tests" }
-        @{ Name = "Advanced"; Icon = "🟠"; Description = "Security - Adds SCA scanning" }
-        @{ Name = "Complete"; Icon = "🔴"; Description = "Production - Full pipeline with Docker" }
+        @{ Name = "Basic"; Icon = ""; Description = "Fast CI - Build and basic checks" }
+        @{ Name = "Standard"; Icon = ""; Description = "Development - Build, Linting, Tests" }
+        @{ Name = "Advanced"; Icon = ""; Description = "Security - Adds SCA scanning" }
+        @{ Name = "Complete"; Icon = ""; Description = "Production - Full pipeline with Docker" }
     )
     
     foreach ($category in $categories) {
