@@ -1,4 +1,101 @@
-# ==============================================================================
+Write-Host "=========================================" -ForegroundColor Cyan
+Write-Host "Generation Complete!" -ForegroundColor Green
+Write-Host "=========================================" -ForegroundColor Cyan
+Write-Host "Total profiles generated: $totalGenerated" -ForegroundColor Green
+Write-Host ""
+
+# ============================================================================
+# GENERATE PROFILES README
+# ============================================================================
+
+Write-Host "Generating Profiles README..." -ForegroundColor Yellow
+
+$readmePath = Join-Path $ProfilesPath "README.md"
+$readmeTemplatePath = Join-Path $PSScriptRoot "README-template.md"
+
+# Calculate statistics
+$profileStats = @{}
+$complexityStats = @{
+    "Basic" = 0
+    "Standard" = 0
+    "Advanced" = 0
+    "Complete" = 0
+}
+
+foreach ($appType in $appTypes) {
+    $appProfilePath = Join-Path $ProfilesPath $appType
+    if (Test-Path $appProfilePath) {
+        $profiles = Get-ChildItem -Path $appProfilePath -Filter "*.yaml"
+        $profileStats[$appType] = $profiles.Count
+        
+        foreach ($profile in $profiles) {
+            # Count enabled stages (not 'none')
+            $parts = $profile.BaseName -split "-"
+            $enabledCount = ($parts[1..($parts.Length-1)] | Where-Object { $_ -ne "none" }).Count
+            
+            if ($enabledCount -le 2) {
+                $complexityStats["Basic"]++
+            }
+            elseif ($enabledCount -eq 3) {
+                $complexityStats["Standard"]++
+            }
+            elseif ($enabledCount -eq 4) {
+                $complexityStats["Advanced"]++
+            }
+            else {
+                $complexityStats["Complete"]++
+            }
+        }
+    }
+}
+
+# Check if template exists, otherwise use embedded template
+if (Test-Path $readmeTemplatePath) {
+    $readmeContent = Get-Content $readmeTemplatePath -Raw
+}
+else {
+    # Use the embedded README template from profiles_readme artifact
+    # For now, generate a simplified version
+    $readmeContent = @"
+# Azure DevOps Pipeline Profiles - Quick Reference
+
+**Generated**: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  
+**Total Profiles**: **$totalGenerated**
+
+---
+
+## 📊 Profile Statistics
+
+``````
+Total Profiles: $totalGenerated
+
+Per App Type:
+"@
+    
+    foreach ($appType in ($appTypes | Sort-Object)) {
+        $count = if ($profileStats.ContainsKey($appType)) { $profileStats[$appType] } else { 0 }
+        $readmeContent += "`n  $($appType): $count profiles"
+    }
+    
+    $readmeContent += @"
+
+`n
+By Complexity:
+  Basic (1-2 stages):     $($complexityStats["Basic"]) profiles
+  Standard (3 stages):    $($complexityStats["Standard"]) profiles
+  Advanced (4 stages):    $($complexityStats["Advanced"]) profiles
+  Complete (5 stages):    $($complexityStats["Complete"]) profiles
+``````
+
+---
+
+## 🎯 Quick Profile Selection
+
+### By Development Stage
+
+| Stage | Profile Pattern | Example |
+|-------|----------------|---------|
+| **PR Review** | ``*-build-linting-none-none-none.yaml`` | Fast code quality check# ==============================================================================
 # FILE: scripts/generate-profiles.ps1 (COMPLETE AUTO-DISCOVERY)
 # ==============================================================================
 # Fully dynamic profile generator with automatic stage discovery
@@ -495,13 +592,413 @@ foreach ($appType in $appTypes) {
     Write-Host ""
 }
 
-Write-Host "=========================================" -ForegroundColor Cyan
-Write-Host "Generation Complete!" -ForegroundColor Green
-Write-Host "=========================================" -ForegroundColor Cyan
-Write-Host "Total profiles generated: $totalGenerated" -ForegroundColor Green
-Write-Host ""
+| **PR Review** | ``*-build-linting-none-none-none.yaml`` | Fast code quality check |
+| **Feature Branch** | ``*-build-linting-unit-tests-none-none.yaml`` | Full validation |
+| **Main/Develop** | ``*-build-linting-unit-tests-sonarqube-none.yaml`` | + Security analysis |
+| **Production** | ``*-build-linting-unit-tests-all-all.yaml`` | Complete pipeline |
 
-Write-Host "[SUCCESS] All profiles generated!" -ForegroundColor Green
+---
+
+## 📝 Profile Naming Convention
+
+``````
+<apptype>-<build>-<linting>-<unit-tests>-<sca>-<publish>.yaml
+``````
+
+**Available Options**:
+- **build**: ``build``, ``none``
+- **linting**: ``linting``, tool name (``stylecop``, ``eslint``, ``checkstyle``), ``none``
+- **unit-tests**: ``unit-tests``, ``none``
+- **sca**: ``sonarqube``, ``trivy``, ``all``, ``none``
+- **publish**: ``all``, ``build-image``, ``scan-image``, ``push-acr``, ``simple``, ``none``
+
+---
+
+## 🚀 Quick Start Examples
+
+### .NET Application
+
+``````yaml
+# Basic: Build + Linting
+extends:
+  template: profiles/dotnet/dotnet-build-linting-none-none-none.yaml@templates
+  parameters:
+    applicationFolder: 'src/MyApp'
+    dotnetVersion: '8.0.x'
+``````
+
+``````yaml
+# Full Pipeline
+extends:
+  template: profiles/dotnet/dotnet-build-linting-unit-tests-sonarqube-all.yaml@templates
+  parameters:
+    applicationFolder: 'src/MyApp'
+    dotnetVersion: '8.0.x'
+    sonarQubeProjectKey: 'my-project'
+    sonarQubeProjectName: 'My Project'
+    imageName: 'my-app'
+    acrName: 'mycompanyacr'
+    acrServiceConnection: 'acr-connection'
+``````
+
+### React Application
+
+``````yaml
+# Basic: Build + ESLint
+extends:
+  template: profiles/react/react-build-eslint-none-none-none.yaml@templates
+  parameters:
+    applicationFolder: 'src/my-react-app'
+    nodeVersion: '20.x'
+``````
+
+``````yaml
+# Full Pipeline
+extends:
+  template: profiles/react/react-build-linting-unit-tests-sonarqube-all.yaml@templates
+  parameters:
+    applicationFolder: 'src/my-react-app'
+    nodeVersion: '20.x'
+    sonarQubeProjectKey: 'my-react-app'
+    sonarQubeProjectName: 'My React App'
+    imageName: 'my-react-app'
+    acrName: 'mycompanyacr'
+    acrServiceConnection: 'acr-connection'
+``````
+
+### Java Application
+
+``````yaml
+# Basic: Build + Checkstyle
+extends:
+  template: profiles/java/java-build-checkstyle-none-none-none.yaml@templates
+  parameters:
+    applicationFolder: 'src/my-java-app'
+    javaVersion: '17'
+``````
+
+``````yaml
+# Full Pipeline
+extends:
+  template: profiles/java/java-build-linting-unit-tests-all-all.yaml@templates
+  parameters:
+    applicationFolder: 'src/my-java-app'
+    javaVersion: '17'
+    sonarQubeProjectKey: 'my-java-app'
+    sonarQubeProjectName: 'My Java App'
+    imageName: 'my-java-app'
+    acrName: 'mycompanyacr'
+    acrServiceConnection: 'acr-connection'
+``````
+
+---
+
+## 📋 Common Required Parameters
+
+### All Profiles
+- ``applicationFolder``: Path to your application code
+- ``vmImage``: Azure agent image (default: ``ubuntu-latest``)
+
+### .NET Profiles
+- ``dotnetVersion``: .NET SDK version (e.g., ``8.0.x``)
+
+### React Profiles
+- ``nodeVersion``: Node.js version (e.g., ``20.x``)
+
+### Java Profiles
+- ``javaVersion``: Java version (e.g., ``17``)
+
+### Profiles with SonarQube
+- ``sonarQubeProjectKey``: Your SonarQube project key
+- ``sonarQubeProjectName``: Your SonarQube project name
+- ``sonarQubeServiceConnection``: Service connection name (default: ``SonarQube``)
+
+### Profiles with Docker Publishing
+- ``imageName``: Docker image name
+- ``imageTag``: Docker image tag (default: ``$(Build.BuildId)``)
+- ``acrName``: Azure Container Registry name
+- ``acrServiceConnection``: ACR service connection name
+
+### Profiles with Trivy Scanning
+- ``trivySeverity``: Severity levels (default: ``HIGH,CRITICAL``)
+- ``trivyExitCode``: Exit code on vulnerabilities (default: ``0``)
+- ``trivyIgnoreUnfixed``: Ignore unfixed vulnerabilities (default: ``false``)
+
+---
+
+## 🔧 Optional Parameters
+
+### Build Configuration
+- ``buildConfiguration``: Build configuration (default: ``Release``)
+- ``treatWarningsAsErrors``: Fail on warnings (default: ``false``)
+
+### Linting Configuration
+- ``eslintMaxWarnings``: Max ESLint warnings (default: ``0``)
+- ``formatVerifyOnly``: Only verify formatting (default: ``true``)
+
+### Docker Configuration
+- ``dockerfilePath``: Path to Dockerfile (default: ``Dockerfile``)
+- ``buildArgs``: Docker build arguments
+- ``additionalTags``: Additional image tags (default: ``latest``)
+
+### Security Configuration
+- ``scanPath``: Path to scan (default: ``.``)
+- ``trivyTimeout``: Trivy scan timeout (default: ``10m``)
+
+---
+
+## 📂 Browse All Profiles
+
+To see all available profiles for your app type:
+
+``````bash
+# List all .NET profiles
+ls profiles/dotnet/
+
+# List all React profiles
+ls profiles/react/
+
+# List all Java profiles
+ls profiles/java/
+``````
+
+---
+
+## 🆘 Support
+
+### Need a Custom Profile?
+1. Check if templates exist for your requirements
+2. Run: ``.\scripts\generate-profiles.ps1 -Force``
+3. New profiles generated automatically!
+
+### Missing Parameters?
+All parameters have sensible defaults. Override only what you need.
+
+### Service Connection Issues?
+Ensure Azure DevOps service connections are configured:
+- SonarQube connection for SCA profiles
+- ACR connection for Docker publishing profiles
+
+---
+
+## 📖 Detailed Documentation
+
+For comprehensive parameter documentation and advanced scenarios, see:
+- **Full README**: ``README-FULL.md`` (detailed parameter reference)
+- **Template Documentation**: ``../templates/README.md``
+- **Generator Script**: ``../scripts/generate-profiles.ps1``
+
+---
+
+**🎉 Ready to Go!**
+
+1. Choose your profile from the list above
+2. Copy the example
+3. Update parameters for your application
+4. Commit ``azure-pipelines.yml``
+5. Watch your pipeline run!
+
+For questions or issues, contact your DevOps team.
+"@
+}
+
+# Write README
+$utf8NoBom = New-Object System.Text.UTF8Encoding $false
+[System.IO.File]::WriteAllText($readmePath, $readmeContent, $utf8NoBom)
+
+Write-Host "  [COMPLETE] README generated at: $readmePath" -ForegroundColor Green
+
+# Generate detailed profile list per app type
+Write-Host ""
+Write-Host "Generating detailed profile lists..." -ForegroundColor Yellow
+
+foreach ($appType in $appTypes) {
+    $appProfilePath = Join-Path $ProfilesPath $appType
+    if (-not (Test-Path $appProfilePath)) { continue }
+    
+    $appReadmePath = Join-Path $appProfilePath "README.md"
+    $profiles = Get-ChildItem -Path $appProfilePath -Filter "*.yaml" | Sort-Object Name
+    
+    if ($profiles.Count -eq 0) { continue }
+    
+    $appReadmeContent = @"
+# $($appType.ToUpper()) Pipeline Profiles
+
+**Total Profiles**: $($profiles.Count)  
+**Generated**: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
+
+---
+
+## Available Profiles
+
+"@
+    
+    # Group profiles by complexity
+    $profilesByComplexity = @{
+        "Basic" = @()
+        "Standard" = @()
+        "Advanced" = @()
+        "Complete" = @()
+    }
+    
+    foreach ($profile in $profiles) {
+        $parts = $profile.BaseName -split "-"
+        $enabledCount = ($parts[1..($parts.Length-1)] | Where-Object { $_ -ne "none" }).Count
+        
+        $profileInfo = @{
+            "Name" = $profile.Name
+            "BaseName" = $profile.BaseName
+            "Parts" = $parts
+            "EnabledCount" = $enabledCount
+        }
+        
+        if ($enabledCount -le 2) {
+            $profilesByComplexity["Basic"] += $profileInfo
+        }
+        elseif ($enabledCount -eq 3) {
+            $profilesByComplexity["Standard"] += $profileInfo
+        }
+        elseif ($enabledCount -eq 4) {
+            $profilesByComplexity["Advanced"] += $profileInfo
+        }
+        else {
+            $profilesByComplexity["Complete"] += $profileInfo
+        }
+    }
+    
+    # Generate sections
+    $categories = @(
+        @{ Name = "Basic"; Icon = "🟢"; Description = "Fast CI - Build and basic checks" }
+        @{ Name = "Standard"; Icon = "🟡"; Description = "Development - Build, Linting, Tests" }
+        @{ Name = "Advanced"; Icon = "🟠"; Description = "Security - Adds SCA scanning" }
+        @{ Name = "Complete"; Icon = "🔴"; Description = "Production - Full pipeline with Docker" }
+    )
+    
+    foreach ($category in $categories) {
+        $categoryProfiles = $profilesByComplexity[$category.Name]
+        
+        if ($categoryProfiles.Count -eq 0) { continue }
+        
+        $appReadmeContent += @"
+
+### $($category.Icon) $($category.Name) ($($categoryProfiles.Count) profiles)
+> $($category.Description)
+
+| Profile | Stages | Description |
+|---------|--------|-------------|
+"@
+        
+        foreach ($profileInfo in $categoryProfiles) {
+            $parts = $profileInfo.Parts
+            $stageNames = @("build", "linting", "unit-tests", "sca", "publish")
+            $stageDesc = @()
+            
+            for ($i = 1; $i -lt $parts.Count; $i++) {
+                if ($parts[$i] -ne "none") {
+                    $stageDesc += "$($stageNames[$i-1]):$($parts[$i])"
+                }
+            }
+            
+            $description = if ($stageDesc.Count -gt 0) { $stageDesc -join ", " } else { "Minimal pipeline" }
+            $appReadmeContent += "`n| ``$($profileInfo.Name)`` | $($profileInfo.EnabledCount) | $description |"
+        }
+        
+        $appReadmeContent += "`n"
+    }
+    
+    # Add usage example
+    $exampleProfile = $profiles[0].Name
+    $appReadmeContent += @"
+
+---
+
+## Usage Example
+
+``````yaml
+# File: azure-pipelines.yml
+
+extends:
+  template: profiles/$appType/$exampleProfile@templates
+  parameters:
+    applicationFolder: 'src/MyApp'
+"@
+    
+    if ($appType -eq "dotnet") {
+        $appReadmeContent += "`n    dotnetVersion: '8.0.x'"
+    }
+    elseif ($appType -eq "react") {
+        $appReadmeContent += "`n    nodeVersion: '20.x'"
+    }
+    elseif ($appType -eq "java") {
+        $appReadmeContent += "`n    javaVersion: '17'"
+    }
+    
+    $appReadmeContent += @"
+
+    # Add more parameters as needed
+``````
+
+---
+
+## Profile Naming
+
+``````
+$appType-<build>-<linting>-<unit-tests>-<sca>-<publish>.yaml
+``````
+
+**Stage Options**:
+"@
+    
+    # Add stage options
+    if ($appType -eq "dotnet") {
+        $appReadmeContent += @"
+
+- **linting**: ``linting`` (all), ``stylecop``, ``roslyn``, ``dotnet-format``, ``none``
+"@
+    }
+    elseif ($appType -eq "react") {
+        $appReadmeContent += @"
+
+- **linting**: ``linting`` (all), ``eslint``, ``prettier``, ``stylelint``, ``none``
+"@
+    }
+    elseif ($appType -eq "java") {
+        $appReadmeContent += @"
+
+- **linting**: ``linting`` (all), ``checkstyle``, ``pmd``, ``spotbugs``, ``none``
+"@
+    }
+    
+    $appReadmeContent += @"
+
+- **sca**: ``sonarqube``, ``trivy``, ``all``, ``none``
+- **publish**: ``all``, ``build-image``, ``scan-image``, ``push-acr``, ``simple``, ``none``
+
+---
+
+## Quick Selection
+
+| Use Case | Recommended Profile |
+|----------|-------------------|
+| PR Validation | ``$appType-build-linting-none-none-none.yaml`` |
+| Feature Branch | ``$appType-build-linting-unit-tests-none-none.yaml`` |
+| Main Branch | ``$appType-build-linting-unit-tests-sonarqube-none.yaml`` |
+| Production | ``$appType-build-linting-unit-tests-all-all.yaml`` |
+
+---
+
+For detailed parameter documentation, see the main README: ``../README.md``
+"@
+    
+    # Write app-specific README
+    [System.IO.File]::WriteAllText($appReadmePath, $appReadmeContent, $utf8NoBom)
+    Write-Host "  [COMPLETE] $appType README generated" -ForegroundColor Green
+}
+
+Write-Host ""
+Write-Host "=========================================" -ForegroundColor Cyan
+Write-Host "[SUCCESS] All profiles and documentation generated!" -ForegroundColor Green
+Write-Host "=========================================" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "Structure:" -ForegroundColor Yellow
 Write-Host "  App-Specific: templates/<apptype>/<stage>-<variant>.yaml" -ForegroundColor White
