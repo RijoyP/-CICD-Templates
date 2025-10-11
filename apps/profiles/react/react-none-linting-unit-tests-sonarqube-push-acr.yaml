@@ -1,14 +1,29 @@
 # Auto-generated profile for react
 # Stages: linting, unit-tests, sca(sonarqube), publish(push-acr)
-# Generated: 2025-10-10 17:01:54
+# Generated: 2025-10-11 13:46:54
 
 parameters:
+  - name: acrName
+    type: string
+    default: ''
+  - name: acrServiceConnection
+    type: string
+    default: ''
+  - name: additionalTags
+    type: string
+    default: 'latest'
   - name: applicationFolder
     type: string
     default: '.'
   - name: codeCoverageThreshold
     type: number
     default: '80'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: '$(Build.BuildId)'
   - name: lintCommand
     type: string
     default: 'npm run lint'
@@ -30,6 +45,9 @@ parameters:
   - name: testCommand
     type: string
     default: 'npm test'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
 
 stages:
   - template: .././apps/templates/none/build-none.yaml
@@ -53,4 +71,10 @@ stages:
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
   - template: ../apps/templates/publish/publish-push-acr.yaml
-    parameters: {}
+    parameters:
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+      acrName: ${{ parameters.acrName }}
+      acrServiceConnection: ${{ parameters.acrServiceConnection }}
+      additionalTags: ${{ parameters.additionalTags }}
+      vmImage: ${{ parameters.vmImage }}

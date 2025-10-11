@@ -1,8 +1,17 @@
 # Auto-generated profile for react
 # Stages: build, linting, unit-tests, sca(trivy), publish(push-acr)
-# Generated: 2025-10-10 17:01:55
+# Generated: 2025-10-11 13:46:56
 
 parameters:
+  - name: acrName
+    type: string
+    default: ''
+  - name: acrServiceConnection
+    type: string
+    default: ''
+  - name: additionalTags
+    type: string
+    default: 'latest'
   - name: applicationFolder
     type: string
     default: '.'
@@ -15,6 +24,12 @@ parameters:
   - name: codeCoverageThreshold
     type: number
     default: '80'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: '$(Build.BuildId)'
   - name: lintCommand
     type: string
     default: 'npm run lint'
@@ -33,6 +48,9 @@ parameters:
   - name: trivySeverity
     type: string
     default: 'HIGH,CRITICAL'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
 
 stages:
   - template: ../apps/templates/react/build-react.yaml
@@ -59,4 +77,10 @@ stages:
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
   - template: ../apps/templates/publish/publish-push-acr.yaml
-    parameters: {}
+    parameters:
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+      acrName: ${{ parameters.acrName }}
+      acrServiceConnection: ${{ parameters.acrServiceConnection }}
+      additionalTags: ${{ parameters.additionalTags }}
+      vmImage: ${{ parameters.vmImage }}

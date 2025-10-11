@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: unit-tests, sca(all), publish(scan-image)
-# Generated: 2025-10-10 17:01:51
+# Generated: 2025-10-11 13:46:51
 
 parameters:
   - name: applicationFolder
@@ -12,6 +12,12 @@ parameters:
   - name: dependencyCheckVersion
     type: string
     default: '8.4.0'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: '$(Build.BuildId)'
   - name: sonarQubeProjectKey
     type: string
     default: ''
@@ -21,12 +27,24 @@ parameters:
   - name: sonarQubeServiceConnection
     type: string
     default: 'SonarQube-Connection'
+  - name: trivyExitCode
+    type: string
+    default: '0'
   - name: trivyFormat
     type: string
     default: 'table'
+  - name: trivyIgnoreUnfixed
+    type: boolean
+    default: 'false'
   - name: trivySeverity
     type: string
     default: 'HIGH,CRITICAL'
+  - name: trivyTimeout
+    type: string
+    default: '10m'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
 
 stages:
   - template: .././apps/templates/none/build-none.yaml
@@ -46,4 +64,11 @@ stages:
       trivyFormat: ${{ parameters.trivyFormat }}
       dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
   - template: ../apps/templates/publish/publish-scan-image.yaml
-    parameters: {}
+    parameters:
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+      trivySeverity: ${{ parameters.trivySeverity }}
+      trivyExitCode: ${{ parameters.trivyExitCode }}
+      trivyIgnoreUnfixed: ${{ parameters.trivyIgnoreUnfixed }}
+      trivyTimeout: ${{ parameters.trivyTimeout }}
+      vmImage: ${{ parameters.vmImage }}

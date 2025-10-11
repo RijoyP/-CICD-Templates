@@ -1,14 +1,32 @@
 # Auto-generated profile for dotnet
 # Stages: linting, unit-tests, publish(push-acr)
-# Generated: 2025-10-10 17:01:52
+# Generated: 2025-10-11 13:46:51
 
 parameters:
+  - name: acrName
+    type: string
+    default: ''
+  - name: acrServiceConnection
+    type: string
+    default: ''
+  - name: additionalTags
+    type: string
+    default: 'latest'
   - name: applicationFolder
     type: string
     default: 'src/MyApp'
   - name: buildConfiguration
     type: string
     default: 'Release'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: '$(Build.BuildId)'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
 
 stages:
   - template: .././apps/templates/none/build-none.yaml
@@ -22,4 +40,10 @@ stages:
   - template: ../apps/templates/sca/sca-none.yaml
     parameters: {}
   - template: ../apps/templates/publish/publish-push-acr.yaml
-    parameters: {}
+    parameters:
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+      acrName: ${{ parameters.acrName }}
+      acrServiceConnection: ${{ parameters.acrServiceConnection }}
+      additionalTags: ${{ parameters.additionalTags }}
+      vmImage: ${{ parameters.vmImage }}

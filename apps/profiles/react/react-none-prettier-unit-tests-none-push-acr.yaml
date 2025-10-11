@@ -1,14 +1,29 @@
 # Auto-generated profile for react
 # Stages: linting(prettier), unit-tests, publish(push-acr)
-# Generated: 2025-10-10 17:01:54
+# Generated: 2025-10-11 13:46:54
 
 parameters:
+  - name: acrName
+    type: string
+    default: ''
+  - name: acrServiceConnection
+    type: string
+    default: ''
+  - name: additionalTags
+    type: string
+    default: 'latest'
   - name: applicationFolder
     type: string
     default: ''
   - name: codeCoverageThreshold
     type: number
     default: '80'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: '$(Build.BuildId)'
   - name: nodeVersion
     type: string
     default: '20.x'
@@ -36,4 +51,10 @@ stages:
   - template: ../apps/templates/sca/sca-none.yaml
     parameters: {}
   - template: ../apps/templates/publish/publish-push-acr.yaml
-    parameters: {}
+    parameters:
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+      acrName: ${{ parameters.acrName }}
+      acrServiceConnection: ${{ parameters.acrServiceConnection }}
+      additionalTags: ${{ parameters.additionalTags }}
+      vmImage: ${{ parameters.vmImage }}

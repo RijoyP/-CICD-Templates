@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: sca(sonarqube), publish(all)
-# Generated: 2025-10-10 17:01:51
+# Generated: 2025-10-11 13:46:50
 
 parameters:
   - name: applicationFolder

@@ -1,8 +1,17 @@
 # Auto-generated profile for react
 # Stages: build, linting(prettier), unit-tests, sca(sonarqube), publish(push-acr)
-# Generated: 2025-10-10 17:01:54
+# Generated: 2025-10-11 13:46:55
 
 parameters:
+  - name: acrName
+    type: string
+    default: ''
+  - name: acrServiceConnection
+    type: string
+    default: ''
+  - name: additionalTags
+    type: string
+    default: 'latest'
   - name: applicationFolder
     type: string
     default: '.'
@@ -15,6 +24,12 @@ parameters:
   - name: codeCoverageThreshold
     type: number
     default: '80'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: '$(Build.BuildId)'
   - name: nodeVersion
     type: string
     default: '18.x'
@@ -59,4 +74,10 @@ stages:
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
   - template: ../apps/templates/publish/publish-push-acr.yaml
-    parameters: {}
+    parameters:
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+      acrName: ${{ parameters.acrName }}
+      acrServiceConnection: ${{ parameters.acrServiceConnection }}
+      additionalTags: ${{ parameters.additionalTags }}
+      vmImage: ${{ parameters.vmImage }}

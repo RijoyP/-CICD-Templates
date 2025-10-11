@@ -1,8 +1,17 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting, sca(all), publish(push-acr)
-# Generated: 2025-10-10 17:01:53
+# Generated: 2025-10-11 13:46:53
 
 parameters:
+  - name: acrName
+    type: string
+    default: ''
+  - name: acrServiceConnection
+    type: string
+    default: ''
+  - name: additionalTags
+    type: string
+    default: 'latest'
   - name: applicationFolder
     type: string
     default: 'src/MyApp'
@@ -12,6 +21,12 @@ parameters:
   - name: dotnetVersion
     type: string
     default: '8.0.x'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: '$(Build.BuildId)'
   - name: sonarQubeProjectKey
     type: string
     default: ''
@@ -27,6 +42,9 @@ parameters:
   - name: trivySeverity
     type: string
     default: 'HIGH,CRITICAL'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
 
 stages:
   - template: ../apps/templates/dotnet/build-dotnet.yaml
@@ -48,4 +66,10 @@ stages:
       trivyFormat: ${{ parameters.trivyFormat }}
       dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
   - template: ../apps/templates/publish/publish-push-acr.yaml
-    parameters: {}
+    parameters:
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+      acrName: ${{ parameters.acrName }}
+      acrServiceConnection: ${{ parameters.acrServiceConnection }}
+      additionalTags: ${{ parameters.additionalTags }}
+      vmImage: ${{ parameters.vmImage }}

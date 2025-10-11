@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting(eslint), unit-tests, publish(scan-image)
-# Generated: 2025-10-10 17:01:54
+# Generated: 2025-10-11 13:46:55
 
 parameters:
   - name: applicationFolder
@@ -12,12 +12,30 @@ parameters:
   - name: eslintMaxWarnings
     type: string
     default: '0'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: '$(Build.BuildId)'
   - name: nodeVersion
     type: string
     default: '20.x'
   - name: testCommand
     type: string
     default: 'npm test'
+  - name: trivyExitCode
+    type: string
+    default: '0'
+  - name: trivyIgnoreUnfixed
+    type: boolean
+    default: 'false'
+  - name: trivySeverity
+    type: string
+    default: 'HIGH,CRITICAL'
+  - name: trivyTimeout
+    type: string
+    default: '10m'
   - name: vmImage
     type: string
     default: 'ubuntu-latest'
@@ -40,4 +58,11 @@ stages:
   - template: ../apps/templates/sca/sca-none.yaml
     parameters: {}
   - template: ../apps/templates/publish/publish-scan-image.yaml
-    parameters: {}
+    parameters:
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+      trivySeverity: ${{ parameters.trivySeverity }}
+      trivyExitCode: ${{ parameters.trivyExitCode }}
+      trivyIgnoreUnfixed: ${{ parameters.trivyIgnoreUnfixed }}
+      trivyTimeout: ${{ parameters.trivyTimeout }}
+      vmImage: ${{ parameters.vmImage }}
