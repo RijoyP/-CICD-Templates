@@ -1,0 +1,105 @@
+parameters:
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: '$(Build.BuildId)'
+  - name: acrName
+    type: string
+    default: ''
+  - name: acrServiceConnection
+    type: string
+    default: ''
+  - name: additionalTags
+    type: string
+    default: 'latest'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - stage: Publish
+    displayName: 'Push to ACR'
+    dependsOn: []
+    jobs:
+      - job: PublishToACR
+        displayName: 'Publish to Azure Container Registry'
+        pool:
+          vmImage: ${{ parameters.vmImage }}
+        steps:
+          - checkout: none
+
+          - task: DownloadPipelineArtifact@2
+            displayName: 'Download Docker Image Artifact'
+            inputs:
+              artifactName: 'docker-image'
+              targetPath: '$(Pipeline.Workspace)/docker-image'
+
+          - script: |
+              docker load -i $(Pipeline.Workspace)/docker-image/${{ parameters.imageName }}-${{ parameters.imageTag }}.tar
+            displayName: 'Load Docker Image'
+
+          - task: Docker@2
+            displayName: 'Login to ACR'
+            inputs:
+              command: 'login'
+              containerRegistry: '${{ parameters.acrServiceConnection }}'
+
+          - script: |
+              # Tag image with build ID
+              docker tag ${{ parameters.imageName }}:${{ parameters.imageTag }} \
+                ${{ parameters.acrName }}.azurecr.io/${{ parameters.imageName }}:${{ parameters.imageTag }}
+              
+              # Tag image with additional tags (e.g., latest, stable)
+              IFS=',' read -ra TAGS <<< "${{ parameters.additionalTags }}"
+              for tag in "${TAGS[@]}"; do
+                tag=$(echo $tag | xargs)  # Trim whitespace
+                if [ -n "$tag" ]; then
+                  docker tag ${{ parameters.imageName }}:${{ parameters.imageTag }} \
+                    ${{ parameters.acrName }}.azurecr.io/${{ parameters.imageName }}:$tag
+                  echo "Tagged: ${{ parameters.acrName }}.azurecr.io/${{ parameters.imageName }}:$tag"
+                fi
+              done
+            displayName: 'Tag Images for ACR'
+
+          - task: Docker@2
+            displayName: 'Push Image with Build Tag'
+            inputs:
+              command: 'push'
+              repository: '${{ parameters.acrName }}.azurecr.io/${{ parameters.imageName }}'
+              tags: '${{ parameters.imageTag }}'
+
+          - script: |
+              IFS=',' read -ra TAGS <<< "${{ parameters.additionalTags }}"
+              for tag in "${TAGS[@]}"; do
+                tag=$(echo $tag | xargs)
+                if [ -n "$tag" ]; then
+                  docker push ${{ parameters.acrName }}.azurecr.io/${{ parameters.imageName }}:$tag
+                  echo "Pushed: ${{ parameters.acrName }}.azurecr.io/${{ parameters.imageName }}:$tag"
+                fi
+              done
+            displayName: 'Push Additional Tags'
+
+          - script: |
+              echo "========================================="
+              echo "✅ Image Published Successfully"
+              echo "========================================="
+              echo ""
+              echo "Registry: ${{ parameters.acrName }}.azurecr.io"
+              echo "Image: ${{ parameters.imageName }}"
+              echo "Build Tag: ${{ parameters.imageTag }}"
+              echo "Additional Tags: ${{ parameters.additionalTags }}"
+              echo ""
+              echo "Full Image URLs:"
+              echo "  - ${{ parameters.acrName }}.azurecr.io/${{ parameters.imageName }}:${{ parameters.imageTag }}"
+              IFS=',' read -ra TAGS <<< "${{ parameters.additionalTags }}"
+              for tag in "${TAGS[@]}"; do
+                tag=$(echo $tag | xargs)
+                if [ -n "$tag" ]; then
+                  echo "  - ${{ parameters.acrName }}.azurecr.io/${{ parameters.imageName }}:$tag"
+                fi
+              done
+              echo ""
+              echo "========================================="
+            displayName: 'Display Published Image Info'
