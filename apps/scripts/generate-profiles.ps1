@@ -1220,7 +1220,7 @@ extends:
 
 ### Profiles with Docker Publishing
 - ``imageName``: Docker image name
-- ``imageTag``: Docker image tag (default: ``$(Build.BuildId)``)
+- ``imageTag``: Docker image tag (default: ``)
 - ``acrName``: Azure Container Registry name
 - ``acrServiceConnection``: ACR service connection name
 
