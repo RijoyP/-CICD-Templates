@@ -300,12 +300,12 @@ function Generate-ProfileContent {
                 # Template is at: apps/templates/... 
                 # So we need: ../../templates/...
                 
-                $templateRelativePath = $noneTemplate -replace [regex]::Escape((Resolve-Path $TemplatesPath).Path), ""
-                Write-Host "1" $templateRelativePath -ForegroundColor Green
-                $templateRelativePath = $templateRelativePath.TrimStart('\', '/') -replace "\\", "/"
-                Write-Host "2" $templateRelativePath -ForegroundColor Blue
-                $relativePath = "../../templates/" + $templateRelativePath
-                
+                $relativePath = $noneTemplate -replace [regex]::Escape((Resolve-Path ".").Path), ""
+                Write-Host "1" $relativePath -ForegroundColor Green
+                $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
+                Write-Host "2" $relativePath -ForegroundColor Blue
+                $relativePath = "../" + $relativePath
+
                 $content += "  - template: $relativePath"
                 $content += "    parameters: {}"
             }
