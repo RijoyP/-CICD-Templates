@@ -572,7 +572,7 @@ else {
     $readmeContent += "**Generated**: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  `n"
     $readmeContent += "**Total Profiles**: **$totalGenerated**`n`n"
     $readmeContent += "---`n`n"
-    $readmeContent += "## 📊 Profile Statistics`n`n"
+    $readmeContent += "## Profile Statistics`n`n"
     $readmeContent += "``````"
     $readmeContent += "`nTotal Profiles: $totalGenerated`n`n"
     $readmeContent += "Per App Type:`n"
@@ -594,7 +594,7 @@ By Complexity:
 
 ---
 
-## 🎯 Quick Profile Selection
+##  Quick Profile Selection
 
 ### By Development Stage
 
