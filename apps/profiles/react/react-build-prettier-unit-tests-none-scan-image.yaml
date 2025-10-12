@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting(prettier), unit-tests, publish(scan-image)
-# Generated: 2025-10-12 19:19:52
+# Generated: 2025-10-12 19:29:55
 
 parameters:
   - name: applicationFolder

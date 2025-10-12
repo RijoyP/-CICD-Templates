@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting, sca(sonarqube), publish(push-acr)
-# Generated: 2025-10-12 19:19:41
+# Generated: 2025-10-12 19:29:47
 
 parameters:
   - name: acrName
