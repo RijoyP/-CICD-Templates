@@ -295,13 +295,16 @@ function Generate-ProfileContent {
         if (-not $variant -or $variant -eq "none") {
             $noneTemplate = $TemplateStructure[$stage]["variants"]["none"]
             if ($noneTemplate) {
-                $relativePath = $noneTemplate -replace [regex]::Escape((Resolve-Path ".").Path), ""
-                $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
-                $relativePath = "../../" + $relativePath
+                # Calculate relative path from profile location to template
+                # Profile is at: apps/profiles/<apptype>/<profile>.yaml
+                # Template is at: apps/templates/... 
+                # So we need: ../../templates/...
                 
-                Write-Host  "1" $relativePath
+                $templateRelativePath = $noneTemplate -replace [regex]::Escape((Resolve-Path $TemplatesPath).Path), ""
+                $templateRelativePath = $templateRelativePath.TrimStart('\', '/') -replace "\\", "/"
+                $relativePath = "../../templates/" + $templateRelativePath
+                
                 $content += "  - template: $relativePath"
-                Write-Host  $content
                 $content += "    parameters: {}"
             }
         }
@@ -309,12 +312,17 @@ function Generate-ProfileContent {
             $templatePath = $TemplateStructure[$stage]["variants"][$variant]
             
             if ($templatePath) {
-                $relativePath = $templatePath -replace [regex]::Escape((Resolve-Path ".").Path), ""
-                $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
-                $relativePath = "../../" + $relativePath
-                Write-Host  "2" $relativePath
+                # Calculate relative path from profile location to template
+                # Profile is at: apps/profiles/<apptype>/<profile>.yaml
+                # Template is at: apps/templates/...
+                # So we need: ../../templates/...
+                
+                $templateRelativePath = $templatePath -replace [regex]::Escape((Resolve-Path $TemplatesPath).Path), ""
+                $templateRelativePath = $templateRelativePath.TrimStart('\', '/') -replace "\\", "/"
+                $relativePath = "../../templates/" + $templateRelativePath
+                
                 $content += "  - template: $relativePath"
-                Write-Host  $content
+                
                 $templateParams = Get-TemplateParameters -FilePath $templatePath
                 
                 if ($templateParams.Count -gt 0) {
@@ -503,20 +511,6 @@ Write-Host "=========================================" -ForegroundColor Cyan
 Write-Host "Total profiles generated: $totalGenerated" -ForegroundColor Green
 Write-Host ""
 
-Write-Host "[SUCCESS] All profiles generated!" -ForegroundColor Green
-Write-Host ""
-Write-Host "Structure:" -ForegroundColor Yellow
-Write-Host "  App-Specific: templates/<apptype>/<stage>-<variant>.yaml" -ForegroundColor White
-Write-Host "  Common: templates/<stage>/<stage>-<variant>.yaml" -ForegroundColor White
-Write-Host "  None: templates/none/<stage>-none.yaml" -ForegroundColor White
-Write-Host ""
-
-
-Write-Host "=========================================" -ForegroundColor Cyan
-Write-Host "Generation Complete!" -ForegroundColor Green
-Write-Host "=========================================" -ForegroundColor Cyan
-Write-Host "Total profiles generated: $totalGenerated" -ForegroundColor Green
-Write-Host ""
 
 # ============================================================================
 # GENERATE PROFILES README
