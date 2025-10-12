@@ -295,9 +295,10 @@ function Generate-ProfileContent {
         if (-not $variant -or $variant -eq "none") {
             $noneTemplate = $TemplateStructure[$stage]["variants"]["none"]
             if ($noneTemplate) {
-                $relativePath = $noneTemplate -replace [regex]::Escape((Resolve-Path ".").Path), ""
-                $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
-                $relativePath = "../../" + $relativePath
+                # $relativePath = $noneTemplate -replace [regex]::Escape((Resolve-Path ".").Path), ""
+                # $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
+                # $relativePath = "../../" + $relativePath
+                $relativePath = "../../../" 
                 
                 Write-Host  "1" $relativePath
                 $content += "  - template: $relativePath"
@@ -309,9 +310,10 @@ function Generate-ProfileContent {
             $templatePath = $TemplateStructure[$stage]["variants"][$variant]
             
             if ($templatePath) {
-                $relativePath = $templatePath -replace [regex]::Escape((Resolve-Path ".").Path), ""
-                $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
-                $relativePath = "../../" + $relativePath
+                # $relativePath = $templatePath -replace [regex]::Escape((Resolve-Path ".").Path), ""
+                # $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
+                # $relativePath = "../../" + $relativePath
+                $relativePath = "../../../" 
                 Write-Host  "2" $relativePath
                 $content += "  - template: $relativePath"
                 Write-Host  $content
@@ -899,10 +901,10 @@ function Generate-ProfileContent {
         if (-not $variant -or $variant -eq "none") {
             $noneTemplate = $TemplateStructure[$stage]["variants"]["none"]
             if ($noneTemplate) {
-                $relativePath = $noneTemplate -replace [regex]::Escape((Resolve-Path ".").Path), ""
-                $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
-                $relativePath = "../../" + $relativePath
-
+                # $relativePath = $noneTemplate -replace [regex]::Escape((Resolve-Path ".").Path), ""
+                # $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
+                # $relativePath = "../../" + $relativePath
+                $relativePath = "../../../" 
                 Write-Host "3" $relativePath
 
                 $content += "  - template: $relativePath"
@@ -914,9 +916,10 @@ function Generate-ProfileContent {
             $templatePath = $TemplateStructure[$stage]["variants"][$variant]
             
             if ($templatePath) {
-                $relativePath = $templatePath -replace [regex]::Escape((Resolve-Path ".").Path), ""
-                $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
-                $relativePath = "../../" + $relativePath
+                # $relativePath = $templatePath -replace [regex]::Escape((Resolve-Path ".").Path), ""
+                # $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
+                # $relativePath = "../../" + $relativePath
+                $relativePath = "../../../" 
 
                 Write-Host "4" $relativePath
                 $content += "  - template: $relativePath"
