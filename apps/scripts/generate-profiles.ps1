@@ -301,10 +301,9 @@ function Generate-ProfileContent {
                 # So we need: ../../templates/...
                 
                 $templateRelativePath = $noneTemplate -replace [regex]::Escape((Resolve-Path $TemplatesPath).Path), ""
-                
-                Write-Host $templateRelativePath -ForegroundColor Green
+                Write-Host "1" $templateRelativePath -ForegroundColor Green
                 $templateRelativePath = $templateRelativePath.TrimStart('\', '/') -replace "\\", "/"
-                Write-Host $templateRelativePath -ForegroundColor Blue
+                Write-Host "2" $templateRelativePath -ForegroundColor Blue
                 $relativePath = "../../templates/" + $templateRelativePath
                 
                 $content += "  - template: $relativePath"
@@ -321,7 +320,9 @@ function Generate-ProfileContent {
                 # So we need: ../../templates/...
                 
                 $templateRelativePath = $templatePath -replace [regex]::Escape((Resolve-Path $TemplatesPath).Path), ""
+                Write-Host "3" $templateRelativePath -ForegroundColor Green
                 $templateRelativePath = $templateRelativePath.TrimStart('\', '/') -replace "\\", "/"
+                Write-Host "4" $templateRelativePath -ForegroundColor Green
                 $relativePath = "../../templates/" + $templateRelativePath
                 
                 $content += "  - template: $relativePath"
