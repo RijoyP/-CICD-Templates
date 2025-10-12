@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting(stylecop), sca(all)
-# Generated: 2025-10-12 14:57:41
+# Generated: 2025-10-12 15:19:10
 
 parameters:
   - name: applicationFolder
@@ -35,19 +35,19 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../apps/templates/dotnet/build-dotnet.yaml
+  - template: ../../apps/templates/dotnet/build-dotnet.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
-  - template: ../apps/templates/dotnet/linting-stylecop.yaml
+  - template: ../../apps/templates/dotnet/linting-stylecop.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
       treatWarningsAsErrors: ${{ parameters.treatWarningsAsErrors }}
       vmImage: ${{ parameters.vmImage }}
-  - template: .././apps/templates/none/unit-tests-none.yaml
+  - template: ../.././apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../apps/templates/sca/sca-all.yaml
+  - template: ../../apps/templates/sca/sca-all.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
@@ -56,5 +56,5 @@ stages:
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
       dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
-  - template: ../apps/templates/publish/publish-none.yaml
+  - template: ../../apps/templates/publish/publish-none.yaml
     parameters: {}

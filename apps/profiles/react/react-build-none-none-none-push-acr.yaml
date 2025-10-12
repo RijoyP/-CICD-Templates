@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, publish(push-acr)
-# Generated: 2025-10-12 14:57:43
+# Generated: 2025-10-12 15:19:11
 
 parameters:
   - name: acrName
@@ -35,19 +35,19 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../apps/templates/react/build-react.yaml
+  - template: ../../apps/templates/react/build-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       buildCommand: ${{ parameters.buildCommand }}
       buildOutputFolder: ${{ parameters.buildOutputFolder }}
-  - template: .././apps/templates/none/linting-none.yaml
+  - template: ../.././apps/templates/none/linting-none.yaml
     parameters: {}
-  - template: .././apps/templates/none/unit-tests-none.yaml
+  - template: ../.././apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../apps/templates/sca/sca-none.yaml
+  - template: ../../apps/templates/sca/sca-none.yaml
     parameters: {}
-  - template: ../apps/templates/publish/publish-push-acr.yaml
+  - template: ../../apps/templates/publish/publish-push-acr.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

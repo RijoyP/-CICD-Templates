@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting(eslint), unit-tests, sca(all), publish(push-acr)
-# Generated: 2025-10-12 14:57:43
+# Generated: 2025-10-12 15:19:11
 
 parameters:
   - name: acrName
@@ -56,21 +56,21 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: .././apps/templates/none/build-none.yaml
+  - template: ../.././apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../apps/templates/react/linting-eslint.yaml
+  - template: ../../apps/templates/react/linting-eslint.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       eslintMaxWarnings: ${{ parameters.eslintMaxWarnings }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../apps/templates/react/unit-tests-react.yaml
+  - template: ../../apps/templates/react/unit-tests-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../apps/templates/sca/sca-all.yaml
+  - template: ../../apps/templates/sca/sca-all.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
@@ -79,7 +79,7 @@ stages:
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
       dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
-  - template: ../apps/templates/publish/publish-push-acr.yaml
+  - template: ../../apps/templates/publish/publish-push-acr.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

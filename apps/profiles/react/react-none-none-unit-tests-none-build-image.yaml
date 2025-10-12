@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: unit-tests, publish(build-image)
-# Generated: 2025-10-12 14:57:42
+# Generated: 2025-10-12 15:19:10
 
 parameters:
   - name: applicationFolder
@@ -35,19 +35,19 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: .././apps/templates/none/build-none.yaml
+  - template: ../.././apps/templates/none/build-none.yaml
     parameters: {}
-  - template: .././apps/templates/none/linting-none.yaml
+  - template: ../.././apps/templates/none/linting-none.yaml
     parameters: {}
-  - template: ../apps/templates/react/unit-tests-react.yaml
+  - template: ../../apps/templates/react/unit-tests-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../apps/templates/sca/sca-none.yaml
+  - template: ../../apps/templates/sca/sca-none.yaml
     parameters: {}
-  - template: ../apps/templates/publish/publish-build-image.yaml
+  - template: ../../apps/templates/publish/publish-build-image.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dockerfilePath: ${{ parameters.dockerfilePath }}
