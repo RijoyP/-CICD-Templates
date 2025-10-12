@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: sca(all), publish(push-acr)
-# Generated: 2025-10-12 15:29:22
+# Generated: 2025-10-12 17:42:27
 
 parameters:
   - name: acrName
@@ -44,13 +44,13 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../.././apps/templates/none/build-none.yaml
+  - template: ../../../
     parameters: {}
-  - template: ../.././apps/templates/none/linting-none.yaml
+  - template: ../../../
     parameters: {}
-  - template: ../.././apps/templates/none/unit-tests-none.yaml
+  - template: ../../../
     parameters: {}
-  - template: ../../apps/templates/sca/sca-all.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
@@ -59,7 +59,7 @@ stages:
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
       dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
-  - template: ../../apps/templates/publish/publish-push-acr.yaml
+  - template: ../../../
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

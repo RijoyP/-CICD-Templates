@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting, unit-tests, sca(all), publish(all)
-# Generated: 2025-10-12 15:29:24
+# Generated: 2025-10-12 17:42:28
 
 parameters:
   - name: applicationFolder
@@ -41,21 +41,21 @@ parameters:
     default: 'HIGH,CRITICAL'
 
 stages:
-  - template: ../.././apps/templates/none/build-none.yaml
+  - template: ../../../
     parameters: {}
-  - template: ../../apps/templates/react/linting-react.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       lintCommand: ${{ parameters.lintCommand }}
       lintFailOnError: ${{ parameters.lintFailOnError }}
-  - template: ../../apps/templates/react/unit-tests-react.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../../apps/templates/sca/sca-all.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
@@ -64,5 +64,5 @@ stages:
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
       dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
-  - template: ../../apps/templates/publish/publish-all.yaml
+  - template: ../../../
     parameters: {}

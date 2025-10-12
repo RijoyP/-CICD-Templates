@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting(eslint), unit-tests, sca(trivy), publish(push-acr)
-# Generated: 2025-10-12 15:29:28
+# Generated: 2025-10-12 17:42:35
 
 parameters:
   - name: acrName
@@ -50,30 +50,30 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../apps/templates/react/build-react.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       buildCommand: ${{ parameters.buildCommand }}
       buildOutputFolder: ${{ parameters.buildOutputFolder }}
-  - template: ../../apps/templates/react/linting-eslint.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       eslintMaxWarnings: ${{ parameters.eslintMaxWarnings }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../apps/templates/react/unit-tests-react.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../../apps/templates/sca/sca-trivy.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: ../../apps/templates/publish/publish-push-acr.yaml
+  - template: ../../../
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

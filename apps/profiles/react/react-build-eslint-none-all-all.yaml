@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting(eslint), sca(all), publish(all)
-# Generated: 2025-10-12 15:29:27
+# Generated: 2025-10-12 17:42:32
 
 parameters:
   - name: applicationFolder
@@ -41,21 +41,21 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../apps/templates/react/build-react.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       buildCommand: ${{ parameters.buildCommand }}
       buildOutputFolder: ${{ parameters.buildOutputFolder }}
-  - template: ../../apps/templates/react/linting-eslint.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       eslintMaxWarnings: ${{ parameters.eslintMaxWarnings }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../.././apps/templates/none/unit-tests-none.yaml
+  - template: ../../../
     parameters: {}
-  - template: ../../apps/templates/sca/sca-all.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
@@ -64,5 +64,5 @@ stages:
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
       dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
-  - template: ../../apps/templates/publish/publish-all.yaml
+  - template: ../../../
     parameters: {}

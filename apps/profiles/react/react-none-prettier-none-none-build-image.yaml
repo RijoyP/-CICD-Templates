@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting(prettier), publish(build-image)
-# Generated: 2025-10-12 15:29:22
+# Generated: 2025-10-12 17:42:27
 
 parameters:
   - name: applicationFolder
@@ -29,18 +29,18 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../.././apps/templates/none/build-none.yaml
+  - template: ../../../
     parameters: {}
-  - template: ../../apps/templates/react/linting-prettier.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../.././apps/templates/none/unit-tests-none.yaml
+  - template: ../../../
     parameters: {}
-  - template: ../../apps/templates/sca/sca-none.yaml
+  - template: ../../../
     parameters: {}
-  - template: ../../apps/templates/publish/publish-build-image.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dockerfilePath: ${{ parameters.dockerfilePath }}

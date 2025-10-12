@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting(eslint), sca(sonarqube), publish(build-image)
-# Generated: 2025-10-12 15:29:27
+# Generated: 2025-10-12 17:42:31
 
 parameters:
   - name: applicationFolder
@@ -47,27 +47,27 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../apps/templates/react/build-react.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       buildCommand: ${{ parameters.buildCommand }}
       buildOutputFolder: ${{ parameters.buildOutputFolder }}
-  - template: ../../apps/templates/react/linting-eslint.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       eslintMaxWarnings: ${{ parameters.eslintMaxWarnings }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../.././apps/templates/none/unit-tests-none.yaml
+  - template: ../../../
     parameters: {}
-  - template: ../../apps/templates/sca/sca-sonarqube.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
-  - template: ../../apps/templates/publish/publish-build-image.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dockerfilePath: ${{ parameters.dockerfilePath }}

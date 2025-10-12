@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting(prettier), unit-tests, sca(all)
-# Generated: 2025-10-12 15:29:23
+# Generated: 2025-10-12 17:42:28
 
 parameters:
   - name: applicationFolder
@@ -38,20 +38,20 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../.././apps/templates/none/build-none.yaml
+  - template: ../../../
     parameters: {}
-  - template: ../../apps/templates/react/linting-prettier.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../apps/templates/react/unit-tests-react.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../../apps/templates/sca/sca-all.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
@@ -60,5 +60,5 @@ stages:
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
       dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
-  - template: ../../apps/templates/publish/publish-none.yaml
+  - template: ../../../
     parameters: {}

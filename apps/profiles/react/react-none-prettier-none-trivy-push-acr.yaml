@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting(prettier), sca(trivy), publish(push-acr)
-# Generated: 2025-10-12 15:29:22
+# Generated: 2025-10-12 17:42:27
 
 parameters:
   - name: acrName
@@ -35,21 +35,21 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../.././apps/templates/none/build-none.yaml
+  - template: ../../../
     parameters: {}
-  - template: ../../apps/templates/react/linting-prettier.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../.././apps/templates/none/unit-tests-none.yaml
+  - template: ../../../
     parameters: {}
-  - template: ../../apps/templates/sca/sca-trivy.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: ../../apps/templates/publish/publish-push-acr.yaml
+  - template: ../../../
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

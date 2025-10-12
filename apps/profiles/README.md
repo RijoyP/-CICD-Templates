@@ -1,6 +1,6 @@
 # Azure DevOps Pipeline Profiles - Quick Reference
 
-**Generated**: 2025-10-12 15:29:28  
+**Generated**: 2025-10-12 17:42:35  
 **Total Profiles**: **640**
 
 ---
@@ -270,7 +270,7 @@ function Generate-ProfileContent {
     
      += "# Auto-generated profile for react"
      += "# Stages: "
-     += "# Generated: 2025-10-12 15:29:28"
+     += "# Generated: 2025-10-12 17:42:35"
      += ""
     
     # Collect parameters
@@ -328,10 +328,10 @@ function Generate-ProfileContent {
         if (-not none -or none -eq "none") {
              = System.Collections.Hashtable[publish]["variants"]["none"]
             if () {
-                 =  -replace [regex]::Escape((Resolve-Path ".").Path), ""
-                 = .TrimStart('\', '/') -replace "\\", "/"
-                 = "../../" + 
-
+                #  =  -replace [regex]::Escape((Resolve-Path ".").Path), ""
+                #  = .TrimStart('\', '/') -replace "\\", "/"
+                #  = "../../" + 
+                 = "../../../" 
                 Write-Host "3" 
 
                  += "  - template: "
@@ -343,9 +343,10 @@ function Generate-ProfileContent {
             D:\a\1\s\apps\templates\publish\publish-build-image.yaml = System.Collections.Hashtable[publish]["variants"][none]
             
             if (D:\a\1\s\apps\templates\publish\publish-build-image.yaml) {
-                 = D:\a\1\s\apps\templates\publish\publish-build-image.yaml -replace [regex]::Escape((Resolve-Path ".").Path), ""
-                 = .TrimStart('\', '/') -replace "\\", "/"
-                 = "../../" + 
+                #  = D:\a\1\s\apps\templates\publish\publish-build-image.yaml -replace [regex]::Escape((Resolve-Path ".").Path), ""
+                #  = .TrimStart('\', '/') -replace "\\", "/"
+                #  = "../../" + 
+                 = "../../../" 
 
                 Write-Host "4" 
                  += "  - template: "

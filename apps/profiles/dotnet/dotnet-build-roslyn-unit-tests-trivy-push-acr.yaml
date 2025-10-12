@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting(roslyn), unit-tests, sca(trivy), publish(push-acr)
-# Generated: 2025-10-12 15:29:19
+# Generated: 2025-10-12 17:42:25
 
 parameters:
   - name: acrName
@@ -41,25 +41,25 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../apps/templates/dotnet/build-dotnet.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
-  - template: ../../apps/templates/dotnet/linting-roslyn.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
       analyzerLevel: ${{ parameters.analyzerLevel }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../apps/templates/dotnet/unit-tests-dotnet.yaml
+  - template: ../../../
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
-  - template: ../../apps/templates/sca/sca-trivy.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: ../../apps/templates/publish/publish-push-acr.yaml
+  - template: ../../../
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

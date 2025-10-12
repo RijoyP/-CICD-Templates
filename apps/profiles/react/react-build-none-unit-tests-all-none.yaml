@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, unit-tests, sca(all)
-# Generated: 2025-10-12 15:29:25
+# Generated: 2025-10-12 17:42:30
 
 parameters:
   - name: applicationFolder
@@ -41,21 +41,21 @@ parameters:
     default: 'HIGH,CRITICAL'
 
 stages:
-  - template: ../../apps/templates/react/build-react.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       buildCommand: ${{ parameters.buildCommand }}
       buildOutputFolder: ${{ parameters.buildOutputFolder }}
-  - template: ../.././apps/templates/none/linting-none.yaml
+  - template: ../../../
     parameters: {}
-  - template: ../../apps/templates/react/unit-tests-react.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../../apps/templates/sca/sca-all.yaml
+  - template: ../../../
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
@@ -64,5 +64,5 @@ stages:
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
       dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
-  - template: ../../apps/templates/publish/publish-none.yaml
+  - template: ../../../
     parameters: {}
