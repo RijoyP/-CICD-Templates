@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting(eslint), sca(sonarqube), publish(scan-image)
-# Generated: 2025-10-12 19:29:56
+# Generated: 2025-10-12 19:39:42
 
 parameters:
   - name: applicationFolder
@@ -62,7 +62,7 @@ stages:
       nodeVersion: ${{ parameters.nodeVersion }}
       eslintMaxWarnings: ${{ parameters.eslintMaxWarnings }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../templates/./apps/templates/none/unit-tests-none.yaml
+  - template: .././apps/templates/none/unit-tests-none.yaml
     parameters: {}
   - template: ../../templates/sca/sca-sonarqube.yaml
     parameters:

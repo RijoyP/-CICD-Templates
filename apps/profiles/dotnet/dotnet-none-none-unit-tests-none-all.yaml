@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: unit-tests, publish(all)
-# Generated: 2025-10-12 19:29:46
+# Generated: 2025-10-12 19:39:23
 
 parameters:
   - name: buildConfiguration
@@ -8,14 +8,14 @@ parameters:
     default: 'Release'
 
 stages:
-  - template: ../../templates/./apps/templates/none/build-none.yaml
+  - template: .././apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../templates/./apps/templates/none/linting-none.yaml
+  - template: .././apps/templates/none/linting-none.yaml
     parameters: {}
   - template: ../../templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
-  - template: ../../templates/sca/sca-none.yaml
+  - template: ../apps/templates/sca/sca-none.yaml
     parameters: {}
   - template: ../../templates/publish/publish-all.yaml
     parameters: {}

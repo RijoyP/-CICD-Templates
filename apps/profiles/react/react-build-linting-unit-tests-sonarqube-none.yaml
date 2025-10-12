@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting, unit-tests, sca(sonarqube)
-# Generated: 2025-10-12 19:29:56
+# Generated: 2025-10-12 19:39:42
 
 parameters:
   - name: applicationFolder
@@ -62,5 +62,5 @@ stages:
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
-  - template: ../../templates/publish/publish-none.yaml
+  - template: ../apps/templates/publish/publish-none.yaml
     parameters: {}

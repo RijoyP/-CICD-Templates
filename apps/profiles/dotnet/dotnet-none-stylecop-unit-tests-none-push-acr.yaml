@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting(stylecop), unit-tests, publish(push-acr)
-# Generated: 2025-10-12 19:29:48
+# Generated: 2025-10-12 19:39:27
 
 parameters:
   - name: acrName
@@ -35,7 +35,7 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../templates/./apps/templates/none/build-none.yaml
+  - template: .././apps/templates/none/build-none.yaml
     parameters: {}
   - template: ../../templates/dotnet/linting-stylecop.yaml
     parameters:
@@ -46,7 +46,7 @@ stages:
   - template: ../../templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
-  - template: ../../templates/sca/sca-none.yaml
+  - template: ../apps/templates/sca/sca-none.yaml
     parameters: {}
   - template: ../../templates/publish/publish-push-acr.yaml
     parameters:

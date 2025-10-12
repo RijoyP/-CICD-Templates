@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting(prettier), unit-tests, publish(build-image)
-# Generated: 2025-10-12 19:29:52
+# Generated: 2025-10-12 19:39:35
 
 parameters:
   - name: applicationFolder
@@ -35,7 +35,7 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../templates/./apps/templates/none/build-none.yaml
+  - template: .././apps/templates/none/build-none.yaml
     parameters: {}
   - template: ../../templates/react/linting-prettier.yaml
     parameters:
@@ -48,7 +48,7 @@ stages:
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../../templates/sca/sca-none.yaml
+  - template: ../apps/templates/sca/sca-none.yaml
     parameters: {}
   - template: ../../templates/publish/publish-build-image.yaml
     parameters:

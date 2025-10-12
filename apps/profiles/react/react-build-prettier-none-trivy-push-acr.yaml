@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting(prettier), sca(trivy), publish(push-acr)
-# Generated: 2025-10-12 19:29:55
+# Generated: 2025-10-12 19:39:40
 
 parameters:
   - name: acrName
@@ -52,7 +52,7 @@ stages:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../templates/./apps/templates/none/unit-tests-none.yaml
+  - template: .././apps/templates/none/unit-tests-none.yaml
     parameters: {}
   - template: ../../templates/sca/sca-trivy.yaml
     parameters:

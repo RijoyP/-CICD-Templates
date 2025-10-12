@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting(stylecop), sca(trivy)
-# Generated: 2025-10-12 19:29:51
+# Generated: 2025-10-12 19:39:33
 
 parameters:
   - name: applicationFolder
@@ -33,12 +33,12 @@ stages:
       dotnetVersion: ${{ parameters.dotnetVersion }}
       treatWarningsAsErrors: ${{ parameters.treatWarningsAsErrors }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../templates/./apps/templates/none/unit-tests-none.yaml
+  - template: .././apps/templates/none/unit-tests-none.yaml
     parameters: {}
   - template: ../../templates/sca/sca-trivy.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: ../../templates/publish/publish-none.yaml
+  - template: ../apps/templates/publish/publish-none.yaml
     parameters: {}

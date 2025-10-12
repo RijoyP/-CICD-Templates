@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting(prettier), unit-tests, publish(scan-image)
-# Generated: 2025-10-12 19:29:55
+# Generated: 2025-10-12 19:39:40
 
 parameters:
   - name: applicationFolder
@@ -61,7 +61,7 @@ stages:
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../../templates/sca/sca-none.yaml
+  - template: ../apps/templates/sca/sca-none.yaml
     parameters: {}
   - template: ../../templates/publish/publish-scan-image.yaml
     parameters:

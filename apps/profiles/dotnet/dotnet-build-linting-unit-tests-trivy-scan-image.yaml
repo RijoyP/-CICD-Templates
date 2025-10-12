@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting, unit-tests, sca(trivy), publish(scan-image)
-# Generated: 2025-10-12 19:29:50
+# Generated: 2025-10-12 19:39:31
 
 parameters:
   - name: applicationFolder

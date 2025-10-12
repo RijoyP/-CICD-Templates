@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: unit-tests, sca(sonarqube), publish(scan-image)
-# Generated: 2025-10-12 19:29:46
+# Generated: 2025-10-12 19:39:23
 
 parameters:
   - name: applicationFolder
@@ -41,9 +41,9 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../templates/./apps/templates/none/build-none.yaml
+  - template: .././apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../templates/./apps/templates/none/linting-none.yaml
+  - template: .././apps/templates/none/linting-none.yaml
     parameters: {}
   - template: ../../templates/dotnet/unit-tests-dotnet.yaml
     parameters:

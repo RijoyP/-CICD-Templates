@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting, sca(sonarqube)
-# Generated: 2025-10-12 19:29:50
+# Generated: 2025-10-12 19:39:30
 
 parameters:
   - name: applicationFolder
@@ -27,7 +27,7 @@ stages:
   - template: ../../templates/dotnet/linting-dotnet.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
-  - template: ../../templates/./apps/templates/none/unit-tests-none.yaml
+  - template: .././apps/templates/none/unit-tests-none.yaml
     parameters: {}
   - template: ../../templates/sca/sca-sonarqube.yaml
     parameters:
@@ -35,5 +35,5 @@ stages:
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
-  - template: ../../templates/publish/publish-none.yaml
+  - template: ../apps/templates/publish/publish-none.yaml
     parameters: {}

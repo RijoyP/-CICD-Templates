@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting(eslint), sca(all), publish(build-image)
-# Generated: 2025-10-12 19:29:53
+# Generated: 2025-10-12 19:39:38
 
 parameters:
   - name: applicationFolder
@@ -50,7 +50,7 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../templates/./apps/templates/none/build-none.yaml
+  - template: .././apps/templates/none/build-none.yaml
     parameters: {}
   - template: ../../templates/react/linting-eslint.yaml
     parameters:
@@ -58,7 +58,7 @@ stages:
       nodeVersion: ${{ parameters.nodeVersion }}
       eslintMaxWarnings: ${{ parameters.eslintMaxWarnings }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../templates/./apps/templates/none/unit-tests-none.yaml
+  - template: .././apps/templates/none/unit-tests-none.yaml
     parameters: {}
   - template: ../../templates/sca/sca-all.yaml
     parameters:

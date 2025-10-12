@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting(roslyn), sca(sonarqube), publish(scan-image)
-# Generated: 2025-10-12 19:29:46
+# Generated: 2025-10-12 19:39:24
 
 parameters:
   - name: analyzerLevel
@@ -44,7 +44,7 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../templates/./apps/templates/none/build-none.yaml
+  - template: .././apps/templates/none/build-none.yaml
     parameters: {}
   - template: ../../templates/dotnet/linting-roslyn.yaml
     parameters:
@@ -52,7 +52,7 @@ stages:
       dotnetVersion: ${{ parameters.dotnetVersion }}
       analyzerLevel: ${{ parameters.analyzerLevel }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../templates/./apps/templates/none/unit-tests-none.yaml
+  - template: .././apps/templates/none/unit-tests-none.yaml
     parameters: {}
   - template: ../../templates/sca/sca-sonarqube.yaml
     parameters:

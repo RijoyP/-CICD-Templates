@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting(eslint), unit-tests, publish(push-acr)
-# Generated: 2025-10-12 19:29:54
+# Generated: 2025-10-12 19:39:38
 
 parameters:
   - name: acrName
@@ -38,7 +38,7 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../templates/./apps/templates/none/build-none.yaml
+  - template: .././apps/templates/none/build-none.yaml
     parameters: {}
   - template: ../../templates/react/linting-eslint.yaml
     parameters:
@@ -52,7 +52,7 @@ stages:
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../../templates/sca/sca-none.yaml
+  - template: ../apps/templates/sca/sca-none.yaml
     parameters: {}
   - template: ../../templates/publish/publish-push-acr.yaml
     parameters:

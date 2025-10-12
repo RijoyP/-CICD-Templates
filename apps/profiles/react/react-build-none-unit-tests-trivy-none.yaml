@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, unit-tests, sca(trivy)
-# Generated: 2025-10-12 19:29:54
+# Generated: 2025-10-12 19:39:39
 
 parameters:
   - name: applicationFolder
@@ -35,7 +35,7 @@ stages:
       nodeVersion: ${{ parameters.nodeVersion }}
       buildCommand: ${{ parameters.buildCommand }}
       buildOutputFolder: ${{ parameters.buildOutputFolder }}
-  - template: ../../templates/./apps/templates/none/linting-none.yaml
+  - template: .././apps/templates/none/linting-none.yaml
     parameters: {}
   - template: ../../templates/react/unit-tests-react.yaml
     parameters:
@@ -48,5 +48,5 @@ stages:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: ../../templates/publish/publish-none.yaml
+  - template: ../apps/templates/publish/publish-none.yaml
     parameters: {}

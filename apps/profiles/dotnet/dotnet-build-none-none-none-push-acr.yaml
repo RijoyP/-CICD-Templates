@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, publish(push-acr)
-# Generated: 2025-10-12 19:29:48
+# Generated: 2025-10-12 19:39:28
 
 parameters:
   - name: acrName
@@ -33,11 +33,11 @@ stages:
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
-  - template: ../../templates/./apps/templates/none/linting-none.yaml
+  - template: .././apps/templates/none/linting-none.yaml
     parameters: {}
-  - template: ../../templates/./apps/templates/none/unit-tests-none.yaml
+  - template: .././apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../../templates/sca/sca-none.yaml
+  - template: ../apps/templates/sca/sca-none.yaml
     parameters: {}
   - template: ../../templates/publish/publish-push-acr.yaml
     parameters:

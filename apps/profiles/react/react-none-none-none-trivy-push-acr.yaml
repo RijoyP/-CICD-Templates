@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: sca(trivy), publish(push-acr)
-# Generated: 2025-10-12 19:29:51
+# Generated: 2025-10-12 19:39:34
 
 parameters:
   - name: acrName
@@ -32,11 +32,11 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../templates/./apps/templates/none/build-none.yaml
+  - template: .././apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../templates/./apps/templates/none/linting-none.yaml
+  - template: .././apps/templates/none/linting-none.yaml
     parameters: {}
-  - template: ../../templates/./apps/templates/none/unit-tests-none.yaml
+  - template: .././apps/templates/none/unit-tests-none.yaml
     parameters: {}
   - template: ../../templates/sca/sca-trivy.yaml
     parameters:

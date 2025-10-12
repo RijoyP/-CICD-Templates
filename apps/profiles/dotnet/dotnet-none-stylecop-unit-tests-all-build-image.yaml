@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting(stylecop), unit-tests, sca(all), publish(build-image)
-# Generated: 2025-10-12 19:29:48
+# Generated: 2025-10-12 19:39:28
 
 parameters:
   - name: applicationFolder
@@ -53,7 +53,7 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../templates/./apps/templates/none/build-none.yaml
+  - template: .././apps/templates/none/build-none.yaml
     parameters: {}
   - template: ../../templates/dotnet/linting-stylecop.yaml
     parameters:

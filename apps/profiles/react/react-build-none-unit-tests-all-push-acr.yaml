@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, unit-tests, sca(all), publish(push-acr)
-# Generated: 2025-10-12 19:29:55
+# Generated: 2025-10-12 19:39:39
 
 parameters:
   - name: acrName
@@ -65,7 +65,7 @@ stages:
       nodeVersion: ${{ parameters.nodeVersion }}
       buildCommand: ${{ parameters.buildCommand }}
       buildOutputFolder: ${{ parameters.buildOutputFolder }}
-  - template: ../../templates/./apps/templates/none/linting-none.yaml
+  - template: .././apps/templates/none/linting-none.yaml
     parameters: {}
   - template: ../../templates/react/unit-tests-react.yaml
     parameters:

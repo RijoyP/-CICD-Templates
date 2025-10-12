@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, unit-tests, publish(all)
-# Generated: 2025-10-12 19:29:54
+# Generated: 2025-10-12 19:39:39
 
 parameters:
   - name: applicationFolder
@@ -29,7 +29,7 @@ stages:
       nodeVersion: ${{ parameters.nodeVersion }}
       buildCommand: ${{ parameters.buildCommand }}
       buildOutputFolder: ${{ parameters.buildOutputFolder }}
-  - template: ../../templates/./apps/templates/none/linting-none.yaml
+  - template: .././apps/templates/none/linting-none.yaml
     parameters: {}
   - template: ../../templates/react/unit-tests-react.yaml
     parameters:
@@ -37,7 +37,7 @@ stages:
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../../templates/sca/sca-none.yaml
+  - template: ../apps/templates/sca/sca-none.yaml
     parameters: {}
   - template: ../../templates/publish/publish-all.yaml
     parameters: {}

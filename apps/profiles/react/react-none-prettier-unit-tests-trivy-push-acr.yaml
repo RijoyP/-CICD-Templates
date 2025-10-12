@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting(prettier), unit-tests, sca(trivy), publish(push-acr)
-# Generated: 2025-10-12 19:29:52
+# Generated: 2025-10-12 19:39:36
 
 parameters:
   - name: acrName
@@ -41,7 +41,7 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../templates/./apps/templates/none/build-none.yaml
+  - template: .././apps/templates/none/build-none.yaml
     parameters: {}
   - template: ../../templates/react/linting-prettier.yaml
     parameters:
