@@ -301,7 +301,10 @@ function Generate-ProfileContent {
                 # So we need: ../../templates/...
                 
                 $templateRelativePath = $noneTemplate -replace [regex]::Escape((Resolve-Path $TemplatesPath).Path), ""
+                
+                Write-Host $templateRelativePath -ForegroundColor Green
                 $templateRelativePath = $templateRelativePath.TrimStart('\', '/') -replace "\\", "/"
+                Write-Host $templateRelativePath -ForegroundColor Blue
                 $relativePath = "../../templates/" + $templateRelativePath
                 
                 $content += "  - template: $relativePath"
