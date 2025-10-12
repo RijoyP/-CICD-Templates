@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting, unit-tests, sca(sonarqube), publish(scan-image)
-# Generated: 2025-10-12 19:39:25
+# Generated: 2025-10-12 19:43:57
 
 parameters:
   - name: applicationFolder
@@ -41,21 +41,21 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: .././apps/templates/none/build-none.yaml
+  - template: ../.././apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../templates/dotnet/linting-dotnet.yaml
+  - template: ../../apps/templates/dotnet/linting-dotnet.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
-  - template: ../../templates/dotnet/unit-tests-dotnet.yaml
+  - template: ../../apps/templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
-  - template: ../../templates/sca/sca-sonarqube.yaml
+  - template: ../../apps/templates/sca/sca-sonarqube.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
-  - template: ../../templates/publish/publish-scan-image.yaml
+  - template: ../../apps/templates/publish/publish-scan-image.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

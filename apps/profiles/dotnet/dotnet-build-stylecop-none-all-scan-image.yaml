@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting(stylecop), sca(all), publish(scan-image)
-# Generated: 2025-10-12 19:39:33
+# Generated: 2025-10-12 19:44:01
 
 parameters:
   - name: applicationFolder
@@ -50,19 +50,19 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../templates/dotnet/build-dotnet.yaml
+  - template: ../../apps/templates/dotnet/build-dotnet.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
-  - template: ../../templates/dotnet/linting-stylecop.yaml
+  - template: ../../apps/templates/dotnet/linting-stylecop.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
       treatWarningsAsErrors: ${{ parameters.treatWarningsAsErrors }}
       vmImage: ${{ parameters.vmImage }}
-  - template: .././apps/templates/none/unit-tests-none.yaml
+  - template: ../.././apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../../templates/sca/sca-all.yaml
+  - template: ../../apps/templates/sca/sca-all.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
@@ -71,7 +71,7 @@ stages:
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
       dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
-  - template: ../../templates/publish/publish-scan-image.yaml
+  - template: ../../apps/templates/publish/publish-scan-image.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

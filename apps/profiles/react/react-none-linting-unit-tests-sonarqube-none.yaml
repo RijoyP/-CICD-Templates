@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting, unit-tests, sca(sonarqube)
-# Generated: 2025-10-12 19:39:37
+# Generated: 2025-10-12 19:44:04
 
 parameters:
   - name: applicationFolder
@@ -32,25 +32,25 @@ parameters:
     default: 'npm test'
 
 stages:
-  - template: .././apps/templates/none/build-none.yaml
+  - template: ../.././apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../templates/react/linting-react.yaml
+  - template: ../../apps/templates/react/linting-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       lintCommand: ${{ parameters.lintCommand }}
       lintFailOnError: ${{ parameters.lintFailOnError }}
-  - template: ../../templates/react/unit-tests-react.yaml
+  - template: ../../apps/templates/react/unit-tests-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../../templates/sca/sca-sonarqube.yaml
+  - template: ../../apps/templates/sca/sca-sonarqube.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
-  - template: ../apps/templates/publish/publish-none.yaml
+  - template: ../../apps/templates/publish/publish-none.yaml
     parameters: {}

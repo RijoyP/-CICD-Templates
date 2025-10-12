@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting(stylecop), unit-tests, sca(sonarqube), publish(all)
-# Generated: 2025-10-12 19:39:33
+# Generated: 2025-10-12 19:44:01
 
 parameters:
   - name: applicationFolder
@@ -29,24 +29,24 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../templates/dotnet/build-dotnet.yaml
+  - template: ../../apps/templates/dotnet/build-dotnet.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
-  - template: ../../templates/dotnet/linting-stylecop.yaml
+  - template: ../../apps/templates/dotnet/linting-stylecop.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
       treatWarningsAsErrors: ${{ parameters.treatWarningsAsErrors }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../templates/dotnet/unit-tests-dotnet.yaml
+  - template: ../../apps/templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
-  - template: ../../templates/sca/sca-sonarqube.yaml
+  - template: ../../apps/templates/sca/sca-sonarqube.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
-  - template: ../../templates/publish/publish-all.yaml
+  - template: ../../apps/templates/publish/publish-all.yaml
     parameters: {}

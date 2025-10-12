@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting, sca(trivy)
-# Generated: 2025-10-12 19:39:31
+# Generated: 2025-10-12 19:44:00
 
 parameters:
   - name: applicationFolder
@@ -17,19 +17,19 @@ parameters:
     default: 'HIGH,CRITICAL'
 
 stages:
-  - template: ../../templates/dotnet/build-dotnet.yaml
+  - template: ../../apps/templates/dotnet/build-dotnet.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
-  - template: ../../templates/dotnet/linting-dotnet.yaml
+  - template: ../../apps/templates/dotnet/linting-dotnet.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
-  - template: .././apps/templates/none/unit-tests-none.yaml
+  - template: ../.././apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../../templates/sca/sca-trivy.yaml
+  - template: ../../apps/templates/sca/sca-trivy.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: ../apps/templates/publish/publish-none.yaml
+  - template: ../../apps/templates/publish/publish-none.yaml
     parameters: {}

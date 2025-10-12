@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting, unit-tests
-# Generated: 2025-10-12 19:39:36
+# Generated: 2025-10-12 19:44:04
 
 parameters:
   - name: applicationFolder
@@ -23,21 +23,21 @@ parameters:
     default: 'npm test'
 
 stages:
-  - template: .././apps/templates/none/build-none.yaml
+  - template: ../.././apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../templates/react/linting-react.yaml
+  - template: ../../apps/templates/react/linting-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       lintCommand: ${{ parameters.lintCommand }}
       lintFailOnError: ${{ parameters.lintFailOnError }}
-  - template: ../../templates/react/unit-tests-react.yaml
+  - template: ../../apps/templates/react/unit-tests-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../apps/templates/sca/sca-none.yaml
+  - template: ../../apps/templates/sca/sca-none.yaml
     parameters: {}
-  - template: ../apps/templates/publish/publish-none.yaml
+  - template: ../../apps/templates/publish/publish-none.yaml
     parameters: {}

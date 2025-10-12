@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting(prettier), unit-tests, sca(trivy), publish(build-image)
-# Generated: 2025-10-12 19:39:41
+# Generated: 2025-10-12 19:44:08
 
 parameters:
   - name: applicationFolder
@@ -47,29 +47,29 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../templates/react/build-react.yaml
+  - template: ../../apps/templates/react/build-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       buildCommand: ${{ parameters.buildCommand }}
       buildOutputFolder: ${{ parameters.buildOutputFolder }}
-  - template: ../../templates/react/linting-prettier.yaml
+  - template: ../../apps/templates/react/linting-prettier.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../templates/react/unit-tests-react.yaml
+  - template: ../../apps/templates/react/unit-tests-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../../templates/sca/sca-trivy.yaml
+  - template: ../../apps/templates/sca/sca-trivy.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: ../../templates/publish/publish-build-image.yaml
+  - template: ../../apps/templates/publish/publish-build-image.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dockerfilePath: ${{ parameters.dockerfilePath }}

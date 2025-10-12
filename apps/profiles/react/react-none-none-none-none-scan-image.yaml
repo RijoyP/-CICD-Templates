@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: publish(scan-image)
-# Generated: 2025-10-12 19:39:34
+# Generated: 2025-10-12 19:44:01
 
 parameters:
   - name: imageName
@@ -26,15 +26,15 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: .././apps/templates/none/build-none.yaml
+  - template: ../.././apps/templates/none/build-none.yaml
     parameters: {}
-  - template: .././apps/templates/none/linting-none.yaml
+  - template: ../.././apps/templates/none/linting-none.yaml
     parameters: {}
-  - template: .././apps/templates/none/unit-tests-none.yaml
+  - template: ../.././apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../apps/templates/sca/sca-none.yaml
+  - template: ../../apps/templates/sca/sca-none.yaml
     parameters: {}
-  - template: ../../templates/publish/publish-scan-image.yaml
+  - template: ../../apps/templates/publish/publish-scan-image.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting(eslint), unit-tests
-# Generated: 2025-10-12 19:39:43
+# Generated: 2025-10-12 19:44:09
 
 parameters:
   - name: applicationFolder
@@ -29,25 +29,25 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../templates/react/build-react.yaml
+  - template: ../../apps/templates/react/build-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       buildCommand: ${{ parameters.buildCommand }}
       buildOutputFolder: ${{ parameters.buildOutputFolder }}
-  - template: ../../templates/react/linting-eslint.yaml
+  - template: ../../apps/templates/react/linting-eslint.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       eslintMaxWarnings: ${{ parameters.eslintMaxWarnings }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../templates/react/unit-tests-react.yaml
+  - template: ../../apps/templates/react/unit-tests-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../apps/templates/sca/sca-none.yaml
+  - template: ../../apps/templates/sca/sca-none.yaml
     parameters: {}
-  - template: ../apps/templates/publish/publish-none.yaml
+  - template: ../../apps/templates/publish/publish-none.yaml
     parameters: {}

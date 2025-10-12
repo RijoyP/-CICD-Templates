@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: unit-tests, sca(trivy), publish(push-acr)
-# Generated: 2025-10-12 19:39:34
+# Generated: 2025-10-12 19:44:02
 
 parameters:
   - name: acrName
@@ -41,22 +41,22 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: .././apps/templates/none/build-none.yaml
+  - template: ../.././apps/templates/none/build-none.yaml
     parameters: {}
-  - template: .././apps/templates/none/linting-none.yaml
+  - template: ../.././apps/templates/none/linting-none.yaml
     parameters: {}
-  - template: ../../templates/react/unit-tests-react.yaml
+  - template: ../../apps/templates/react/unit-tests-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../../templates/sca/sca-trivy.yaml
+  - template: ../../apps/templates/sca/sca-trivy.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: ../../templates/publish/publish-push-acr.yaml
+  - template: ../../apps/templates/publish/publish-push-acr.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

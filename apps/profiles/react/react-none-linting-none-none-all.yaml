@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting, publish(all)
-# Generated: 2025-10-12 19:39:36
+# Generated: 2025-10-12 19:44:03
 
 parameters:
   - name: applicationFolder
@@ -17,17 +17,17 @@ parameters:
     default: '18.x'
 
 stages:
-  - template: .././apps/templates/none/build-none.yaml
+  - template: ../.././apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../templates/react/linting-react.yaml
+  - template: ../../apps/templates/react/linting-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       lintCommand: ${{ parameters.lintCommand }}
       lintFailOnError: ${{ parameters.lintFailOnError }}
-  - template: .././apps/templates/none/unit-tests-none.yaml
+  - template: ../.././apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../apps/templates/sca/sca-none.yaml
+  - template: ../../apps/templates/sca/sca-none.yaml
     parameters: {}
-  - template: ../../templates/publish/publish-all.yaml
+  - template: ../../apps/templates/publish/publish-all.yaml
     parameters: {}

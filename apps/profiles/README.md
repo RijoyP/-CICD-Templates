@@ -1,6 +1,6 @@
 # Azure DevOps Pipeline Profiles - Quick Reference
 
-**Generated**: 2025-10-12 19:39:44  
+**Generated**: 2025-10-12 19:44:09  
 **Total Profiles**: **640**
 
 ---
@@ -270,7 +270,7 @@ function Generate-ProfileContent {
     
      += "# Auto-generated profile for react"
      += "# Stages: "
-     += "# Generated: 2025-10-12 19:39:44"
+     += "# Generated: 2025-10-12 19:44:09"
      += ""
     
     # Collect parameters
