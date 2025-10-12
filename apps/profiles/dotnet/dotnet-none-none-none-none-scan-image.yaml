@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: publish(scan-image)
-# Generated: 2025-10-12 15:19:07
+# Generated: 2025-10-12 15:29:15
 
 parameters:
   - name: imageName

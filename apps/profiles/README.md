@@ -1,6 +1,6 @@
 # Azure DevOps Pipeline Profiles - Quick Reference
 
-**Generated**: 2025-10-12 15:19:13  
+**Generated**: 2025-10-12 15:29:28  
 **Total Profiles**: **640**
 
 ---
@@ -270,7 +270,7 @@ function Generate-ProfileContent {
     
      += "# Auto-generated profile for react"
      += "# Stages: "
-     += "# Generated: 2025-10-12 15:19:13"
+     += "# Generated: 2025-10-12 15:29:28"
      += ""
     
     # Collect parameters
@@ -330,9 +330,12 @@ function Generate-ProfileContent {
             if () {
                  =  -replace [regex]::Escape((Resolve-Path ".").Path), ""
                  = .TrimStart('\', '/') -replace "\\", "/"
-                 = "../" + 
-                
+                 = "../../" + 
+
+                Write-Host "3" 
+
                  += "  - template: "
+                Write-Host "3" 
                  += "    parameters: {}"
             }
         }
@@ -342,9 +345,11 @@ function Generate-ProfileContent {
             if (D:\a\1\s\apps\templates\publish\publish-build-image.yaml) {
                  = D:\a\1\s\apps\templates\publish\publish-build-image.yaml -replace [regex]::Escape((Resolve-Path ".").Path), ""
                  = .TrimStart('\', '/') -replace "\\", "/"
-                 = "../" + 
-                
+                 = "../../" + 
+
+                Write-Host "4" 
                  += "  - template: "
+                Write-Host "4" 
                 
                  = Get-TemplateParameters -FilePath D:\a\1\s\apps\templates\publish\publish-build-image.yaml
                 

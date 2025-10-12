@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, unit-tests, sca(trivy)
-# Generated: 2025-10-12 15:19:11
+# Generated: 2025-10-12 15:29:25
 
 parameters:
   - name: applicationFolder
