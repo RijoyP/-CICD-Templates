@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: unit-tests, publish(all)
-# Generated: 2025-10-11 13:46:50
+# Generated: 2025-10-12 08:02:47
 
 parameters:
   - name: buildConfiguration

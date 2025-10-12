@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting, sca(all)
-# Generated: 2025-10-11 13:46:51
+# Generated: 2025-10-12 08:02:48
 
 parameters:
   - name: applicationFolder
