@@ -299,7 +299,9 @@ function Generate-ProfileContent {
                 $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
                 $relativePath = "../../" + $relativePath
                 
+                Write-Host  "1" $relativePath
                 $content += "  - template: $relativePath"
+                Write-Host  $content
                 $content += "    parameters: {}"
             }
         }
@@ -310,9 +312,9 @@ function Generate-ProfileContent {
                 $relativePath = $templatePath -replace [regex]::Escape((Resolve-Path ".").Path), ""
                 $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
                 $relativePath = "../../" + $relativePath
-                
+                Write-Host  "2" $relativePath
                 $content += "  - template: $relativePath"
-                
+                Write-Host  $content
                 $templateParams = Get-TemplateParameters -FilePath $templatePath
                 
                 if ($templateParams.Count -gt 0) {
@@ -899,9 +901,12 @@ function Generate-ProfileContent {
             if ($noneTemplate) {
                 $relativePath = $noneTemplate -replace [regex]::Escape((Resolve-Path ".").Path), ""
                 $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
-                $relativePath = "../" + $relativePath
-                
+                $relativePath = "../../" + $relativePath
+
+                Write-Host "3" $relativePath
+
                 $content += "  - template: $relativePath"
+                Write-Host "3" $content
                 $content += "    parameters: {}"
             }
         }
@@ -911,9 +916,11 @@ function Generate-ProfileContent {
             if ($templatePath) {
                 $relativePath = $templatePath -replace [regex]::Escape((Resolve-Path ".").Path), ""
                 $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
-                $relativePath = "../" + $relativePath
-                
+                $relativePath = "../../" + $relativePath
+
+                Write-Host "4" $relativePath
                 $content += "  - template: $relativePath"
+                Write-Host "4" $content
                 
                 $templateParams = Get-TemplateParameters -FilePath $templatePath
                 
