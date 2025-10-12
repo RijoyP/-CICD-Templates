@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting(roslyn), sca(trivy)
-# Generated: 2025-10-12 08:02:48
+# Generated: 2025-10-12 14:57:39
 
 parameters:
   - name: analyzerLevel
