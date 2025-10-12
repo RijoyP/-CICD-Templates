@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting(stylecop), unit-tests, sca(trivy), publish(push-acr)
-# Generated: 2025-10-12 18:22:57
+# Generated: 2025-10-12 19:19:43
 
 parameters:
   - name: acrName
