@@ -304,7 +304,7 @@ function Generate-ProfileContent {
                 Write-Host "1" $relativePath -ForegroundColor Green
                 $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
                 Write-Host "2" $relativePath -ForegroundColor Blue
-                $relativePath = "../" + $relativePath
+                $relativePath = "../../" + $relativePath
 
                 $content += "  - template: $relativePath"
                 $content += "    parameters: {}"
@@ -319,11 +319,11 @@ function Generate-ProfileContent {
                 # Template is at: apps/templates/...
                 # So we need: ../../templates/...
                 
-                $templateRelativePath = $templatePath -replace [regex]::Escape((Resolve-Path $TemplatesPath).Path), ""
-                Write-Host "3" $templateRelativePath -ForegroundColor Green
-                $templateRelativePath = $templateRelativePath.TrimStart('\', '/') -replace "\\", "/"
-                Write-Host "4" $templateRelativePath -ForegroundColor Green
-                $relativePath = "../../templates/" + $templateRelativePath
+                $relativePath = $templatePath -replace [regex]::Escape((Resolve-Path $TemplatesPath).Path), ""
+                Write-Host "3" $relativePath -ForegroundColor Green
+                $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
+                Write-Host "4" $relativePath -ForegroundColor Green
+                $relativePath = "../../apps/templates/" + $relativePath
                 
                 $content += "  - template: $relativePath"
                 
