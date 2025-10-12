@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, unit-tests, publish(all)
-# Generated: 2025-10-12 17:42:29
+# Generated: 2025-10-12 18:23:00
 
 parameters:
   - name: applicationFolder
@@ -23,21 +23,21 @@ parameters:
     default: 'npm test'
 
 stages:
-  - template: ../../../
+  - template: ../../templates/react/build-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       buildCommand: ${{ parameters.buildCommand }}
       buildOutputFolder: ${{ parameters.buildOutputFolder }}
-  - template: ../../../
+  - template: ../../templates/./apps/templates/none/linting-none.yaml
     parameters: {}
-  - template: ../../../
+  - template: ../../templates/react/unit-tests-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../../../
+  - template: ../../templates/sca/sca-none.yaml
     parameters: {}
-  - template: ../../../
+  - template: ../../templates/publish/publish-all.yaml
     parameters: {}

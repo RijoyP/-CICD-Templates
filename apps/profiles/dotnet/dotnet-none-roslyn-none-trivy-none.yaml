@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting(roslyn), sca(trivy)
-# Generated: 2025-10-12 17:42:22
+# Generated: 2025-10-12 18:22:56
 
 parameters:
   - name: analyzerLevel
@@ -23,20 +23,20 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../../
+  - template: ../../templates/./apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../../
+  - template: ../../templates/dotnet/linting-roslyn.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
       analyzerLevel: ${{ parameters.analyzerLevel }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../../
+  - template: ../../templates/./apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../../../
+  - template: ../../templates/sca/sca-trivy.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: ../../../
+  - template: ../../templates/publish/publish-none.yaml
     parameters: {}

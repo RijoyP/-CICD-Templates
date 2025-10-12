@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting, unit-tests, sca(all), publish(scan-image)
-# Generated: 2025-10-12 17:42:28
+# Generated: 2025-10-12 18:23:00
 
 parameters:
   - name: applicationFolder
@@ -59,21 +59,21 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../../
+  - template: ../../templates/./apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../../
+  - template: ../../templates/react/linting-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       lintCommand: ${{ parameters.lintCommand }}
       lintFailOnError: ${{ parameters.lintFailOnError }}
-  - template: ../../../
+  - template: ../../templates/react/unit-tests-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../../../
+  - template: ../../templates/sca/sca-all.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
@@ -82,7 +82,7 @@ stages:
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
       dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
-  - template: ../../../
+  - template: ../../templates/publish/publish-scan-image.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

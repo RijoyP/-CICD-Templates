@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: sca(all)
-# Generated: 2025-10-12 17:42:20
+# Generated: 2025-10-12 18:22:56
 
 parameters:
   - name: applicationFolder
@@ -26,13 +26,13 @@ parameters:
     default: 'HIGH,CRITICAL'
 
 stages:
-  - template: ../../../
+  - template: ../../templates/./apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../../
+  - template: ../../templates/./apps/templates/none/linting-none.yaml
     parameters: {}
-  - template: ../../../
+  - template: ../../templates/./apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../../../
+  - template: ../../templates/sca/sca-all.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
@@ -41,5 +41,5 @@ stages:
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
       dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
-  - template: ../../../
+  - template: ../../templates/publish/publish-none.yaml
     parameters: {}

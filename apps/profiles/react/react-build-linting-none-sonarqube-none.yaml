@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting, sca(sonarqube)
-# Generated: 2025-10-12 17:42:31
+# Generated: 2025-10-12 18:23:01
 
 parameters:
   - name: applicationFolder
@@ -32,25 +32,25 @@ parameters:
     default: 'SonarQube-Connection'
 
 stages:
-  - template: ../../../
+  - template: ../../templates/react/build-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       buildCommand: ${{ parameters.buildCommand }}
       buildOutputFolder: ${{ parameters.buildOutputFolder }}
-  - template: ../../../
+  - template: ../../templates/react/linting-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       lintCommand: ${{ parameters.lintCommand }}
       lintFailOnError: ${{ parameters.lintFailOnError }}
-  - template: ../../../
+  - template: ../../templates/./apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../../../
+  - template: ../../templates/sca/sca-sonarqube.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
-  - template: ../../../
+  - template: ../../templates/publish/publish-none.yaml
     parameters: {}

@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, unit-tests
-# Generated: 2025-10-12 17:42:24
+# Generated: 2025-10-12 18:22:57
 
 parameters:
   - name: applicationFolder
@@ -14,16 +14,16 @@ parameters:
     default: '8.0.x'
 
 stages:
-  - template: ../../../
+  - template: ../../templates/dotnet/build-dotnet.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
-  - template: ../../../
+  - template: ../../templates/./apps/templates/none/linting-none.yaml
     parameters: {}
-  - template: ../../../
+  - template: ../../templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
-  - template: ../../../
+  - template: ../../templates/sca/sca-none.yaml
     parameters: {}
-  - template: ../../../
+  - template: ../../templates/publish/publish-none.yaml
     parameters: {}

@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting, sca(trivy), publish(all)
-# Generated: 2025-10-12 17:42:28
+# Generated: 2025-10-12 18:23:00
 
 parameters:
   - name: applicationFolder
@@ -23,20 +23,20 @@ parameters:
     default: 'HIGH,CRITICAL'
 
 stages:
-  - template: ../../../
+  - template: ../../templates/./apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../../
+  - template: ../../templates/react/linting-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       lintCommand: ${{ parameters.lintCommand }}
       lintFailOnError: ${{ parameters.lintFailOnError }}
-  - template: ../../../
+  - template: ../../templates/./apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../../../
+  - template: ../../templates/sca/sca-trivy.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: ../../../
+  - template: ../../templates/publish/publish-all.yaml
     parameters: {}
