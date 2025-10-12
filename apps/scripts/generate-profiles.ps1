@@ -56,21 +56,14 @@ if (Test-Path $readmeTemplatePath) {
 else {
     # Use the embedded README template from profiles_readme artifact
     # For now, generate a simplified version
-    $readmeContent = @"
-# Azure DevOps Pipeline Profiles - Quick Reference
-
-**Generated**: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  
-**Total Profiles**: **$totalGenerated**
-
----
-
-## 📊 Profile Statistics
-
-``````
-Total Profiles: $totalGenerated
-
-Per App Type:
-"@
+    $readmeContent = "# Azure DevOps Pipeline Profiles - Quick Reference`n`n"
+    $readmeContent += "**Generated**: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  `n"
+    $readmeContent += "**Total Profiles**: **$totalGenerated**`n`n"
+    $readmeContent += "---`n`n"
+    $readmeContent += "## 📊 Profile Statistics`n`n"
+    $readmeContent += "``````"
+    $readmeContent += "`nTotal Profiles: $totalGenerated`n`n"
+    $readmeContent += "Per App Type:`n"
     
     foreach ($appType in ($appTypes | Sort-Object)) {
         $count = if ($profileStats.ContainsKey($appType)) { $profileStats[$appType] } else { 0 }
@@ -876,7 +869,8 @@ foreach ($appType in $appTypes) {
         $appReadmeContent += "`n### $($category.Icon) $($category.Name) ($($categoryProfiles.Count) profiles)`n"
         $appReadmeContent += "> $($category.Description)`n`n"
         $appReadmeContent += "| Profile | Stages | Description |`n"
-        $appReadmeContent += "|---------|--------|-------------|`n"
+        $tableSeparator = "|---------|--------|-------------|"
+        $appReadmeContent += "$tableSeparator`n"
         
         foreach ($profileInfo in $categoryProfiles) {
             $parts = $profileInfo.Parts
@@ -942,7 +936,8 @@ foreach ($appType in $appTypes) {
     $appReadmeContent += "`n---`n`n"
     $appReadmeContent += "## Quick Selection`n`n"
     $appReadmeContent += "| Use Case | Recommended Profile |`n"
-    $appReadmeContent += "|----------|-------------------|`n"
+    $quickTableSeparator = "|----------|-------------------|"
+    $appReadmeContent += "$quickTableSeparator`n"
     $appReadmeContent += "| PR Validation | ``$appType-build-linting-none-none-none.yaml`` |`n"
     $appReadmeContent += "| Feature Branch | ``$appType-build-linting-unit-tests-none-none.yaml`` |`n"
     $appReadmeContent += "| Main Branch | ``$appType-build-linting-unit-tests-sonarqube-none.yaml`` |`n"
