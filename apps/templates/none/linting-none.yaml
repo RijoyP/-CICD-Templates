@@ -1,6 +1,7 @@
 stages:
 - stage: Linting_Skipped
   displayName: "Linting - Skipped"
+  dependsOn: Build
   condition: false
   jobs:
   - job: Placeholder
