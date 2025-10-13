@@ -231,10 +231,13 @@ function Generate-ProfileReadme {
     $markdown += '|---------|-------|---------|------------|-----|--------|------------|'
 
     Get-ChildItem -Directory $ProfilesRoot | ForEach-Object {
-        $appType = $_.Name
-        Write-Host "Processing $appType profiles..." -ForegroundColor Yellow
+        $appTypeDir = $_.FullName
+        if (-not (Test-Path $appTypeDir) -or -not (Get-ChildItem $appTypeDir)) {
+            Write-Host "Skipping empty or invalid directory: $appTypeDir" -ForegroundColor Yellow
+            return
+        }
 
-        Get-ChildItem -Path $_.FullName -Filter "*.yaml" | ForEach-Object {
+        Get-ChildItem -Path $appTypeDir -Filter "*.yaml" | ForEach-Object {
             $profileFile = $_.FullName
             $profileName = $_.Name
 
