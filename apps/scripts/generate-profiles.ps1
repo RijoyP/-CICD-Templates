@@ -98,7 +98,7 @@ function Get-AppTemplateStructure {
 
         if ($stageName -in $AppSpecificStages) {
             if (Test-Path $appTypePath) {
-                $stageFiles = Get-ChildItem -Path $appTypePath -Filter "$stageName-*.yaml"
+                $stageFiles = Get-ChildItem -Path $appTypePath -Filter "$stageName-*.yaml" -ErrorAction SilentlyContinue
                 foreach ($templateFile in $stageFiles) {
                     if ($templateFile.BaseName -match "^$stageName-(.+)$") {
                         $variantName = $Matches[1]
@@ -114,7 +114,7 @@ function Get-AppTemplateStructure {
             $stagePath = Join-Path $TemplatesPath $stageName
             $structure[$stageName]["isCommon"] = $true
             if (Test-Path $stagePath) {
-                $stageFiles = Get-ChildItem -Path $stagePath -Filter "$stageName-*.yaml"
+                $stageFiles = Get-ChildItem -Path $stagePath -Filter "$stageName-*.yaml" -ErrorAction SilentlyContinue
                 foreach ($templateFile in $stageFiles) {
                     if ($templateFile.BaseName -match "^$stageName-(.+)$") {
                         $variantName = $Matches[1]
@@ -201,6 +201,7 @@ function Generate-ProfileContent {
                     $content += "    parameters:"
                     foreach ($p in $templateParams) {
                         $content += "      $($p.name): `${{ parameters.$($p.name) }}"
+
                     }
                 }
                 else { $content += "    parameters: {}" }
@@ -212,60 +213,116 @@ function Generate-ProfileContent {
 }
 
 function Generate-ProfileReadme {
-    param([string]$ProfilesRoot)
+    param(
+        [string]$ProfilesRoot,
+        [string]$TemplatesRoot
+    )
+
+    Write-Host "Generating README.md for all profiles..." -ForegroundColor Cyan
 
     $readmePath = Join-Path $ProfilesRoot "README.md"
     $markdown = @()
-    $markdown += "# 🧭 Azure DevOps Pipeline Profiles`n"
-    $markdown += "This file is **auto-generated** by `generate-profiles.ps1`. Do not edit manually.`n"
-    $markdown += "| Profile | Build | Linting | Unit Tests | SCA | Publish | Parameters |"
-    $markdown += "|---------|-------|---------|------------|-----|--------|------------|"
+    $markdown += "# Azure DevOps Pipeline Profiles"
+    $markdown += ""
+    $markdown += "This file is **auto-generated** by `generate-profiles.ps1`. Do not edit manually."
+    $markdown += ""
+    $markdown += "Each profile combines **build**, **linting**, **unit-test**, **SCA**, and **publish** stages using templates from `apps/templates/`."
+    $markdown += ""
+    $markdown += '| Profile | Build | Linting | Unit Tests | SCA | Publish | Parameters |'
+    $markdown += '|---------|-------|---------|------------|-----|--------|------------|'
 
     Get-ChildItem -Directory $ProfilesRoot | ForEach-Object {
-        $appType = $_.Name
-        Get-ChildItem -Path $_.FullName -Filter "*.yaml" | ForEach-Object {
+        $appTypeDir = $_.FullName
+        if (-not (Test-Path $appTypeDir) -or -not (Get-ChildItem $appTypeDir -Filter "*.yaml")) {
+            Write-Host "Skipping empty or invalid directory: $appTypeDir" -ForegroundColor Yellow
+            return
+        }
+
+        Get-ChildItem -Path $appTypeDir -Filter "*.yaml" | ForEach-Object {
+            $profileFile = $_.FullName
             $profileName = $_.Name
-            $build="-"; $lint="-"; $unit="-"; $sca="-"; $publish="-"; $params=@()
 
-            $content = Get-Content $_.FullName -Raw
+            # Initialize default values
+            $build = "-"
+            $lint = "-"
+            $unit = "-"
+            $sca = "-"
+            $publish = "-"
+            $params = @()
 
-            # Extract templates used in this profile
-            $templateFiles = @()
+            $content = Get-Content $profileFile -Raw
+            $referencedTemplates = @()
+
             foreach ($line in $content -split "`n") {
-                if ($line -match "template: \.\./\.\./templates/(.+?\.yaml)") {
-                    $templateRel = $Matches[1]
-                    $templateFiles += Join-Path $ProfilesRoot "..\templates\$templateRel"
+                if ($line -match "template:\s*\.\./\.\./templates/(.+?\.yaml)") {
+                    $templateRel = $matches[1]
+                    $referencedTemplates += (Join-Path $TemplatesRoot $templateRel)
 
-                    # Detect stage type for Markdown columns
-                    if ($templateRel -match "build-") { $build=$templateRel }
-                    elseif ($templateRel -match "linting-") { $lint=$templateRel }
-                    elseif ($templateRel -match "unit-tests-") { $unit=$templateRel }
-                    elseif ($templateRel -match "sca-") { $sca=$templateRel }
-                    elseif ($templateRel -match "publish-") { $publish=$templateRel }
-                }
-            }
-
-            # Collect ALL parameters from all templates
-            foreach ($tmplPath in $templateFiles) {
-                if (Test-Path $tmplPath) {
-                    $tmplParams = Get-TemplateParameters -FilePath $tmplPath
-                    foreach ($p in $tmplParams) {
-                        if ($p.name -and ($params -notcontains $p.name)) {
-                            $params += $p.name
-                        }
+                    if ($templateRel -match "build-") { $build = "dotnet" }
+                    elseif ($templateRel -match "linting-") { $lint = "Linting" }
+                    elseif ($templateRel -match "unit-tests-") { $unit = "UnitTests" }
+                    elseif ($templateRel -match "sca-") { $sca = "SCA" }
+                    elseif ($templateRel -match "publish-") { $publish = "Publish" }
+                    elseif ($templateRel -match "none/") {
+                        if ($templateRel -match "build-") { $build = "none" }
+                        elseif ($templateRel -match "linting-") { $lint = "none" }
+                        elseif ($templateRel -match "unit-tests-") { $unit = "none" }
+                        elseif ($templateRel -match "sca-") { $sca = "none" }
+                        elseif ($templateRel -match "publish-") { $publish = "none" }
                     }
                 }
             }
 
+            # Collect parameters from all templates
+            foreach ($tmpl in $referencedTemplates) {
+                $tmplParams = Get-TemplateParameters -filePath $tmpl
+                if ($tmplParams.Count -gt 0) {
+                    $params += $tmplParams | ForEach-Object { $_.name }
+                }
+            }
+
+            $params = $params | Sort-Object -Unique
             $paramsStr = if ($params.Count -gt 0) { $params -join ", " } else { "-" }
 
-            $markdown += ("| {0}/{1} | {2} | {3} | {4} | {5} | {6} | {7} |" -f $appType, $profileName, $build, $lint, $unit, $sca, $publish, $paramsStr)
+            # Append Markdown row
+            $markdown += ("| {0}/{1} | {2} | {3} | {4} | {5} | {6} | {7} |" -f `
+                $_.Parent.Name, $profileName, $build, $lint, $unit, $sca, $publish, $paramsStr)
         }
     }
 
-    $markdown += "`n> Last updated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+    $markdown += ""
+    $markdown += "> Last updated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+    $markdown += ""
+
+    # =========================
+    # Add sample usage for app team
+    # =========================
+    $markdown += "## Sample Usage by Application Team"
+    $markdown += ""
+    $markdown += "_Notes:_"
+    $markdown += "- 'dotnet' => Build stage"
+    $markdown += "- 'Linting' => Linting stage"
+    $markdown += "- 'none' => Stage skipped"
+    $markdown += "- All parameters defined in the profile YAML are available to override."
+    $markdown += ""
+    $markdown += '```yaml'
+    $markdown += 'resources:'
+    $markdown += '  repositories:'
+    $markdown += '    - repository: templates'
+    $markdown += '      type: git'
+    $markdown += '      name: Base Foundation/CICD-Templates'
+    $markdown += '      ref: refs/heads/main'
+    $markdown += ''
+    $markdown += 'extends:'
+    $markdown += '  template: apps/profiles/dotnet/dotnet-none-Linting-none-none.yaml@templates'
+    $markdown += ''
+    $markdown += '  parameters:'
+    $markdown += "    applicationFolder: 'Services/Basket/BasketApi'"
+    $markdown += "    dotnetVersion: '8.0.x'"
+    $markdown += '```'
+
     Set-Content -Path $readmePath -Value ($markdown -join "`n") -Encoding UTF8
-    Write-Host "✅ README.md generated at $readmePath" -ForegroundColor Green
+    Write-Host "README.md successfully generated at $readmePath" -ForegroundColor Green
 }
 
 # ====================================================================
@@ -277,9 +334,10 @@ $totalGenerated = 0
 
 foreach ($appType in $appTypes) {
     Write-Host "Processing $appType..." -ForegroundColor Cyan
+
     $templateStructure = Get-AppTemplateStructure -AppType $appType -TemplatesPath $TemplatesPath -AppSpecificStages $appSpecificStages -CommonStages $commonStages
 
-    # Build stage options
+    # Prepare stage options
     $stageOptions = @{}
     foreach ($stage in $stageOrder) {
         $options = @("none") + ($templateStructure[$stage]["variants"].Keys | Where-Object { $_ -ne "none" })
@@ -291,15 +349,16 @@ foreach ($appType in $appTypes) {
 
     $profileCount = 0
 
+    # Recursive function to generate all profile combinations
     function Generate-Combinations {
-        param([int]$StageIndex,[hashtable]$CurrentSelection)
+        param([int]$StageIndex, [hashtable]$CurrentSelection)
+
         if ($StageIndex -ge $stageOrder.Count) {
             $profileCount++
             $nameParts = @($appType)
             foreach ($stage in $stageOrder) {
                 $variant = $CurrentSelection[$stage]
                 if ($variant -eq "none") { $nameParts += "none" }
-                elseif ($variant -eq $appType -or $variant -eq $stage) { $nameParts += $stage }
                 else { $nameParts += $variant }
             }
             $fileName = ($nameParts -join "-") + ".yaml"
@@ -319,12 +378,14 @@ foreach ($appType in $appTypes) {
         }
     }
 
+    # Start generating combinations from first stage
     Generate-Combinations -StageIndex 0 -CurrentSelection @{}
+
     $totalGenerated += $profileCount
 }
 
 # Generate README
-Generate-ProfileReadme -ProfilesRoot $ProfilesPath
+Generate-ProfileReadme -ProfilesRoot $ProfilesPath -TemplatesRoot $TemplatesPath
 
 Write-Host "Total profiles generated: $totalGenerated" -ForegroundColor Green
 Write-Host "All done!" -ForegroundColor Cyan
