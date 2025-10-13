@@ -419,7 +419,7 @@ function Generate-ProfileReadme {
             $referencedTemplates = @()
 
             # Extract template references
-            foreach ($line in $content -split "`n") {
+            foreach ($line in $content -split '\n') {
                 if ($line -match "template:\s*\.\./\.\./templates/(.+?\.yaml)") {
                     $templateRel = $matches[1]
                     $referencedTemplates += (Join-Path $TemplatesRoot $templateRel)
