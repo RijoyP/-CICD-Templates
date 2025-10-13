@@ -10,6 +10,7 @@ parameters:
 stages:
   - stage: UnitTests
     displayName: "Run .NET Unit Tests"
+    dependsOn: Build
     jobs:
       - job: Test
         pool:
