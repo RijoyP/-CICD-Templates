@@ -1,7 +1,7 @@
 stages:
 - stage: Build
   displayName: "Build - Skipped"
-  condition: false
+  condition: true
   jobs:
   - job: Placeholder
     pool:
