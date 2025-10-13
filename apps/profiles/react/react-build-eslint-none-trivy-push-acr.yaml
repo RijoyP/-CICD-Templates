@@ -1,6 +1,5 @@
 # Auto-generated profile for react
-# Stages: build, linting(eslint), sca(trivy), publish(push-acr)
-# Generated: 2025-10-13 08:45:07
+# Generated: 2025-10-13 08:54:38
 
 parameters:
   - name: acrName

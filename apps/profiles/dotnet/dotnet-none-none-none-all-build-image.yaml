@@ -1,6 +1,5 @@
 # Auto-generated profile for dotnet
-# Stages: sca(all), publish(build-image)
-# Generated: 2025-10-13 08:44:55
+# Generated: 2025-10-13 08:54:28
 
 parameters:
   - name: applicationFolder

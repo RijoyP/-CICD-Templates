@@ -1,9 +1,8 @@
 # Auto-generated profile for react
-# Stages: none
-# Generated: 2025-10-13 08:45:01
+# Generated: 2025-10-13 08:54:33
 
 parameters:
-  # No parameters required for this profile
+  # No parameters required
 
 stages:
   - template: ../../templates/none/build-none.yaml

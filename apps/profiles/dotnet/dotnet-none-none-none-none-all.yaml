@@ -1,9 +1,8 @@
 # Auto-generated profile for dotnet
-# Stages: publish(all)
-# Generated: 2025-10-13 08:44:55
+# Generated: 2025-10-13 08:54:28
 
 parameters:
-  # No parameters required for this profile
+  # No parameters required
 
 stages:
   - template: ../../templates/none/build-none.yaml

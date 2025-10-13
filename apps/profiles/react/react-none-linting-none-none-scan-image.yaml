@@ -1,6 +1,5 @@
 # Auto-generated profile for react
-# Stages: linting, publish(scan-image)
-# Generated: 2025-10-13 08:45:03
+# Generated: 2025-10-13 08:54:34
 
 parameters:
   - name: applicationFolder
