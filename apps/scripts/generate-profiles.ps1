@@ -216,6 +216,37 @@ function Generate-ProfileReadme {
 
     $readmePath = Join-Path $ProfilesRoot "README.md"
     $markdown = @()
+
+     # =========================
+    # Add sample usage for app team
+    # =========================
+    $markdown += "## Sample Usage by Application Team"
+    $markdown += ""
+    $markdown += "_Notes:_"
+    $markdown += "- 'dotnet' => Build stage"
+    $markdown += "- 'Linting' => Linting stage"
+    $markdown += "- 'none' => Stage skipped"
+    $markdown += "- All parameters defined in the profile YAML are available to override."
+    $markdown += ""
+    $markdown += '```yaml'
+    $markdown += 'resources:'
+    $markdown += '  repositories:'
+    $markdown += '    - repository: templates'
+    $markdown += '      type: git'
+    $markdown += '      name: Base Foundation/CICD-Templates'
+    $markdown += '      ref: refs/heads/main'
+    $markdown += ''
+    $markdown += 'extends:'
+    $markdown += '  template: apps/profiles/dotnet/dotnet-none-Linting-none-none.yaml@templates'
+    $markdown += ''
+    $markdown += '  parameters:'
+    $markdown += "    applicationFolder: 'Services/Basket/BasketApi'"
+    $markdown += "    dotnetVersion: '8.0.x'"
+    $markdown += '```'
+
+    # =========================
+    # Add profiles table    
+    # =========================
     $markdown += "# 🧭 Azure DevOps Pipeline Profiles`n"
     $markdown += "This file is **auto-generated** by `generate-profiles.ps1`. Do not edit manually.`n"
     $markdown += "| Profile | Build | Linting | Unit Tests | SCA | Publish | Parameters |"
