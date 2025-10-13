@@ -1,11 +1,11 @@
 # Auto-generated profile for react
 # Stages: build, linting(eslint)
-# Generated: 2025-10-13 07:42:47
+# Generated: 2025-10-13 08:45:06
 
 parameters:
   - name: applicationFolder
     type: string
-    default: '.'
+    default: ''
   - name: buildCommand
     type: string
     default: 'npm run build'
@@ -17,7 +17,7 @@ parameters:
     default: '0'
   - name: nodeVersion
     type: string
-    default: '18.x'
+    default: '20.x'
   - name: vmImage
     type: string
     default: 'ubuntu-latest'

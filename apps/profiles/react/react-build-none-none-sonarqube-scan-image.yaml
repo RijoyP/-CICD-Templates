@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, sca(sonarqube), publish(scan-image)
-# Generated: 2025-10-13 07:42:44
+# Generated: 2025-10-13 08:45:04
 
 parameters:
   - name: applicationFolder

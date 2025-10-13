@@ -1,11 +1,11 @@
 # Auto-generated profile for dotnet
 # Stages: linting(stylecop), sca(sonarqube)
-# Generated: 2025-10-13 07:42:29
+# Generated: 2025-10-13 08:44:57
 
 parameters:
   - name: applicationFolder
     type: string
-    default: ''
+    default: '.'
   - name: dotnetVersion
     type: string
     default: '8.0.x'

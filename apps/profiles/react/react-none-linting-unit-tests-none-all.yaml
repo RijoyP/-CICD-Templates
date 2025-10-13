@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting, unit-tests, publish(all)
-# Generated: 2025-10-13 07:42:42
+# Generated: 2025-10-13 08:45:03
 
 parameters:
   - name: applicationFolder

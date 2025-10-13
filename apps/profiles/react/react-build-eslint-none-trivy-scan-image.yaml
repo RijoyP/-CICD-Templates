@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting(eslint), sca(trivy), publish(scan-image)
-# Generated: 2025-10-13 07:42:47
+# Generated: 2025-10-13 08:45:07
 
 parameters:
   - name: applicationFolder
@@ -23,7 +23,7 @@ parameters:
     default: '$(Build.BuildId)'
   - name: nodeVersion
     type: string
-    default: '18.x'
+    default: '20.x'
   - name: trivyExitCode
     type: string
     default: '0'

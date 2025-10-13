@@ -1,11 +1,11 @@
 # Auto-generated profile for react
 # Stages: build, linting(prettier), sca(all), publish(build-image)
-# Generated: 2025-10-13 07:42:45
+# Generated: 2025-10-13 08:45:05
 
 parameters:
   - name: applicationFolder
     type: string
-    default: '.'
+    default: ''
   - name: buildArgs
     type: string
     default: ''
@@ -32,7 +32,7 @@ parameters:
     default: '$(Build.BuildId)'
   - name: nodeVersion
     type: string
-    default: '18.x'
+    default: '20.x'
   - name: sonarQubeProjectKey
     type: string
     default: ''

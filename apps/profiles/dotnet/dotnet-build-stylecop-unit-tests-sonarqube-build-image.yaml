@@ -1,11 +1,11 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting(stylecop), unit-tests, sca(sonarqube), publish(build-image)
-# Generated: 2025-10-13 07:42:39
+# Generated: 2025-10-13 08:45:01
 
 parameters:
   - name: applicationFolder
     type: string
-    default: 'src/MyApp'
+    default: ''
   - name: buildArgs
     type: string
     default: ''

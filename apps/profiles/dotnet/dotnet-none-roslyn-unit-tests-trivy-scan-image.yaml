@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting(roslyn), unit-tests, sca(trivy), publish(scan-image)
-# Generated: 2025-10-13 07:42:28
+# Generated: 2025-10-13 08:44:57
 
 parameters:
   - name: analyzerLevel
@@ -8,7 +8,7 @@ parameters:
     default: 'latest'
   - name: applicationFolder
     type: string
-    default: ''
+    default: '.'
   - name: buildConfiguration
     type: string
     default: 'Release'

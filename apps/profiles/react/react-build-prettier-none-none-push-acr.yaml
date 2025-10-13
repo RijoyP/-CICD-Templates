@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting(prettier), publish(push-acr)
-# Generated: 2025-10-13 07:42:45
+# Generated: 2025-10-13 08:45:05
 
 parameters:
   - name: acrName
@@ -14,7 +14,7 @@ parameters:
     default: 'latest'
   - name: applicationFolder
     type: string
-    default: '.'
+    default: ''
   - name: buildCommand
     type: string
     default: 'npm run build'
@@ -29,7 +29,7 @@ parameters:
     default: '$(Build.BuildId)'
   - name: nodeVersion
     type: string
-    default: '18.x'
+    default: '20.x'
   - name: vmImage
     type: string
     default: 'ubuntu-latest'

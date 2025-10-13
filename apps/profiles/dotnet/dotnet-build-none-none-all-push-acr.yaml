@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, sca(all), publish(push-acr)
-# Generated: 2025-10-13 07:42:31
+# Generated: 2025-10-13 08:44:58
 
 parameters:
   - name: acrName
@@ -14,7 +14,7 @@ parameters:
     default: 'latest'
   - name: applicationFolder
     type: string
-    default: 'src/MyApp'
+    default: '.'
   - name: dependencyCheckVersion
     type: string
     default: '8.4.0'

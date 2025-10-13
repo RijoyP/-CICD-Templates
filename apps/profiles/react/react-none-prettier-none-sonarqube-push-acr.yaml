@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting(prettier), sca(sonarqube), publish(push-acr)
-# Generated: 2025-10-13 07:42:40
+# Generated: 2025-10-13 08:45:02
 
 parameters:
   - name: acrName
@@ -14,7 +14,7 @@ parameters:
     default: 'latest'
   - name: applicationFolder
     type: string
-    default: ''
+    default: '.'
   - name: imageName
     type: string
     default: ''

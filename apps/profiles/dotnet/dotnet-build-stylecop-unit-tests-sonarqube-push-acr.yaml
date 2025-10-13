@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting(stylecop), unit-tests, sca(sonarqube), publish(push-acr)
-# Generated: 2025-10-13 07:42:38
+# Generated: 2025-10-13 08:45:01
 
 parameters:
   - name: acrName
@@ -14,7 +14,7 @@ parameters:
     default: 'latest'
   - name: applicationFolder
     type: string
-    default: 'src/MyApp'
+    default: '.'
   - name: buildConfiguration
     type: string
     default: 'Release'

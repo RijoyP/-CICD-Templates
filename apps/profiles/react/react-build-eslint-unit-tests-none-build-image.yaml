@@ -1,11 +1,11 @@
 # Auto-generated profile for react
 # Stages: build, linting(eslint), unit-tests, publish(build-image)
-# Generated: 2025-10-13 07:42:48
+# Generated: 2025-10-13 08:45:07
 
 parameters:
   - name: applicationFolder
     type: string
-    default: '.'
+    default: ''
   - name: buildArgs
     type: string
     default: ''

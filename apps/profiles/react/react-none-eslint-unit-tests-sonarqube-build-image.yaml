@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting(eslint), unit-tests, sca(sonarqube), publish(build-image)
-# Generated: 2025-10-13 07:42:43
+# Generated: 2025-10-13 08:45:04
 
 parameters:
   - name: applicationFolder
@@ -29,7 +29,7 @@ parameters:
     default: '$(Build.BuildId)'
   - name: nodeVersion
     type: string
-    default: '20.x'
+    default: '18.x'
   - name: sonarQubeProjectKey
     type: string
     default: ''
