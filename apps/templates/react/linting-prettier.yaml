@@ -12,7 +12,7 @@ parameters:
 stages:
   - stage: Linting
     displayName: 'Prettier Check'
-    dependsOn: []
+    dependsOn: Build
     jobs:
       - job: PrettierCheck
         displayName: 'Run Prettier'
