@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, sca(sonarqube), publish(scan-image)
-# Generated: 2025-10-13 06:52:35
+# Generated: 2025-10-13 06:56:07
 
 parameters:
   - name: applicationFolder
@@ -47,23 +47,23 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: templates/react/build-react.yaml
+  - template: ../../../templates/react/build-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       buildCommand: ${{ parameters.buildCommand }}
       buildOutputFolder: ${{ parameters.buildOutputFolder }}
-  - template: templates/none/linting-none.yaml
+  - template: ../../../templates/none/linting-none.yaml
     parameters: {}
-  - template: templates/none/unit-tests-none.yaml
+  - template: ../../../templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: templates/sca/sca-sonarqube.yaml
+  - template: ../../../templates/sca/sca-sonarqube.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
-  - template: templates/publish/publish-scan-image.yaml
+  - template: ../../../templates/publish/publish-scan-image.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

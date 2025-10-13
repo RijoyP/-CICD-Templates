@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting(eslint), unit-tests, sca(trivy), publish(scan-image)
-# Generated: 2025-10-13 06:52:35
+# Generated: 2025-10-13 06:56:07
 
 parameters:
   - name: applicationFolder
@@ -44,26 +44,26 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: templates/none/build-none.yaml
+  - template: ../../../templates/none/build-none.yaml
     parameters: {}
-  - template: templates/react/linting-eslint.yaml
+  - template: ../../../templates/react/linting-eslint.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       eslintMaxWarnings: ${{ parameters.eslintMaxWarnings }}
       vmImage: ${{ parameters.vmImage }}
-  - template: templates/react/unit-tests-react.yaml
+  - template: ../../../templates/react/unit-tests-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: templates/sca/sca-trivy.yaml
+  - template: ../../../templates/sca/sca-trivy.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: templates/publish/publish-scan-image.yaml
+  - template: ../../../templates/publish/publish-scan-image.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

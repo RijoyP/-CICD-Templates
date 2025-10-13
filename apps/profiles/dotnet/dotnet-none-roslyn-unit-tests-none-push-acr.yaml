@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting(roslyn), unit-tests, publish(push-acr)
-# Generated: 2025-10-13 06:52:20
+# Generated: 2025-10-13 06:55:58
 
 parameters:
   - name: acrName
@@ -35,20 +35,20 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: templates/none/build-none.yaml
+  - template: ../../../templates/none/build-none.yaml
     parameters: {}
-  - template: templates/dotnet/linting-roslyn.yaml
+  - template: ../../../templates/dotnet/linting-roslyn.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
       analyzerLevel: ${{ parameters.analyzerLevel }}
       vmImage: ${{ parameters.vmImage }}
-  - template: templates/dotnet/unit-tests-dotnet.yaml
+  - template: ../../../templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
-  - template: templates/sca/sca-none.yaml
+  - template: ../../../templates/sca/sca-none.yaml
     parameters: {}
-  - template: templates/publish/publish-push-acr.yaml
+  - template: ../../../templates/publish/publish-push-acr.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

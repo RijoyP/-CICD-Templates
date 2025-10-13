@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: unit-tests, sca(trivy), publish(scan-image)
-# Generated: 2025-10-13 06:52:19
+# Generated: 2025-10-13 06:55:57
 
 parameters:
   - name: applicationFolder
@@ -35,19 +35,19 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: templates/none/build-none.yaml
+  - template: ../../../templates/none/build-none.yaml
     parameters: {}
-  - template: templates/none/linting-none.yaml
+  - template: ../../../templates/none/linting-none.yaml
     parameters: {}
-  - template: templates/dotnet/unit-tests-dotnet.yaml
+  - template: ../../../templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
-  - template: templates/sca/sca-trivy.yaml
+  - template: ../../../templates/sca/sca-trivy.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: templates/publish/publish-scan-image.yaml
+  - template: ../../../templates/publish/publish-scan-image.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

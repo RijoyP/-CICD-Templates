@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting, unit-tests
-# Generated: 2025-10-13 06:52:21
+# Generated: 2025-10-13 06:55:59
 
 parameters:
   - name: applicationFolder
@@ -11,15 +11,15 @@ parameters:
     default: 'Release'
 
 stages:
-  - template: templates/none/build-none.yaml
+  - template: ../../../templates/none/build-none.yaml
     parameters: {}
-  - template: templates/dotnet/linting-dotnet.yaml
+  - template: ../../../templates/dotnet/linting-dotnet.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
-  - template: templates/dotnet/unit-tests-dotnet.yaml
+  - template: ../../../templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
-  - template: templates/sca/sca-none.yaml
+  - template: ../../../templates/sca/sca-none.yaml
     parameters: {}
-  - template: templates/publish/publish-none.yaml
+  - template: ../../../templates/publish/publish-none.yaml
     parameters: {}
