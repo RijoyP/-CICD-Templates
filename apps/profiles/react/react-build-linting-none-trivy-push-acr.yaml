@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting, sca(trivy), publish(push-acr)
-# Generated: 2025-10-13 06:31:52
+# Generated: 2025-10-13 06:52:38
 
 parameters:
   - name: acrName
@@ -47,26 +47,26 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../templates/react/build-react.yaml
+  - template: templates/react/build-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       buildCommand: ${{ parameters.buildCommand }}
       buildOutputFolder: ${{ parameters.buildOutputFolder }}
-  - template: ../templates/react/linting-react.yaml
+  - template: templates/react/linting-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       lintCommand: ${{ parameters.lintCommand }}
       lintFailOnError: ${{ parameters.lintFailOnError }}
-  - template: ../../templates/./apps/templates/none/unit-tests-none.yaml
+  - template: templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../templates/sca/sca-trivy.yaml
+  - template: templates/sca/sca-trivy.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: ../templates/publish/publish-push-acr.yaml
+  - template: templates/publish/publish-push-acr.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

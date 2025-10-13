@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting(prettier), sca(all), publish(scan-image)
-# Generated: 2025-10-13 06:31:52
+# Generated: 2025-10-13 06:52:37
 
 parameters:
   - name: applicationFolder
@@ -53,20 +53,20 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../templates/react/build-react.yaml
+  - template: templates/react/build-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       buildCommand: ${{ parameters.buildCommand }}
       buildOutputFolder: ${{ parameters.buildOutputFolder }}
-  - template: ../templates/react/linting-prettier.yaml
+  - template: templates/react/linting-prettier.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../templates/./apps/templates/none/unit-tests-none.yaml
+  - template: templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../templates/sca/sca-all.yaml
+  - template: templates/sca/sca-all.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
@@ -75,7 +75,7 @@ stages:
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
       dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
-  - template: ../templates/publish/publish-scan-image.yaml
+  - template: templates/publish/publish-scan-image.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

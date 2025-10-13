@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: sca(sonarqube), publish(push-acr)
-# Generated: 2025-10-13 06:31:48
+# Generated: 2025-10-13 06:52:28
 
 parameters:
   - name: acrName
@@ -35,19 +35,19 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../templates/./apps/templates/none/build-none.yaml
+  - template: templates/none/build-none.yaml
     parameters: {}
-  - template: ../../templates/./apps/templates/none/linting-none.yaml
+  - template: templates/none/linting-none.yaml
     parameters: {}
-  - template: ../../templates/./apps/templates/none/unit-tests-none.yaml
+  - template: templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../templates/sca/sca-sonarqube.yaml
+  - template: templates/sca/sca-sonarqube.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
-  - template: ../templates/publish/publish-push-acr.yaml
+  - template: templates/publish/publish-push-acr.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

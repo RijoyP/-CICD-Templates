@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: unit-tests
-# Generated: 2025-10-13 06:31:48
+# Generated: 2025-10-13 06:52:29
 
 parameters:
   - name: applicationFolder
@@ -17,17 +17,17 @@ parameters:
     default: 'npm test'
 
 stages:
-  - template: ../../templates/./apps/templates/none/build-none.yaml
+  - template: templates/none/build-none.yaml
     parameters: {}
-  - template: ../../templates/./apps/templates/none/linting-none.yaml
+  - template: templates/none/linting-none.yaml
     parameters: {}
-  - template: ../templates/react/unit-tests-react.yaml
+  - template: templates/react/unit-tests-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../../templates/sca/sca-none.yaml
+  - template: templates/sca/sca-none.yaml
     parameters: {}
-  - template: ../../templates/publish/publish-none.yaml
+  - template: templates/publish/publish-none.yaml
     parameters: {}
