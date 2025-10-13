@@ -46,10 +46,10 @@ stages:
       condition: always()
 
     - task: PublishCodeScanResults@1
-        displayName: "Publish Trivy SARIF Results"
-        inputs:
-          codeScanTool: 'Other'
-          summaryFile: '$(Build.ArtifactStagingDirectory)/trivy-report.sarif'
-          reportDirectory: '$(Build.ArtifactStagingDirectory)'
-          failBuildOnNewIssues: false
-        condition: always()
+      displayName: "Publish Trivy SARIF Results"
+      inputs:
+        codeScanTool: 'Other'
+        summaryFile: '$(Build.ArtifactStagingDirectory)/trivy-report.sarif'
+        reportDirectory: '$(Build.ArtifactStagingDirectory)'
+        failBuildOnNewIssues: false
+      condition: always()
