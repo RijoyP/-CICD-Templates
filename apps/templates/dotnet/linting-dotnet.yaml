@@ -6,6 +6,7 @@ parameters:
 stages:
   - stage: Linting
     displayName: "Lint .NET Code"
+    dependsOn: Build
     jobs:
       - job: Lint
         pool:
