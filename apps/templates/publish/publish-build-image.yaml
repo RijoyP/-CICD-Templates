@@ -41,6 +41,11 @@ stages:
         steps:
           - checkout: self
             displayName: 'Checkout Code'
+          
+          - script: |
+              echo "Listing all files in build context:"
+              ls -R
+            displayName: 'Debug Build Context'
 
           - task: Docker@2
             displayName: 'Build Docker Image'
