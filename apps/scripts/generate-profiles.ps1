@@ -310,14 +310,14 @@ function Generate-ProfileReadme {
     $markdown += "    dotnetVersion: '8.0.x'"
     $markdown += "```"
     $markdown += ""
-    $markdown += "_Notes:_"
+    $markdown += '_Notes:_'
     $markdown += "- 'dotnet' => Build stage"
     $markdown += "- 'Linting' => Linting stage"
     $markdown += "- 'none' => Stage skipped"
     $markdown += "- All parameters defined in the profile YAML are available to override."
 
     Set-Content -Path $readmePath -Value ($markdown -join "`n") -Encoding UTF8
-    Write-Host "✅ README.md successfully generated at $readmePath" -ForegroundColor Green
+    Write-Host "README.md successfully generated at $readmePath" -ForegroundColor Green
 }
 
 
