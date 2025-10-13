@@ -15,7 +15,7 @@ parameters:
 stages:
   - stage: Linting
     displayName: 'Roslyn Analysis'
-    dependsOn: []
+    dependsOn: Build
     jobs:
       - job: RoslynAnalysis
         displayName: 'Run Roslyn Analyzers'
