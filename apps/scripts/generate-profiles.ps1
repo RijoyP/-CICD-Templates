@@ -309,6 +309,10 @@ function Generate-ProfileContent {
     
     $content += ""
     $content += "stages:"
+
+    # Compute relative paths correctly
+    $profileDir = Split-Path -Parent (Join-Path $ProfilesPath $AppType)
+    Write-Host "Profile directory: $profileDir" -ForegroundColor Gray
     
     # Add stages
     foreach ($stage in $stageOrder) {
@@ -329,10 +333,6 @@ function Generate-ProfileContent {
             $templatePath = $TemplateStructure[$stage]["variants"][$variant]
             Write-Host "templatePath '$templatePath' variants '$variant'" -ForegroundColor Gray
             if ($templatePath) {
-                # Calculate relative path from profile location to template
-                # Profile is at: apps/profiles/<apptype>/<profile>.yaml
-                # Template is at: apps/templates/...
-                # So we need: ../../templates/...
                 $templateRelativePath = Get-RelativePath -FromPath $profileDir -ToPath $templatePath
                 $templateRelativePath = $templateRelativePath -replace '\\', '/'
                 Write-Host "Using template: $templateRelativePath" -ForegroundColor Gray
