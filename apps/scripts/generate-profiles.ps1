@@ -226,12 +226,17 @@ function Generate-ProfileReadme {
         Get-ChildItem -Path $_.FullName -Filter "*.yaml" | ForEach-Object {
             $profileName = $_.Name
             $build="-"; $lint="-"; $unit="-"; $sca="-"; $publish="-"; $params=@()
+
             $content = Get-Content $_.FullName -Raw
 
-            # Templates
+            # Extract templates used in this profile
+            $templateFiles = @()
             foreach ($line in $content -split "`n") {
                 if ($line -match "template: \.\./\.\./templates/(.+?\.yaml)") {
                     $templateRel = $Matches[1]
+                    $templateFiles += Join-Path $ProfilesRoot "..\templates\$templateRel"
+
+                    # Detect stage type for Markdown columns
                     if ($templateRel -match "build-") { $build=$templateRel }
                     elseif ($templateRel -match "linting-") { $lint=$templateRel }
                     elseif ($templateRel -match "unit-tests-") { $unit=$templateRel }
@@ -240,17 +245,21 @@ function Generate-ProfileReadme {
                 }
             }
 
-            # Parameters
-            if ($content -match "(?s)parameters:\s*(.+?)(?=`nstages:|$)") {
-                $paramText = $Matches[1]
-                foreach ($line in $paramText -split "`n") {
-                    if ($line -match "^- name:\s*(\w+)") { $params += $Matches[1] }
+            # Collect ALL parameters from all templates
+            foreach ($tmplPath in $templateFiles) {
+                if (Test-Path $tmplPath) {
+                    $tmplParams = Get-TemplateParameters -FilePath $tmplPath
+                    foreach ($p in $tmplParams) {
+                        if ($p.name -and ($params -notcontains $p.name)) {
+                            $params += $p.name
+                        }
+                    }
                 }
             }
 
             $paramsStr = if ($params.Count -gt 0) { $params -join ", " } else { "-" }
 
-            $markdown += ("| {0}/{1} | {2} | {3} | {4} | {5} | {6} | {7} |" -f $appType,$profileName,$build,$lint,$unit,$sca,$publish,$paramsStr)
+            $markdown += ("| {0}/{1} | {2} | {3} | {4} | {5} | {6} | {7} |" -f $appType, $profileName, $build, $lint, $unit, $sca, $publish, $paramsStr)
         }
     }
 
