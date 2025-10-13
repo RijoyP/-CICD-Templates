@@ -10,7 +10,7 @@ parameters:
     default: "table"
 
 stages:
-- stage: SCA_Trivy
+- stage: SCA
   displayName: "Static Code Analysis - Trivy"
   dependsOn: Build
   condition: succeeded()
