@@ -294,27 +294,31 @@ function Generate-ProfileReadme {
     # Add sample code for app team
     # =========================
     $markdown += "## Sample Usage by Application Team"
-    $markdown += ""
-    $markdown += "```yaml"
-    $markdown += "resources:"
-    $markdown += "  repositories:"
-    $markdown += "    - repository: templates"
-    $markdown += "      type: git"
-    $markdown += "      name: Base Foundation/CICD-Templates"
-    $markdown += "      ref: refs/heads/main"
-    $markdown += ""
-    $markdown += "extends:"
-    $markdown += "  template: apps/profiles/dotnet/dotnet-none-Linting-none-none.yaml@templates"
-    $markdown += "  parameters:"
-    $markdown += "    applicationFolder: 'Services/Basket/BasketApi'"
-    $markdown += "    dotnetVersion: '8.0.x'"
-    $markdown += "```"
-    $markdown += ""
     $markdown += '_Notes:_'
     $markdown += "- 'dotnet' => Build stage"
     $markdown += "- 'Linting' => Linting stage"
     $markdown += "- 'none' => Stage skipped"
     $markdown += "- All parameters defined in the profile YAML are available to override."
+
+    # Add sample usage section safely
+    $markdown += ''
+    $markdown += '## Sample Usage by Application Team'
+    $markdown += ''
+    $markdown += '```yaml'
+    $markdown += 'resources:'
+    $markdown += '  repositories:'
+    $markdown += '    - repository: templates'
+    $markdown += '      type: git'
+    $markdown += '      name: Base Foundation/CICD-Templates'
+    $markdown += '      ref: refs/heads/main'
+    $markdown += ''
+    $markdown += 'extends:'
+    $markdown += '  template: apps/profiles/dotnet/dotnet-none-Linting-none-none.yaml@templates'
+    $markdown += ''
+    $markdown += '  parameters:'
+    $markdown += "    applicationFolder: 'Services/Basket/BasketApi'"
+    $markdown += "    dotnetVersion: '8.0.x'"
+    $markdown += '```'
 
     Set-Content -Path $readmePath -Value ($markdown -join "`n") -Encoding UTF8
     Write-Host "README.md successfully generated at $readmePath" -ForegroundColor Green
