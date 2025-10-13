@@ -1,5 +1,5 @@
 stages:
-- stage: UnitTests_Skipped
+- stage: UnitTests
   displayName: "Unit Tests - Skipped"
   dependsOn: Build
   condition: false
