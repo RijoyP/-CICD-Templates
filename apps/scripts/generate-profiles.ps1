@@ -210,111 +210,6 @@ function Generate-ProfileContent {
     return ($content -join "`n")
 }
 
-function Generate-ProfileReadme {
-    param([string]$ProfilesRoot,[string]$TemplatesRoot)
-
-    Write-Host "Generating README.md for all profiles..." -ForegroundColor Cyan
-    $readmePath = Join-Path $ProfilesRoot "README.md"
-    $markdown = @()
-    $markdown += "# Azure DevOps Pipeline Profiles"
-    $markdown += ""
-    $markdown += "This file is **auto-generated** by `generate-profiles.ps1`. Do not edit manually."
-    $markdown += ""
-    $markdown += "Each profile combines **build**, **linting**, **unit-test**, **SCA**, and **publish** stages using templates from `apps/templates/`."
-    $markdown += ""
-    $markdown += '| Profile | Build | Linting | Unit Tests | SCA | Publish | Parameters |'
-    $markdown += '|---------|-------|---------|------------|-----|--------|------------|'
-
-    Get-ChildItem -Directory $ProfilesRoot | ForEach-Object {
-        $appTypeDir = $_.FullName
-        if (-not (Test-Path $appTypeDir)) { return }
-
-        $yamlFiles = Get-ChildItem -Path $appTypeDir -Filter "*.yaml"
-        if (-not $yamlFiles) { return }
-
-        foreach ($profileFile in $yamlFiles) {
-            $profileName = $profileFile.Name
-
-            $build = "-"
-            $lint = "-"
-            $unit  = "-"
-            $sca   = "-"
-            $publish = "-"
-            $params = @()
-
-            $content = Get-Content $profileFile -Raw
-            $referencedTemplates = @()
-
-            foreach ($line in $content -split "`n") {
-                if ($line -match "template:\s*\.\./\.\./templates/(.+?\.yaml)") {
-                    $templateRel = $matches[1]
-                    $referencedTemplates += (Join-Path $TemplatesRoot $templateRel)
-
-                    if ($templateRel -match "build-") { $build = "dotnet" }
-                    elseif ($templateRel -match "linting-") { $lint = "Linting" }
-                    elseif ($templateRel -match "unit-tests-") { $unit = "UnitTests" }
-                    elseif ($templateRel -match "sca-") { $sca = "SCA" }
-                    elseif ($templateRel -match "publish-") { $publish = "Publish" }
-                    elseif ($templateRel -match "none/") {
-                        if ($templateRel -match "build-") { $build = "none" }
-                        elseif ($templateRel -match "linting-") { $lint = "none" }
-                        elseif ($templateRel -match "unit-tests-") { $unit = "none" }
-                        elseif ($templateRel -match "sca-") { $sca = "none" }
-                        elseif ($templateRel -match "publish-") { $publish = "none" }
-                    }
-                }
-            }
-
-            foreach ($tmpl in $referencedTemplates) {
-                $tmplParams = Get-TemplateParameters -filePath $tmpl
-                if ($tmplParams.Count -gt 0) { $params += $tmplParams | ForEach-Object { $_.name } }
-            }
-
-            $params = $params | Sort-Object -Unique
-            $paramsStr = if ($params.Count -gt 0) { $params -join ", " } else { "-" }
-
-            $markdown += ("| {0}/{1} | {2} | {3} | {4} | {5} | {6} | {7} |" -f `
-                $appType, $profileName, $build, $lint, $unit, $sca, $publish, $paramsStr)
-        }
-    }
-
-    $markdown += ""
-    $markdown += "> Last updated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
-    $markdown += ""
-
-    # =========================
-    # Notes and Sample Usage
-    # =========================
-    $markdown += "## Notes"
-    $markdown += ""
-    $markdown += "- 'dotnet' => Build stage"
-    $markdown += "- 'Linting' => Linting stage"
-    $markdown += "- 'none' => Stage skipped"
-    $markdown += "- All parameters defined in the profile YAML are available to override."
-    $markdown += ""
-
-    $markdown += "## Sample Usage by Application Team"
-    $markdown += ""
-    $markdown += '```yaml'
-    $markdown += 'resources:'
-    $markdown += '  repositories:'
-    $markdown += '    - repository: templates'
-    $markdown += '      type: git'
-    $markdown += '      name: Base Foundation/CICD-Templates'
-    $markdown += '      ref: refs/heads/main'
-    $markdown += ''
-    $markdown += 'extends:'
-    $markdown += '  template: apps/profiles/dotnet/dotnet-none-Linting-none-none.yaml@templates'
-    $markdown += ''
-    $markdown += '  parameters:'
-    $markdown += "    applicationFolder: 'Services/Basket/BasketApi'"
-    $markdown += "    dotnetVersion: '8.0.x'"
-    $markdown += '```'
-
-    Set-Content -Path $readmePath -Value ($markdown -join "`n") -Encoding UTF8
-    Write-Host "README.md successfully generated at $readmePath" -ForegroundColor Green
-}
-
 # ====================================================================
 # MAIN EXECUTION
 # ====================================================================
@@ -357,4 +252,5 @@ foreach ($appType in $appTypes) {
             return
         }
 
-        $currentStage = $stageOrder[$]()
+        $currentStage = $stageOrder[$StageIndex]
+        foreach ($option
