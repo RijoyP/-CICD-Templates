@@ -200,6 +200,28 @@ function Get-AppTemplateStructure {
     return $structure
 }
 
+
+function Get-RelativePath {
+    param(
+        [string]$FromPath,
+        [string]$ToPath
+    )
+
+    $fromUri = (New-Object System.Uri ((Resolve-Path $FromPath).Path))
+    $toUri = (New-Object System.Uri ((Resolve-Path $ToPath).Path))
+
+    if ($fromUri.Scheme -ne $toUri.Scheme) {
+        # Different drives or protocols, return absolute path
+        return $ToPath
+    }
+
+    $relativeUri = $fromUri.MakeRelativeUri($toUri)
+    $relativePath = [System.Uri]::UnescapeDataString($relativeUri.ToString())
+    $relativePath = $relativePath -replace '\\', '/'
+
+    return $relativePath
+}
+
 function Generate-ProfileContent {
     param(
         [string]$AppType,
@@ -294,8 +316,9 @@ function Generate-ProfileContent {
         
         if (-not $variant -or $variant -eq "none") {
             $noneTemplate = $TemplateStructure[$stage]["variants"]["none"]
+            Write-Host "noneTemplate '$noneTemplate' variants '$variant'" -ForegroundColor Gray
             if ($noneTemplate) {
-                $templateRelativePath = [System.IO.Path]::GetRelativePath($profileDir, $noneTemplate)
+                $templateRelativePath = Get-RelativePath -FromPath $profileDir -ToPath $noneTemplate
                 $templateRelativePath = $templateRelativePath -replace '\\', '/'
                 Write-Host "Using nonetemplate: $templateRelativePath" -ForegroundColor Gray
                 $content += "  - template: $templateRelativePath"
@@ -304,13 +327,13 @@ function Generate-ProfileContent {
         }
         else {
             $templatePath = $TemplateStructure[$stage]["variants"][$variant]
-            Write-Host "templatePath '$noneTemplate' variants '$variant'" -ForegroundColor Gray
+            Write-Host "templatePath '$templatePath' variants '$variant'" -ForegroundColor Gray
             if ($templatePath) {
                 # Calculate relative path from profile location to template
                 # Profile is at: apps/profiles/<apptype>/<profile>.yaml
                 # Template is at: apps/templates/...
                 # So we need: ../../templates/...
-                $templateRelativePath = [System.IO.Path]::GetRelativePath($profileDir, $templatePath)
+                $templateRelativePath = Get-RelativePath -FromPath $profileDir -ToPath $templatePath
                 $templateRelativePath = $templateRelativePath -replace '\\', '/'
                 Write-Host "Using template: $templateRelativePath" -ForegroundColor Gray
                 $content += "  - template: $templateRelativePath"
