@@ -1,5 +1,5 @@
 stages:
-- stage: SCA_Skipped
+- stage: SCA
   displayName: "SCA - Skipped"
   dependsOn: Build
   condition: false
