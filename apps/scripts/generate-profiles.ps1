@@ -325,7 +325,7 @@ function Generate-ProfileContent {
                 $templateRelativePath = Get-RelativePath -FromPath $profileDir -ToPath $noneTemplate
                 $templateRelativePath = $templateRelativePath -replace '\\', '/'
                 Write-Host "Using nonetemplate: $templateRelativePath" -ForegroundColor Gray
-                $content += "  - template: ../../../$templateRelativePath"
+                $content += "  - template: ../../../apps/$templateRelativePath"
                 $content += "    parameters: {}"
             }
         }
@@ -336,7 +336,7 @@ function Generate-ProfileContent {
                 $templateRelativePath = Get-RelativePath -FromPath $profileDir -ToPath $templatePath
                 $templateRelativePath = $templateRelativePath -replace '\\', '/'
                 Write-Host "Using template: $templateRelativePath" -ForegroundColor Gray
-                $content += "  - template: ../../../$templateRelativePath"
+                $content += "  - template: ../../../apps/$templateRelativePath"
                 
                 $templateParams = Get-TemplateParameters -FilePath $templatePath
                 
