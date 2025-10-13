@@ -5,7 +5,7 @@
 
 param(
     [string]$TemplatesPath = "./apps/templates",
-    [string]$ProfilesPath  = "./apps/profiles",
+    [string]$ProfilesPath = "./apps/profiles",
     [switch]$Force
 )
 
@@ -74,7 +74,7 @@ function Get-TemplateParameters {
         elseif ($insideParameters -and $trimmed -match "^\s*type:\s*(\w+)" -and $params.Count -gt 0) {
             $params[-1]["type"] = $Matches[1]
         }
-        elseif ($insideParameters -and $trimmed -match "^\s*default:\s*['""]?([^'""]*)['""]?" -and $params.Count -gt 0) {
+        elseif ($insideParameters -and $trimmed -match "^\s*default:\s*[""']?([^""']*)[""']?" -and $params.Count -gt 0) {
             $params[-1]["default"] = $Matches[1]
         }
     }
@@ -91,7 +91,7 @@ function Get-AppTemplateStructure {
 
     $structure = @{}
     $appTypePath = Join-Path $TemplatesPath $AppType
-    $nonePath    = Join-Path $TemplatesPath "none"
+    $nonePath = Join-Path $TemplatesPath "none"
 
     foreach ($stageName in $stageOrder) {
         $structure[$stageName] = @{ "variants" = @{}; "isCommon" = $false }
@@ -106,7 +106,7 @@ function Get-AppTemplateStructure {
                     }
                 }
             }
-            # fallback 'none'
+            # none template fallback
             $noneFile = Join-Path $nonePath "$stageName-none.yaml"
             if (Test-Path $noneFile) { $structure[$stageName]["variants"]["none"] = $noneFile }
         }
@@ -128,17 +128,17 @@ function Get-AppTemplateStructure {
             Write-Host "[WARN] No 'none' template found for $stageName" -ForegroundColor Yellow
         }
     }
-
     return $structure
 }
 
 function Get-RelativePath {
     param([string]$FromPath,[string]$ToPath)
     $fromUri = (New-Object System.Uri ((Resolve-Path $FromPath).Path))
-    $toUri   = (New-Object System.Uri ((Resolve-Path $ToPath).Path))
+    $toUri = (New-Object System.Uri ((Resolve-Path $ToPath).Path))
     if ($fromUri.Scheme -ne $toUri.Scheme) { return $ToPath }
     $relativeUri = $fromUri.MakeRelativeUri($toUri)
-    return [System.Uri]::UnescapeDataString($relativeUri.ToString()) -replace '\\','/'
+    $relativePath = [System.Uri]::UnescapeDataString($relativeUri.ToString()) -replace '\\','/'
+    return $relativePath
 }
 
 function Generate-ProfileContent {
@@ -149,6 +149,7 @@ function Generate-ProfileContent {
     $content += "# Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
     $content += ""
 
+    # Collect parameters
     $usedParameters = @{}
     foreach ($stage in $stageOrder) {
         $variant = $StageSelection[$stage]
@@ -166,9 +167,9 @@ function Generate-ProfileContent {
     if ($usedParameters.Count -gt 0) {
         foreach ($paramName in ($usedParameters.Keys | Sort-Object)) {
             $param = $usedParameters[$paramName]
-            $defaultValue = if (![string]::IsNullOrEmpty($param.default)) { $param.default } else { "" }
             $content += "  - name: $paramName"
             $content += "    type: $($param.type)"
+            $defaultValue = if (![string]::IsNullOrEmpty($param.default)) { $param.default } else { "" }
             $content += "    default: '$defaultValue'"
         }
     }
@@ -210,6 +211,63 @@ function Generate-ProfileContent {
     return ($content -join "`n")
 }
 
+function Generate-ProfileReadme {
+    param([string]$ProfilesRoot)
+
+    $readmePath = Join-Path $ProfilesRoot "README.md"
+    $markdown = @()
+    $markdown += "# 🧭 Azure DevOps Pipeline Profiles`n"
+    $markdown += "This file is **auto-generated** by `generate-profiles.ps1`. Do not edit manually.`n"
+    $markdown += "| Profile | Build | Linting | Unit Tests | SCA | Publish | Parameters |"
+    $markdown += "|---------|-------|---------|------------|-----|--------|------------|"
+
+    Get-ChildItem -Directory $ProfilesRoot | ForEach-Object {
+        $appType = $_.Name
+        Get-ChildItem -Path $_.FullName -Filter "*.yaml" | ForEach-Object {
+            $profileName = $_.Name
+            $build="-"; $lint="-"; $unit="-"; $sca="-"; $publish="-"; $params=@()
+
+            $content = Get-Content $_.FullName -Raw
+
+            # Extract templates used in this profile
+            $templateFiles = @()
+            foreach ($line in $content -split "`n") {
+                if ($line -match "template: \.\./\.\./templates/(.+?\.yaml)") {
+                    $templateRel = $Matches[1]
+                    $templateFiles += Join-Path $ProfilesRoot "..\templates\$templateRel"
+
+                    # Detect stage type for Markdown columns
+                    if ($templateRel -match "build-") { $build=$templateRel }
+                    elseif ($templateRel -match "linting-") { $lint=$templateRel }
+                    elseif ($templateRel -match "unit-tests-") { $unit=$templateRel }
+                    elseif ($templateRel -match "sca-") { $sca=$templateRel }
+                    elseif ($templateRel -match "publish-") { $publish=$templateRel }
+                }
+            }
+
+            # Collect ALL parameters from all templates
+            foreach ($tmplPath in $templateFiles) {
+                if (Test-Path $tmplPath) {
+                    $tmplParams = Get-TemplateParameters -FilePath $tmplPath
+                    foreach ($p in $tmplParams) {
+                        if ($p.name -and ($params -notcontains $p.name)) {
+                            $params += $p.name
+                        }
+                    }
+                }
+            }
+
+            $paramsStr = if ($params.Count -gt 0) { $params -join ", " } else { "-" }
+
+            $markdown += ("| {0}/{1} | {2} | {3} | {4} | {5} | {6} | {7} |" -f $appType, $profileName, $build, $lint, $unit, $sca, $publish, $paramsStr)
+        }
+    }
+
+    $markdown += "`n> Last updated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+    Set-Content -Path $readmePath -Value ($markdown -join "`n") -Encoding UTF8
+    Write-Host "✅ README.md generated at $readmePath" -ForegroundColor Green
+}
+
 # ====================================================================
 # MAIN EXECUTION
 # ====================================================================
@@ -221,6 +279,7 @@ foreach ($appType in $appTypes) {
     Write-Host "Processing $appType..." -ForegroundColor Cyan
     $templateStructure = Get-AppTemplateStructure -AppType $appType -TemplatesPath $TemplatesPath -AppSpecificStages $appSpecificStages -CommonStages $commonStages
 
+    # Build stage options
     $stageOptions = @{}
     foreach ($stage in $stageOrder) {
         $options = @("none") + ($templateStructure[$stage]["variants"].Keys | Where-Object { $_ -ne "none" })
@@ -253,4 +312,19 @@ foreach ($appType in $appTypes) {
         }
 
         $currentStage = $stageOrder[$StageIndex]
-        foreach ($option
+        foreach ($option in $stageOptions[$currentStage]) {
+            $newSelection = $CurrentSelection.Clone()
+            $newSelection[$currentStage] = $option
+            Generate-Combinations -StageIndex ($StageIndex + 1) -CurrentSelection $newSelection
+        }
+    }
+
+    Generate-Combinations -StageIndex 0 -CurrentSelection @{}
+    $totalGenerated += $profileCount
+}
+
+# Generate README
+Generate-ProfileReadme -ProfilesRoot $ProfilesPath
+
+Write-Host "Total profiles generated: $totalGenerated" -ForegroundColor Green
+Write-Host "All done!" -ForegroundColor Cyan
