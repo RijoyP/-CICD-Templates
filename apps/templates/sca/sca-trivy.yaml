@@ -45,11 +45,10 @@ stages:
         publishLocation: 'pipeline'
       condition: always()
 
+
     - task: PublishCodeScanResults@1
-      displayName: "Publish Trivy SARIF Results"
+      displayName: "Publish Trivy Scan to Scan Tab"
       inputs:
-        codeScanTool: 'Other'
-        summaryFile: '$(Build.ArtifactStagingDirectory)/trivy-report.sarif'
-        reportDirectory: '$(Build.ArtifactStagingDirectory)'
-        failBuildOnNewIssues: false
-      condition: always()
+        scanType: 'Sarif'
+        scanFiles: '$(Build.ArtifactStagingDirectory)/trivy-report.sarif'
+        failBuildOnSeverity: 'high'
