@@ -15,7 +15,7 @@ parameters:
 stages:
   - stage: Linting
     displayName: 'ESLint Analysis'
-    dependsOn: []
+    dependsOn: Build
     jobs:
       - job: ESLintAnalysis
         displayName: 'Run ESLint'
