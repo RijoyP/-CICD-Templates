@@ -15,7 +15,7 @@ parameters:
 stages:
   - stage: Linting
     displayName: 'StyleCop Analysis'
-    dependsOn: []
+    dependsOn: Build
     jobs:
       - job: StyleCopAnalysis
         displayName: 'Run StyleCop'
