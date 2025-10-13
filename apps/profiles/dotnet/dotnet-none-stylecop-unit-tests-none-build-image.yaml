@@ -1,5 +1,5 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-13 10:01:01
+# Generated: 2025-10-13 13:39:12
 
 parameters:
   - name: applicationFolder
@@ -29,6 +29,9 @@ parameters:
   - name: treatWarningsAsErrors
     type: boolean
     default: 'false'
+  - name: unitTestProjectPath
+    type: string
+    default: 'tests/UnitTests/UnitTests.csproj'
   - name: vmImage
     type: string
     default: 'ubuntu-latest'
@@ -45,6 +48,7 @@ stages:
   - template: ../../templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
+      unitTestProjectPath: ${{ parameters.unitTestProjectPath }}
   - template: ../../templates/sca/sca-none.yaml
     parameters: {}
   - template: ../../templates/publish/publish-build-image.yaml

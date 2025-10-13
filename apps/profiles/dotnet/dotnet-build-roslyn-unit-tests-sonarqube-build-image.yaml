@@ -1,5 +1,5 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-13 10:01:02
+# Generated: 2025-10-13 13:39:14
 
 parameters:
   - name: analyzerLevel
@@ -38,6 +38,9 @@ parameters:
   - name: sonarQubeServiceConnection
     type: string
     default: 'SonarQube-Connection'
+  - name: unitTestProjectPath
+    type: string
+    default: 'tests/UnitTests/UnitTests.csproj'
   - name: vmImage
     type: string
     default: 'ubuntu-latest'
@@ -56,6 +59,7 @@ stages:
   - template: ../../templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
+      unitTestProjectPath: ${{ parameters.unitTestProjectPath }}
   - template: ../../templates/sca/sca-sonarqube.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}

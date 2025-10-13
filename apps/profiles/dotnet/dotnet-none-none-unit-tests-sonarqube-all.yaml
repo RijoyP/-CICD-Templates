@@ -1,5 +1,5 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-13 10:01:00
+# Generated: 2025-10-13 13:39:10
 
 parameters:
   - name: applicationFolder
@@ -17,6 +17,9 @@ parameters:
   - name: sonarQubeServiceConnection
     type: string
     default: 'SonarQube-Connection'
+  - name: unitTestProjectPath
+    type: string
+    default: 'tests/UnitTests/UnitTests.csproj'
 
 stages:
   - template: ../../templates/none/build-none.yaml
@@ -26,6 +29,7 @@ stages:
   - template: ../../templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
+      unitTestProjectPath: ${{ parameters.unitTestProjectPath }}
   - template: ../../templates/sca/sca-sonarqube.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}

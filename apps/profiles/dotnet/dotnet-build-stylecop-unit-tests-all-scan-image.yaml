@@ -1,5 +1,5 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-13 10:01:03
+# Generated: 2025-10-13 13:39:16
 
 parameters:
   - name: applicationFolder
@@ -47,6 +47,9 @@ parameters:
   - name: trivyTimeout
     type: string
     default: '10m'
+  - name: unitTestProjectPath
+    type: string
+    default: 'tests/UnitTests/UnitTests.csproj'
   - name: vmImage
     type: string
     default: 'ubuntu-latest'
@@ -65,6 +68,7 @@ stages:
   - template: ../../templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
+      unitTestProjectPath: ${{ parameters.unitTestProjectPath }}
   - template: ../../templates/sca/sca-all.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
