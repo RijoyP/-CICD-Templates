@@ -2,7 +2,7 @@ stages:
 - stage: Linting
   displayName: "Linting - Skipped"
   dependsOn: Build
-  condition: false
+  condition: true
   jobs:
   - job: Placeholder
     pool:
