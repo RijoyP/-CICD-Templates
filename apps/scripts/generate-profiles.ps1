@@ -300,12 +300,13 @@ function Generate-ProfileContent {
                 # Template is at: apps/templates/... 
                 # So we need: ../../templates/...
                 
-                $relativePath = $noneTemplate -replace [regex]::Escape((Resolve-Path ".").Path), ""
-                Write-Host "1" $relativePath -ForegroundColor Green
-                $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
-                Write-Host "2" $relativePath -ForegroundColor Blue
-                $relativePath = "../../" + $relativePath
-
+                $templateRelativePath = $noneTemplate -replace [regex]::Escape((Resolve-Path $TemplatesPath).Path), ""
+                
+                Write-Host $templateRelativePath -ForegroundColor Green
+                $templateRelativePath = $templateRelativePath.TrimStart('\', '/') -replace "\\", "/"
+                Write-Host $templateRelativePath -ForegroundColor Blue
+                $relativePath = "../../templates/" + $templateRelativePath
+                
                 $content += "  - template: $relativePath"
                 $content += "    parameters: {}"
             }
@@ -319,11 +320,9 @@ function Generate-ProfileContent {
                 # Template is at: apps/templates/...
                 # So we need: ../../templates/...
                 
-                $relativePath = $templatePath -replace [regex]::Escape((Resolve-Path $TemplatesPath).Path), ""
-                Write-Host "3" $relativePath -ForegroundColor Green
-                $relativePath = $relativePath.TrimStart('\', '/') -replace "\\", "/"
-                Write-Host "4" $relativePath -ForegroundColor Green
-                $relativePath = "../../apps/templates/" + $relativePath
+                $templateRelativePath = $templatePath -replace [regex]::Escape((Resolve-Path $TemplatesPath).Path), ""
+                $templateRelativePath = $templateRelativePath.TrimStart('\', '/') -replace "\\", "/"
+                $relativePath = "../templates/" + $templateRelativePath
                 
                 $content += "  - template: $relativePath"
                 
