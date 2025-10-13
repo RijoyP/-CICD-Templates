@@ -246,7 +246,7 @@ function Generate-ProfileReadme {
     # =========================
     # Add profiles table    
     # =========================
-    $markdown += "# 🧭 Azure DevOps Pipeline Profiles`n"
+    $markdown += "# Azure DevOps Pipeline Profiles`n"
     $markdown += "This file is **auto-generated** by `generate-profiles.ps1`. Do not edit manually.`n"
     $markdown += "| Profile | Build | Linting | Unit Tests | SCA | Publish | Parameters |"
     $markdown += "|---------|-------|---------|------------|-----|--------|------------|"
