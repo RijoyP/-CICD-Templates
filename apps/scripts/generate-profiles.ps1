@@ -1,40 +1,47 @@
-# ======================================================================
-# FILE: scripts/generate-profiles.ps1
-# DESCRIPTION: Fully dynamic Azure DevOps profile generator
-#              Auto-discovers templates, stages, parameters, and generates profiles + README
-# ======================================================================
+# ===================================================================
+# FILE: generate-profiles.ps1
+# PURPOSE: Auto-generate Azure DevOps profiles and README with parameters
+# ===================================================================
 
 param(
     [string]$TemplatesPath = "./apps/templates",
-    [string]$ProfilesPath  = "./apps/profiles",
+    [string]$ProfilesPath = "./apps/profiles",
     [switch]$Force
 )
 
-Write-Host "`n=========================================" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "=========================================" -ForegroundColor Cyan
 Write-Host "Azure DevOps Profile Generator" -ForegroundColor Cyan
-Write-Host "=========================================`n" -ForegroundColor Cyan
+Write-Host "=========================================" -ForegroundColor Cyan
+Write-Host ""
 
-# Verify templates path
+# Check templates path
 if (-not (Test-Path $TemplatesPath)) {
     Write-Error "Templates path not found: $TemplatesPath"
     exit 1
 }
 
-# =========================
+# ====================================================================
 # CONFIGURATION
-# =========================
+# ====================================================================
 $stageOrder = @("build", "linting", "unit-tests", "sca", "publish")
 $specialFolders = @("shared", "none", "sca", "publish")
 
-# Discover app types
-$appTypes = Get-ChildItem -Path $TemplatesPath -Directory | Where-Object { $_.Name -notin $specialFolders } | Select-Object -ExpandProperty Name
+Write-Host "[CONFIG] Stage Order: $($stageOrder -join ' -> ')" -ForegroundColor Cyan
 
-# Detect common vs app-specific stages
+# ====================================================================
+# DISCOVER APP TYPES
+# ====================================================================
+$appTypes = Get-ChildItem -Path $TemplatesPath -Directory | Where-Object {
+    $_.Name -notin $specialFolders
+} | Select-Object -ExpandProperty Name
+
+# Determine common vs app-specific stages
 $commonStages = @()
 $appSpecificStages = @()
 foreach ($stage in $stageOrder) {
-    $stageFolderPath = Join-Path $TemplatesPath $stage
-    if (Test-Path $stageFolderPath) { $commonStages += $stage } else { $appSpecificStages += $stage }
+    if (Test-Path (Join-Path $TemplatesPath $stage)) { $commonStages += $stage }
+    else { $appSpecificStages += $stage }
 }
 
 Write-Host "[AUTO-DISCOVERED]" -ForegroundColor Green
@@ -44,125 +51,160 @@ Write-Host "  Common Stages: $($commonStages -join ', ')" -ForegroundColor Green
 Write-Host "  Special Folders: $($specialFolders -join ', ')" -ForegroundColor Magenta
 Write-Host ""
 
-# =========================
+# ====================================================================
 # HELPER FUNCTIONS
-# =========================
-
+# ====================================================================
 function Get-TemplateParameters {
     param([string]$FilePath)
     if (-not (Test-Path $FilePath)) { return @() }
+
     $params = @()
     $lines = Get-Content $FilePath
     $insideParameters = $false
+
     foreach ($line in $lines) {
         $trimmed = $line.Trim()
         if ($trimmed -match "^parameters:\s*$") { $insideParameters = $true; continue }
         if ($insideParameters -and $trimmed -match "^(stages:|jobs:|steps:)") { break }
-        if ($insideParameters -and $trimmed -match "^- name:\s*(\w+)") { $params += @{ "name"=$Matches[1]; "type"="string"; "default"="" } }
-        elseif ($insideParameters -and $trimmed -match "^\s*type:\s*(\w+)" -and $params.Count -gt 0) { $params[-1]["type"] = $Matches[1] }
-        elseif ($insideParameters -and $trimmed -match "^\s*default:\s*['""]?([^'""]*)['""]?" -and $params.Count -gt 0) { $params[-1]["default"] = $Matches[1] }
+
+        if ($insideParameters -and $trimmed -match "^- name:\s*(\w+)") {
+            $paramName = $Matches[1]
+            $params += @{ "name" = $paramName; "type" = "string"; "default" = "" }
+        }
+        elseif ($insideParameters -and $trimmed -match "^\s*type:\s*(\w+)" -and $params.Count -gt 0) {
+            $params[-1]["type"] = $Matches[1]
+        }
+        elseif ($insideParameters -and $trimmed -match "^\s*default:\s*[""']?([^""']*)[""']?" -and $params.Count -gt 0) {
+            $params[-1]["default"] = $Matches[1]
+        }
     }
     return $params
 }
 
 function Get-AppTemplateStructure {
-    param([string]$AppType, [string]$TemplatesPath, [array]$AppSpecificStages, [array]$CommonStages)
+    param(
+        [string]$AppType,
+        [string]$TemplatesPath,
+        [array]$AppSpecificStages,
+        [array]$CommonStages
+    )
+
     $structure = @{}
     $appTypePath = Join-Path $TemplatesPath $AppType
     $nonePath = Join-Path $TemplatesPath "none"
-    Write-Host "  Discovering templates for: $AppType" -ForegroundColor Yellow
 
-    foreach ($stage in $stageOrder) {
-        $structure[$stage] = @{ "variants"=@{}; "isCommon"=$false }
+    foreach ($stageName in $stageOrder) {
+        $structure[$stageName] = @{ "variants" = @{}; "isCommon" = $false }
 
-        if ($stage -in $AppSpecificStages) {
-            $stageFiles = Get-ChildItem -Path $appTypePath -Filter "$stage-*.yaml" -ErrorAction SilentlyContinue
-            foreach ($file in $stageFiles) {
-                if ($file.BaseName -match "^$stage-(.+)$") { $structure[$stage]["variants"][$Matches[1]] = $file.FullName }
+        if ($stageName -in $AppSpecificStages) {
+            if (Test-Path $appTypePath) {
+                $stageFiles = Get-ChildItem -Path $appTypePath -Filter "$stageName-*.yaml"
+                foreach ($templateFile in $stageFiles) {
+                    if ($templateFile.BaseName -match "^$stageName-(.+)$") {
+                        $variantName = $Matches[1]
+                        $structure[$stageName]["variants"][$variantName] = $templateFile.FullName
+                    }
+                }
             }
-
-            $noneFile = Join-Path $nonePath "$stage-none.yaml"
-            if (Test-Path $noneFile) { $structure[$stage]["variants"]["none"] = $noneFile }
-
-        } elseif ($stage -in $CommonStages) {
-            $structure[$stage]["isCommon"] = $true
-            $stagePath = Join-Path $TemplatesPath $stage
-            $stageFiles = Get-ChildItem -Path $stagePath -Filter "$stage-*.yaml" -ErrorAction SilentlyContinue
-            foreach ($file in $stageFiles) { if ($file.BaseName -match "^$stage-(.+)$") { $structure[$stage]["variants"][$Matches[1]] = $file.FullName } }
+            # none template fallback
+            $noneFile = Join-Path $nonePath "$stageName-none.yaml"
+            if (Test-Path $noneFile) { $structure[$stageName]["variants"]["none"] = $noneFile }
+        }
+        elseif ($stageName -in $CommonStages) {
+            $stagePath = Join-Path $TemplatesPath $stageName
+            $structure[$stageName]["isCommon"] = $true
+            if (Test-Path $stagePath) {
+                $stageFiles = Get-ChildItem -Path $stagePath -Filter "$stageName-*.yaml"
+                foreach ($templateFile in $stageFiles) {
+                    if ($templateFile.BaseName -match "^$stageName-(.+)$") {
+                        $variantName = $Matches[1]
+                        $structure[$stageName]["variants"][$variantName] = $templateFile.FullName
+                    }
+                }
+            }
         }
 
-        if (-not $structure[$stage]["variants"].ContainsKey("none")) {
-            Write-Host "    [WARN] Missing 'none' template for $stage" -ForegroundColor Yellow
+        if (-not $structure[$stageName]["variants"].ContainsKey("none")) {
+            Write-Host "[WARN] No 'none' template found for $stageName" -ForegroundColor Yellow
         }
     }
-
     return $structure
 }
 
 function Get-RelativePath {
-    param([string]$FromPath, [string]$ToPath)
+    param([string]$FromPath,[string]$ToPath)
     $fromUri = (New-Object System.Uri ((Resolve-Path $FromPath).Path))
     $toUri = (New-Object System.Uri ((Resolve-Path $ToPath).Path))
     if ($fromUri.Scheme -ne $toUri.Scheme) { return $ToPath }
     $relativeUri = $fromUri.MakeRelativeUri($toUri)
-    return [System.Uri]::UnescapeDataString($relativeUri.ToString()) -replace '\\','/'
+    $relativePath = [System.Uri]::UnescapeDataString($relativeUri.ToString()) -replace '\\','/'
+    return $relativePath
 }
 
 function Generate-ProfileContent {
-    param([string]$AppType, [hashtable]$StageSelection, [hashtable]$AllParameters, [hashtable]$TemplateStructure)
-
+    param([string]$AppType,[hashtable]$StageSelection,[hashtable]$AllParameters,[hashtable]$TemplateStructure)
+    
     $content = @()
-    $enabledDesc = @()
-    foreach ($stage in $stageOrder) {
-        $variant = $StageSelection[$stage]
-        if ($variant -and $variant -ne "none") {
-            if ($variant -eq $AppType -or $variant -eq $stage) { $enabledDesc += $stage }
-            elseif ($variant -eq "all") { $enabledDesc += "$stage(all)" }
-            else { $enabledDesc += "$stage($variant)" }
-        }
-    }
-
-    $description = if ($enabledDesc.Count -gt 0) { $enabledDesc -join ", " } else { "none" }
     $content += "# Auto-generated profile for $AppType"
-    $content += "# Stages: $description"
-    $content += "# Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')`n"
+    $content += "# Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+    $content += ""
 
+    # Collect parameters
     $usedParameters = @{}
     foreach ($stage in $stageOrder) {
         $variant = $StageSelection[$stage]
         if (-not $variant -or $variant -eq "none") { continue }
         $templatePath = $TemplateStructure[$stage]["variants"][$variant]
         if ($templatePath) {
-            $params = Get-TemplateParameters -FilePath $templatePath
-            foreach ($p in $params) { $usedParameters[$p.name] = $p }
+            $templateParams = Get-TemplateParameters -FilePath $templatePath
+            foreach ($param in $templateParams) {
+                $usedParameters[$param.name] = $param
+            }
         }
     }
 
     $content += "parameters:"
     if ($usedParameters.Count -gt 0) {
         foreach ($paramName in ($usedParameters.Keys | Sort-Object)) {
-            $p = $usedParameters[$paramName]
-            $defaultValue = if (![string]::IsNullOrEmpty($p.default)) { $p.default } else { "" }
-            $content += "  - name: $($p.name)"
-            $content += "    type: $($p.type)"
+            $param = $usedParameters[$paramName]
+            $content += "  - name: $paramName"
+            $content += "    type: $($param.type)"
+            $defaultValue = if (![string]::IsNullOrEmpty($param.default)) { $param.default } else { "" }
             $content += "    default: '$defaultValue'"
         }
-    } else { $content += "  # No parameters required for this profile" }
+    }
+    else {
+        $content += "  # No parameters required"
+    }
 
-    $content += "`nstages:"
+    $content += ""
+    $content += "stages:"
+
     $profileDir = Split-Path -Parent (Join-Path $ProfilesPath $AppType)
     foreach ($stage in $stageOrder) {
         $variant = $StageSelection[$stage]
-        if (-not $variant -or $variant -eq "none") { $variant="none" }
-        $templatePath = $TemplateStructure[$stage]["variants"][$variant]
-        if ($templatePath) {
-            $relPath = Get-RelativePath -FromPath $profileDir -ToPath $templatePath
-            $content += "  - template: ../../$relPath"
-            $params = Get-TemplateParameters -FilePath $templatePath
-            if ($params.Count -gt 0) {
-                $content += "    parameters:"
-                foreach ($p in $params) { $content += "      $($p.name): `${{ parameters.$($p.name) }}" }
-            } else { $content += "    parameters: {}" }
+        if (-not $variant -or $variant -eq "none") {
+            $noneTemplate = $TemplateStructure[$stage]["variants"]["none"]
+            if ($noneTemplate) {
+                $templateRelativePath = Get-RelativePath -FromPath $profileDir -ToPath $noneTemplate
+                $content += "  - template: ../../$templateRelativePath"
+                $content += "    parameters: {}"
+            }
+        }
+        else {
+            $templatePath = $TemplateStructure[$stage]["variants"][$variant]
+            if ($templatePath) {
+                $templateRelativePath = Get-RelativePath -FromPath $profileDir -ToPath $templatePath
+                $content += "  - template: ../../$templateRelativePath"
+                $templateParams = Get-TemplateParameters -FilePath $templatePath
+                if ($templateParams.Count -gt 0) {
+                    $content += "    parameters:"
+                    foreach ($p in $templateParams) {
+                        $content += "      $($p.name): `${{ parameters.$($p.name) }}"
+                    }
+                }
+                else { $content += "    parameters: {}" }
+            }
         }
     }
 
@@ -170,7 +212,7 @@ function Generate-ProfileContent {
 }
 
 function Generate-ProfileReadme {
-    param([string]$ProfilesRoot, [string]$TemplatesRoot)
+    param([string]$ProfilesRoot)
 
     $readmePath = Join-Path $ProfilesRoot "README.md"
     $markdown = @()
@@ -185,6 +227,8 @@ function Generate-ProfileReadme {
             $profileName = $_.Name
             $build="-"; $lint="-"; $unit="-"; $sca="-"; $publish="-"; $params=@()
             $content = Get-Content $_.FullName -Raw
+
+            # Templates
             foreach ($line in $content -split "`n") {
                 if ($line -match "template: \.\./\.\./templates/(.+?\.yaml)") {
                     $templateRel = $Matches[1]
@@ -195,7 +239,17 @@ function Generate-ProfileReadme {
                     elseif ($templateRel -match "publish-") { $publish=$templateRel }
                 }
             }
+
+            # Parameters
+            if ($content -match "(?s)parameters:\s*(.+?)(?=`nstages:|$)") {
+                $paramText = $Matches[1]
+                foreach ($line in $paramText -split "`n") {
+                    if ($line -match "^- name:\s*(\w+)") { $params += $Matches[1] }
+                }
+            }
+
             $paramsStr = if ($params.Count -gt 0) { $params -join ", " } else { "-" }
+
             $markdown += ("| {0}/{1} | {2} | {3} | {4} | {5} | {6} | {7} |" -f $appType,$profileName,$build,$lint,$unit,$sca,$publish,$paramsStr)
         }
     }
@@ -205,78 +259,63 @@ function Generate-ProfileReadme {
     Write-Host "✅ README.md generated at $readmePath" -ForegroundColor Green
 }
 
-# =========================
+# ====================================================================
 # MAIN EXECUTION
-# =========================
-
+# ====================================================================
 if (-not (Test-Path $ProfilesPath)) { New-Item -ItemType Directory -Path $ProfilesPath -Force | Out-Null }
+
 $totalGenerated = 0
 
 foreach ($appType in $appTypes) {
-    Write-Host "`n=========================================" -ForegroundColor Cyan
-    Write-Host "Processing: $appType" -ForegroundColor Cyan
-    Write-Host "=========================================" -ForegroundColor Cyan
-
+    Write-Host "Processing $appType..." -ForegroundColor Cyan
     $templateStructure = Get-AppTemplateStructure -AppType $appType -TemplatesPath $TemplatesPath -AppSpecificStages $appSpecificStages -CommonStages $commonStages
 
-    # Collect parameters
-    $allParameters = @{}
+    # Build stage options
+    $stageOptions = @{}
     foreach ($stage in $stageOrder) {
-        foreach ($variant in $templateStructure[$stage]["variants"].Keys) {
-            if ($variant -eq "none") { continue }
-            $tmplPath = $templateStructure[$stage]["variants"][$variant]
-            foreach ($p in Get-TemplateParameters -FilePath $tmplPath) {
-                $key = "$stage-$variant-$($p.name)"
-                if (-not $allParameters.ContainsKey($key)) { $allParameters[$key] = @{ "name"=$p.name; "type"=$p.type; "default"=$p.default; "stage"=$stage; "variant"=$variant } }
-            }
-        }
+        $options = @("none") + ($templateStructure[$stage]["variants"].Keys | Where-Object { $_ -ne "none" })
+        $stageOptions[$stage] = $options
     }
 
-    # Stage options
-    $stageOptions = @{}
-    foreach ($stage in $stageOrder) { $stageOptions[$stage] = @("none") + ($templateStructure[$stage]["variants"].Keys | Where-Object { $_ -ne "none" }) }
-
-    # Profile path
     $appProfilePath = Join-Path $ProfilesPath $appType
     if (-not (Test-Path $appProfilePath)) { New-Item -ItemType Directory -Path $appProfilePath -Force | Out-Null }
+
     $profileCount = 0
 
     function Generate-Combinations {
-        param([int]$StageIndex, [hashtable]$CurrentSelection)
+        param([int]$StageIndex,[hashtable]$CurrentSelection)
         if ($StageIndex -ge $stageOrder.Count) {
-            $global:profileCount++
+            $profileCount++
             $nameParts = @($appType)
             foreach ($stage in $stageOrder) {
                 $variant = $CurrentSelection[$stage]
                 if ($variant -eq "none") { $nameParts += "none" }
                 elseif ($variant -eq $appType -or $variant -eq $stage) { $nameParts += $stage }
-                elseif ($variant -eq "all") { $nameParts += "all" }
                 else { $nameParts += $variant }
             }
             $fileName = ($nameParts -join "-") + ".yaml"
             $filePath = Join-Path $appProfilePath $fileName
             if ((Test-Path $filePath) -and -not $Force) { return }
-            $profileContent = Generate-ProfileContent -AppType $appType -StageSelection $CurrentSelection -AllParameters $allParameters -TemplateStructure $templateStructure
+
+            $profileContent = Generate-ProfileContent -AppType $appType -StageSelection $CurrentSelection -AllParameters @{} -TemplateStructure $templateStructure
             [System.IO.File]::WriteAllText($filePath, $profileContent, (New-Object System.Text.UTF8Encoding $false))
             return
         }
 
-        $stage = $stageOrder[$StageIndex]
-        foreach ($option in $stageOptions[$stage]) {
+        $currentStage = $stageOrder[$StageIndex]
+        foreach ($option in $stageOptions[$currentStage]) {
             $newSelection = $CurrentSelection.Clone()
-            $newSelection[$stage] = $option
+            $newSelection[$currentStage] = $option
             Generate-Combinations -StageIndex ($StageIndex + 1) -CurrentSelection $newSelection
         }
     }
 
     Generate-Combinations -StageIndex 0 -CurrentSelection @{}
-    Write-Host "[COMPLETE] Generated $profileCount profiles for $appType" -ForegroundColor Green
     $totalGenerated += $profileCount
 }
 
-Write-Host "`n=========================================" -ForegroundColor Cyan
-Write-Host "Generation Complete! Total profiles generated: $totalGenerated" -ForegroundColor Green
-Write-Host "=========================================" -ForegroundColor Cyan
-
 # Generate README
-Generate-ProfileReadme -ProfilesRoot $ProfilesPath -TemplatesRoot $TemplatesPath
+Generate-ProfileReadme -ProfilesRoot $ProfilesPath
+
+Write-Host "Total profiles generated: $totalGenerated" -ForegroundColor Green
+Write-Host "All done!" -ForegroundColor Cyan
