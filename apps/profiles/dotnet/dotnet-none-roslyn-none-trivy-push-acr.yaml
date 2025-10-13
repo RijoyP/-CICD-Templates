@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting(roslyn), sca(trivy), publish(push-acr)
-# Generated: 2025-10-13 06:23:14
+# Generated: 2025-10-13 06:31:41
 
 parameters:
   - name: acrName

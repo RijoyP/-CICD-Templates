@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting(stylecop), unit-tests, sca(all), publish(scan-image)
-# Generated: 2025-10-13 06:23:16
+# Generated: 2025-10-13 06:31:45
 
 parameters:
   - name: applicationFolder

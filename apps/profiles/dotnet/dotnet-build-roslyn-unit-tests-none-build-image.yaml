@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting(roslyn), unit-tests, publish(build-image)
-# Generated: 2025-10-13 06:23:16
+# Generated: 2025-10-13 06:31:46
 
 parameters:
   - name: analyzerLevel
