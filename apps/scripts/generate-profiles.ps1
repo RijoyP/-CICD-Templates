@@ -407,12 +407,11 @@ function Generate-ProfileReadme {
             $profileFile = $_.FullName
             $profileName = $_.Name
 
-            # Initialize default values
-            $build = "—"
-            $lint = "—"
-            $unit = "—"
-            $sca = "—"
-            $publish = "—"
+            $build = "-"
+            $lint = "-"
+            $unit = "-"
+            $sca = "-"
+            $publish = "-"
             $params = @()
 
             $content = Get-Content $profileFile -Raw
