@@ -217,11 +217,11 @@ function Generate-ProfileReadme {
         [string]$TemplatesRoot
     )
 
-    Write-Host "📘 Generating README.md for all profiles..." -ForegroundColor Cyan
+    Write-Host "Generating README.md for all profiles..." -ForegroundColor Cyan
 
     $readmePath = Join-Path $ProfilesRoot "README.md"
     $markdown = @()
-    $markdown += "# 🧭 Azure DevOps Pipeline Profiles"
+    $markdown += "# Azure DevOps Pipeline Profiles"
     $markdown += ""
     $markdown += "This file is **auto-generated** by `generate-profiles.ps1`. Do not edit manually."
     $markdown += ""
@@ -232,7 +232,7 @@ function Generate-ProfileReadme {
 
     Get-ChildItem -Directory $ProfilesRoot | ForEach-Object {
         $appType = $_.Name
-        Write-Host "📦 Processing $appType profiles..." -ForegroundColor Yellow
+        Write-Host "Processing $appType profiles..." -ForegroundColor Yellow
 
         Get-ChildItem -Path $_.FullName -Filter "*.yaml" | ForEach-Object {
             $profileFile = $_.FullName
@@ -293,7 +293,7 @@ function Generate-ProfileReadme {
     # =========================
     # Add sample code for app team
     # =========================
-    $markdown += "## 📌 Sample Usage by Application Team"
+    $markdown += "## Sample Usage by Application Team"
     $markdown += ""
     $markdown += "```yaml"
     $markdown += "resources:"
