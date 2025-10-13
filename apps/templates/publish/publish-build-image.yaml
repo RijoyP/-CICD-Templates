@@ -29,7 +29,11 @@ parameters:
 stages:
   - stage: Publish
     displayName: 'Build Docker Image'
-    dependsOn: []
+    displayName: "Publish Artifacts"
+    dependsOn:
+      - Linting
+      - UnitTests
+      - SCA
     jobs:
       - job: BuildDockerImage
         displayName: 'Build Docker Image'
