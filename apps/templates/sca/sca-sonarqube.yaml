@@ -13,7 +13,7 @@ parameters:
     default: "SonarQube-Connection"
 
 stages:
-- stage: SCA_SonarQube
+- stage: SCA
   displayName: "Static Code Analysis - SonarQube"
   dependsOn: Build
   condition: succeeded()
