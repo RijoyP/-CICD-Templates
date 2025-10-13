@@ -2,6 +2,11 @@ parameters:
   - name: buildConfiguration
     type: string
     default: Release
+
+  - name: unitTestProjectPath
+    type: string
+    default: 'tests/UnitTests/UnitTests.csproj'
+
 stages:
   - stage: UnitTests
     displayName: "Run .NET Unit Tests"
@@ -10,8 +15,9 @@ stages:
         pool:
           vmImage: "windows-latest"
         steps:
-          - script: dotnet test --configuration ${{ parameters.buildConfiguration }} --no-build --logger trx
+          - script: dotnet test ${{ parameters.unitTestProjectPath }} --configuration ${{ parameters.buildConfiguration }} --no-build --logger trx
             displayName: "Run Unit Tests"
+
           - task: PublishTestResults@2
             inputs:
               testResultsFiles: "**/*.trx"
