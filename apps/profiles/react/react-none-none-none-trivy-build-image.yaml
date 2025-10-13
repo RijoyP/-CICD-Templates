@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: sca(trivy), publish(build-image)
-# Generated: 2025-10-13 07:32:31
+# Generated: 2025-10-13 07:42:39
 
 parameters:
   - name: applicationFolder
@@ -32,18 +32,18 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../../apps/templates/none/build-none.yaml
+  - template: ../../templates/none/build-none.yaml
     parameters: {}
-  - template: ../../../apps/templates/none/linting-none.yaml
+  - template: ../../templates/none/linting-none.yaml
     parameters: {}
-  - template: ../../../apps/templates/none/unit-tests-none.yaml
+  - template: ../../templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../../../apps/templates/sca/sca-trivy.yaml
+  - template: ../../templates/sca/sca-trivy.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: ../../../apps/templates/publish/publish-build-image.yaml
+  - template: ../../templates/publish/publish-build-image.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dockerfilePath: ${{ parameters.dockerfilePath }}

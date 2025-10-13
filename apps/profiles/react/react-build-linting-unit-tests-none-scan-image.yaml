@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build, linting, unit-tests, publish(scan-image)
-# Generated: 2025-10-13 07:32:40
+# Generated: 2025-10-13 07:42:46
 
 parameters:
   - name: applicationFolder
@@ -50,27 +50,27 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../../apps/templates/react/build-react.yaml
+  - template: ../../templates/react/build-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       buildCommand: ${{ parameters.buildCommand }}
       buildOutputFolder: ${{ parameters.buildOutputFolder }}
-  - template: ../../../apps/templates/react/linting-react.yaml
+  - template: ../../templates/react/linting-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       lintCommand: ${{ parameters.lintCommand }}
       lintFailOnError: ${{ parameters.lintFailOnError }}
-  - template: ../../../apps/templates/react/unit-tests-react.yaml
+  - template: ../../templates/react/unit-tests-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../../../apps/templates/sca/sca-none.yaml
+  - template: ../../templates/sca/sca-none.yaml
     parameters: {}
-  - template: ../../../apps/templates/publish/publish-scan-image.yaml
+  - template: ../../templates/publish/publish-scan-image.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

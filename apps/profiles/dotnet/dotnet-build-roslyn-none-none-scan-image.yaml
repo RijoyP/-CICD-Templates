@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting(roslyn), publish(scan-image)
-# Generated: 2025-10-13 07:32:27
+# Generated: 2025-10-13 07:42:32
 
 parameters:
   - name: analyzerLevel
@@ -35,21 +35,21 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../../apps/templates/dotnet/build-dotnet.yaml
+  - template: ../../templates/dotnet/build-dotnet.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
-  - template: ../../../apps/templates/dotnet/linting-roslyn.yaml
+  - template: ../../templates/dotnet/linting-roslyn.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
       analyzerLevel: ${{ parameters.analyzerLevel }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../../apps/templates/none/unit-tests-none.yaml
+  - template: ../../templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../../../apps/templates/sca/sca-none.yaml
+  - template: ../../templates/sca/sca-none.yaml
     parameters: {}
-  - template: ../../../apps/templates/publish/publish-scan-image.yaml
+  - template: ../../templates/publish/publish-scan-image.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

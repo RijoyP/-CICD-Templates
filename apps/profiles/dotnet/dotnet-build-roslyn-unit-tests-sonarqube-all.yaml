@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting(roslyn), unit-tests, sca(sonarqube), publish(all)
-# Generated: 2025-10-13 07:32:27
+# Generated: 2025-10-13 07:42:33
 
 parameters:
   - name: analyzerLevel
@@ -29,24 +29,24 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../../apps/templates/dotnet/build-dotnet.yaml
+  - template: ../../templates/dotnet/build-dotnet.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
-  - template: ../../../apps/templates/dotnet/linting-roslyn.yaml
+  - template: ../../templates/dotnet/linting-roslyn.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
       analyzerLevel: ${{ parameters.analyzerLevel }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../../apps/templates/dotnet/unit-tests-dotnet.yaml
+  - template: ../../templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
-  - template: ../../../apps/templates/sca/sca-sonarqube.yaml
+  - template: ../../templates/sca/sca-sonarqube.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
-  - template: ../../../apps/templates/publish/publish-all.yaml
+  - template: ../../templates/publish/publish-all.yaml
     parameters: {}

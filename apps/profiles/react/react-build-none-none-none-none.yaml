@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: build
-# Generated: 2025-10-13 07:32:36
+# Generated: 2025-10-13 07:42:43
 
 parameters:
   - name: applicationFolder
@@ -17,17 +17,17 @@ parameters:
     default: '18.x'
 
 stages:
-  - template: ../../../apps/templates/react/build-react.yaml
+  - template: ../../templates/react/build-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       buildCommand: ${{ parameters.buildCommand }}
       buildOutputFolder: ${{ parameters.buildOutputFolder }}
-  - template: ../../../apps/templates/none/linting-none.yaml
+  - template: ../../templates/none/linting-none.yaml
     parameters: {}
-  - template: ../../../apps/templates/none/unit-tests-none.yaml
+  - template: ../../templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../../../apps/templates/sca/sca-none.yaml
+  - template: ../../templates/sca/sca-none.yaml
     parameters: {}
-  - template: ../../../apps/templates/publish/publish-none.yaml
+  - template: ../../templates/publish/publish-none.yaml
     parameters: {}
