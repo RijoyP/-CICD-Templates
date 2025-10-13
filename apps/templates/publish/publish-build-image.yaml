@@ -52,7 +52,7 @@ stages:
             inputs:
               command: 'build'
               dockerfile: '${{ parameters.applicationFolder }}/${{ parameters.dockerfilePath }}'
-              buildContext: '${{ parameters.applicationFolder }}/${{ parameters.dockerContext }}'
+              buildContext: '${{ parameters.dockerContext }}'
               repository: '${{ parameters.imageName }}'
               tags: |
                 ${{ parameters.imageTag }}
