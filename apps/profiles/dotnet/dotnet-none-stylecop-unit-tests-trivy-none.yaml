@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting(stylecop), unit-tests, sca(trivy)
-# Generated: 2025-10-13 06:56:00
+# Generated: 2025-10-13 07:32:25
 
 parameters:
   - name: applicationFolder
@@ -26,21 +26,21 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../../templates/none/build-none.yaml
+  - template: ../../../apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../../templates/dotnet/linting-stylecop.yaml
+  - template: ../../../apps/templates/dotnet/linting-stylecop.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
       treatWarningsAsErrors: ${{ parameters.treatWarningsAsErrors }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../../templates/dotnet/unit-tests-dotnet.yaml
+  - template: ../../../apps/templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
-  - template: ../../../templates/sca/sca-trivy.yaml
+  - template: ../../../apps/templates/sca/sca-trivy.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: ../../../templates/publish/publish-none.yaml
+  - template: ../../../apps/templates/publish/publish-none.yaml
     parameters: {}

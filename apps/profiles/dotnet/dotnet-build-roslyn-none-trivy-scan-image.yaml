@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting(roslyn), sca(trivy), publish(scan-image)
-# Generated: 2025-10-13 06:56:01
+# Generated: 2025-10-13 07:32:27
 
 parameters:
   - name: analyzerLevel
@@ -38,24 +38,24 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../../templates/dotnet/build-dotnet.yaml
+  - template: ../../../apps/templates/dotnet/build-dotnet.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
-  - template: ../../../templates/dotnet/linting-roslyn.yaml
+  - template: ../../../apps/templates/dotnet/linting-roslyn.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
       analyzerLevel: ${{ parameters.analyzerLevel }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../../templates/none/unit-tests-none.yaml
+  - template: ../../../apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../../../templates/sca/sca-trivy.yaml
+  - template: ../../../apps/templates/sca/sca-trivy.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: ../../../templates/publish/publish-scan-image.yaml
+  - template: ../../../apps/templates/publish/publish-scan-image.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

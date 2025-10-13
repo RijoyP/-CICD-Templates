@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting(prettier), publish(push-acr)
-# Generated: 2025-10-13 06:56:05
+# Generated: 2025-10-13 07:32:32
 
 parameters:
   - name: acrName
@@ -29,18 +29,18 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../../templates/none/build-none.yaml
+  - template: ../../../apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../../templates/react/linting-prettier.yaml
+  - template: ../../../apps/templates/react/linting-prettier.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../../templates/none/unit-tests-none.yaml
+  - template: ../../../apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../../../templates/sca/sca-none.yaml
+  - template: ../../../apps/templates/sca/sca-none.yaml
     parameters: {}
-  - template: ../../../templates/publish/publish-push-acr.yaml
+  - template: ../../../apps/templates/publish/publish-push-acr.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

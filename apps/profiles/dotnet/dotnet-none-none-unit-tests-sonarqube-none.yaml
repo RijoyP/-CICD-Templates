@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: unit-tests, sca(sonarqube)
-# Generated: 2025-10-13 06:55:57
+# Generated: 2025-10-13 07:32:20
 
 parameters:
   - name: applicationFolder
@@ -20,18 +20,18 @@ parameters:
     default: 'SonarQube-Connection'
 
 stages:
-  - template: ../../../templates/none/build-none.yaml
+  - template: ../../../apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../../templates/none/linting-none.yaml
+  - template: ../../../apps/templates/none/linting-none.yaml
     parameters: {}
-  - template: ../../../templates/dotnet/unit-tests-dotnet.yaml
+  - template: ../../../apps/templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
-  - template: ../../../templates/sca/sca-sonarqube.yaml
+  - template: ../../../apps/templates/sca/sca-sonarqube.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
-  - template: ../../../templates/publish/publish-none.yaml
+  - template: ../../../apps/templates/publish/publish-none.yaml
     parameters: {}

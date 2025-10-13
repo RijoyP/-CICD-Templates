@@ -1,18 +1,18 @@
 # Auto-generated profile for react
 # Stages: none
-# Generated: 2025-10-13 06:56:04
+# Generated: 2025-10-13 07:32:31
 
 parameters:
   # No parameters required for this profile
 
 stages:
-  - template: ../../../templates/none/build-none.yaml
+  - template: ../../../apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../../templates/none/linting-none.yaml
+  - template: ../../../apps/templates/none/linting-none.yaml
     parameters: {}
-  - template: ../../../templates/none/unit-tests-none.yaml
+  - template: ../../../apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../../../templates/sca/sca-none.yaml
+  - template: ../../../apps/templates/sca/sca-none.yaml
     parameters: {}
-  - template: ../../../templates/publish/publish-none.yaml
+  - template: ../../../apps/templates/publish/publish-none.yaml
     parameters: {}

@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: linting, sca(trivy), publish(push-acr)
-# Generated: 2025-10-13 06:55:59
+# Generated: 2025-10-13 07:32:23
 
 parameters:
   - name: acrName
@@ -32,19 +32,19 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../../templates/none/build-none.yaml
+  - template: ../../../apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../../templates/dotnet/linting-dotnet.yaml
+  - template: ../../../apps/templates/dotnet/linting-dotnet.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
-  - template: ../../../templates/none/unit-tests-none.yaml
+  - template: ../../../apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../../../templates/sca/sca-trivy.yaml
+  - template: ../../../apps/templates/sca/sca-trivy.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: ../../../templates/publish/publish-push-acr.yaml
+  - template: ../../../apps/templates/publish/publish-push-acr.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

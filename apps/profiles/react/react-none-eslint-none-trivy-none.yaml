@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting(eslint), sca(trivy)
-# Generated: 2025-10-13 06:56:06
+# Generated: 2025-10-13 07:32:35
 
 parameters:
   - name: applicationFolder
@@ -23,20 +23,20 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../../templates/none/build-none.yaml
+  - template: ../../../apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../../templates/react/linting-eslint.yaml
+  - template: ../../../apps/templates/react/linting-eslint.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       eslintMaxWarnings: ${{ parameters.eslintMaxWarnings }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../../templates/none/unit-tests-none.yaml
+  - template: ../../../apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../../../templates/sca/sca-trivy.yaml
+  - template: ../../../apps/templates/sca/sca-trivy.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: ../../../templates/publish/publish-none.yaml
+  - template: ../../../apps/templates/publish/publish-none.yaml
     parameters: {}

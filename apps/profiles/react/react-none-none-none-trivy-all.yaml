@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: sca(trivy), publish(all)
-# Generated: 2025-10-13 06:56:04
+# Generated: 2025-10-13 07:32:31
 
 parameters:
   - name: applicationFolder
@@ -14,16 +14,16 @@ parameters:
     default: 'HIGH,CRITICAL'
 
 stages:
-  - template: ../../../templates/none/build-none.yaml
+  - template: ../../../apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../../templates/none/linting-none.yaml
+  - template: ../../../apps/templates/none/linting-none.yaml
     parameters: {}
-  - template: ../../../templates/none/unit-tests-none.yaml
+  - template: ../../../apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../../../templates/sca/sca-trivy.yaml
+  - template: ../../../apps/templates/sca/sca-trivy.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-  - template: ../../../templates/publish/publish-all.yaml
+  - template: ../../../apps/templates/publish/publish-all.yaml
     parameters: {}

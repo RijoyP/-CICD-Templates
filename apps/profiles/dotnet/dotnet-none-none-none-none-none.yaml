@@ -1,18 +1,18 @@
 # Auto-generated profile for dotnet
 # Stages: none
-# Generated: 2025-10-13 06:55:57
+# Generated: 2025-10-13 07:32:19
 
 parameters:
   # No parameters required for this profile
 
 stages:
-  - template: ../../../templates/none/build-none.yaml
+  - template: ../../../apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../../templates/none/linting-none.yaml
+  - template: ../../../apps/templates/none/linting-none.yaml
     parameters: {}
-  - template: ../../../templates/none/unit-tests-none.yaml
+  - template: ../../../apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../../../templates/sca/sca-none.yaml
+  - template: ../../../apps/templates/sca/sca-none.yaml
     parameters: {}
-  - template: ../../../templates/publish/publish-none.yaml
+  - template: ../../../apps/templates/publish/publish-none.yaml
     parameters: {}
