@@ -358,9 +358,19 @@ foreach ($appType in $appTypes) {
             $nameParts = @($appType)
             foreach ($stage in $stageOrder) {
                 $variant = $CurrentSelection[$stage]
-                if ($variant -eq "none") { $nameParts += "none" }
-                else { $nameParts += $variant }
+
+                if ($variant -eq "none") { 
+                    $nameParts += "none" 
+                }
+                elseif ($variant -eq $stage) { 
+                    $nameParts += $stage 
+                }
+                else { 
+                    # Only append variant if it's different from stage
+                    $nameParts += $variant 
+                }
             }
+
             $fileName = ($nameParts -join "-") + ".yaml"
             $filePath = Join-Path $appProfilePath $fileName
             if ((Test-Path $filePath) -and -not $Force) { return }
