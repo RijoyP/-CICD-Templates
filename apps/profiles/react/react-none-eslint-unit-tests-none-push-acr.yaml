@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting(eslint), unit-tests, publish(push-acr)
-# Generated: 2025-10-12 19:44:06
+# Generated: 2025-10-13 06:23:19
 
 parameters:
   - name: acrName
@@ -38,23 +38,23 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../.././apps/templates/none/build-none.yaml
+  - template: ../../templates/./apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../apps/templates/react/linting-eslint.yaml
+  - template: ../templates/react/linting-eslint.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       eslintMaxWarnings: ${{ parameters.eslintMaxWarnings }}
       vmImage: ${{ parameters.vmImage }}
-  - template: ../../apps/templates/react/unit-tests-react.yaml
+  - template: ../templates/react/unit-tests-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       testCommand: ${{ parameters.testCommand }}
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
-  - template: ../../apps/templates/sca/sca-none.yaml
+  - template: ../../templates/sca/sca-none.yaml
     parameters: {}
-  - template: ../../apps/templates/publish/publish-push-acr.yaml
+  - template: ../templates/publish/publish-push-acr.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

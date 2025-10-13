@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, linting, unit-tests, publish(push-acr)
-# Generated: 2025-10-12 19:44:00
+# Generated: 2025-10-13 06:23:17
 
 parameters:
   - name: acrName
@@ -32,19 +32,19 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../apps/templates/dotnet/build-dotnet.yaml
+  - template: ../templates/dotnet/build-dotnet.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
-  - template: ../../apps/templates/dotnet/linting-dotnet.yaml
+  - template: ../templates/dotnet/linting-dotnet.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
-  - template: ../../apps/templates/dotnet/unit-tests-dotnet.yaml
+  - template: ../templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
-  - template: ../../apps/templates/sca/sca-none.yaml
+  - template: ../../templates/sca/sca-none.yaml
     parameters: {}
-  - template: ../../apps/templates/publish/publish-push-acr.yaml
+  - template: ../templates/publish/publish-push-acr.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

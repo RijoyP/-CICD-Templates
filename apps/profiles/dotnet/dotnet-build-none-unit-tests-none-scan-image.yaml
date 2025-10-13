@@ -1,6 +1,6 @@
 # Auto-generated profile for dotnet
 # Stages: build, unit-tests, publish(scan-image)
-# Generated: 2025-10-12 19:43:58
+# Generated: 2025-10-13 06:23:16
 
 parameters:
   - name: applicationFolder
@@ -35,18 +35,18 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../../apps/templates/dotnet/build-dotnet.yaml
+  - template: ../templates/dotnet/build-dotnet.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
-  - template: ../.././apps/templates/none/linting-none.yaml
+  - template: ../../templates/./apps/templates/none/linting-none.yaml
     parameters: {}
-  - template: ../../apps/templates/dotnet/unit-tests-dotnet.yaml
+  - template: ../templates/dotnet/unit-tests-dotnet.yaml
     parameters:
       buildConfiguration: ${{ parameters.buildConfiguration }}
-  - template: ../../apps/templates/sca/sca-none.yaml
+  - template: ../../templates/sca/sca-none.yaml
     parameters: {}
-  - template: ../../apps/templates/publish/publish-scan-image.yaml
+  - template: ../templates/publish/publish-scan-image.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

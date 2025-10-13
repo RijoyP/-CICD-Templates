@@ -1,6 +1,6 @@
 # Auto-generated profile for react
 # Stages: linting, sca(sonarqube), publish(scan-image)
-# Generated: 2025-10-12 19:44:03
+# Generated: 2025-10-13 06:23:19
 
 parameters:
   - name: applicationFolder
@@ -47,23 +47,23 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - template: ../.././apps/templates/none/build-none.yaml
+  - template: ../../templates/./apps/templates/none/build-none.yaml
     parameters: {}
-  - template: ../../apps/templates/react/linting-react.yaml
+  - template: ../templates/react/linting-react.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       nodeVersion: ${{ parameters.nodeVersion }}
       lintCommand: ${{ parameters.lintCommand }}
       lintFailOnError: ${{ parameters.lintFailOnError }}
-  - template: ../.././apps/templates/none/unit-tests-none.yaml
+  - template: ../../templates/./apps/templates/none/unit-tests-none.yaml
     parameters: {}
-  - template: ../../apps/templates/sca/sca-sonarqube.yaml
+  - template: ../templates/sca/sca-sonarqube.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
-  - template: ../../apps/templates/publish/publish-scan-image.yaml
+  - template: ../templates/publish/publish-scan-image.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}
