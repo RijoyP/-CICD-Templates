@@ -1,6 +1,7 @@
 stages:
 - stage: UnitTests_Skipped
   displayName: "Unit Tests - Skipped"
+  dependsOn: Build
   condition: false
   jobs:
   - job: Placeholder
