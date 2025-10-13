@@ -1,0 +1,67 @@
+# Auto-generated profile for react
+# Generated: 2025-10-13 09:55:15
+
+parameters:
+  - name: applicationFolder
+    type: string
+    default: ''
+  - name: buildArgs
+    type: string
+    default: ''
+  - name: codeCoverageThreshold
+    type: number
+    default: '80'
+  - name: dockerContext
+    type: string
+    default: '.'
+  - name: dockerfilePath
+    type: string
+    default: 'Dockerfile'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: '$(Build.BuildId)'
+  - name: lintCommand
+    type: string
+    default: 'npm run lint'
+  - name: lintFailOnError
+    type: boolean
+    default: 'true'
+  - name: nodeVersion
+    type: string
+    default: '18.x'
+  - name: testCommand
+    type: string
+    default: 'npm test'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - template: ../../templates/none/build-none.yaml
+    parameters: {}
+  - template: ../../templates/react/linting-react.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      nodeVersion: ${{ parameters.nodeVersion }}
+      lintCommand: ${{ parameters.lintCommand }}
+      lintFailOnError: ${{ parameters.lintFailOnError }}
+  - template: ../../templates/react/unit-tests-react.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      nodeVersion: ${{ parameters.nodeVersion }}
+      testCommand: ${{ parameters.testCommand }}
+      codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
+  - template: ../../templates/sca/sca-none.yaml
+    parameters: {}
+  - template: ../../templates/publish/publish-build-image.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dockerfilePath: ${{ parameters.dockerfilePath }}
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+      buildArgs: ${{ parameters.buildArgs }}
+      dockerContext: ${{ parameters.dockerContext }}
+      vmImage: ${{ parameters.vmImage }}

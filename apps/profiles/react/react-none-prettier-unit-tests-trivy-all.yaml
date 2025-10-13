@@ -1,0 +1,47 @@
+# Auto-generated profile for react
+# Generated: 2025-10-13 09:55:15
+
+parameters:
+  - name: applicationFolder
+    type: string
+    default: '.'
+  - name: codeCoverageThreshold
+    type: number
+    default: '80'
+  - name: nodeVersion
+    type: string
+    default: '18.x'
+  - name: testCommand
+    type: string
+    default: 'npm test'
+  - name: trivyFormat
+    type: string
+    default: 'table'
+  - name: trivySeverity
+    type: string
+    default: 'HIGH,CRITICAL'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - template: ../../templates/none/build-none.yaml
+    parameters: {}
+  - template: ../../templates/react/linting-prettier.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      nodeVersion: ${{ parameters.nodeVersion }}
+      vmImage: ${{ parameters.vmImage }}
+  - template: ../../templates/react/unit-tests-react.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      nodeVersion: ${{ parameters.nodeVersion }}
+      testCommand: ${{ parameters.testCommand }}
+      codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
+  - template: ../../templates/sca/sca-trivy.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      trivySeverity: ${{ parameters.trivySeverity }}
+      trivyFormat: ${{ parameters.trivyFormat }}
+  - template: ../../templates/publish/publish-all.yaml
+    parameters: {}

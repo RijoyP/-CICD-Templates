@@ -1,0 +1,78 @@
+# Auto-generated profile for dotnet
+# Generated: 2025-10-13 09:55:13
+
+parameters:
+  - name: acrName
+    type: string
+    default: ''
+  - name: acrServiceConnection
+    type: string
+    default: ''
+  - name: additionalTags
+    type: string
+    default: 'latest'
+  - name: applicationFolder
+    type: string
+    default: '.'
+  - name: buildConfiguration
+    type: string
+    default: 'Release'
+  - name: dependencyCheckVersion
+    type: string
+    default: '8.4.0'
+  - name: dotnetVersion
+    type: string
+    default: '8.0.x'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: '$(Build.BuildId)'
+  - name: sonarQubeProjectKey
+    type: string
+    default: ''
+  - name: sonarQubeProjectName
+    type: string
+    default: ''
+  - name: sonarQubeServiceConnection
+    type: string
+    default: 'SonarQube-Connection'
+  - name: trivyFormat
+    type: string
+    default: 'table'
+  - name: trivySeverity
+    type: string
+    default: 'HIGH,CRITICAL'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - template: ../../templates/dotnet/build-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+  - template: ../../templates/dotnet/linting-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+  - template: ../../templates/dotnet/unit-tests-dotnet.yaml
+    parameters:
+      buildConfiguration: ${{ parameters.buildConfiguration }}
+  - template: ../../templates/sca/sca-all.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
+      sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
+      sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
+      trivySeverity: ${{ parameters.trivySeverity }}
+      trivyFormat: ${{ parameters.trivyFormat }}
+      dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
+  - template: ../../templates/publish/publish-push-acr.yaml
+    parameters:
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+      acrName: ${{ parameters.acrName }}
+      acrServiceConnection: ${{ parameters.acrServiceConnection }}
+      additionalTags: ${{ parameters.additionalTags }}
+      vmImage: ${{ parameters.vmImage }}

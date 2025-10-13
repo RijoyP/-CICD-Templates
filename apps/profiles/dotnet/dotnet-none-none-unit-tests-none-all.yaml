@@ -1,0 +1,20 @@
+# Auto-generated profile for dotnet
+# Generated: 2025-10-13 09:55:09
+
+parameters:
+  - name: buildConfiguration
+    type: string
+    default: 'Release'
+
+stages:
+  - template: ../../templates/none/build-none.yaml
+    parameters: {}
+  - template: ../../templates/none/linting-none.yaml
+    parameters: {}
+  - template: ../../templates/dotnet/unit-tests-dotnet.yaml
+    parameters:
+      buildConfiguration: ${{ parameters.buildConfiguration }}
+  - template: ../../templates/sca/sca-none.yaml
+    parameters: {}
+  - template: ../../templates/publish/publish-all.yaml
+    parameters: {}

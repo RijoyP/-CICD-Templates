@@ -1,0 +1,37 @@
+# Auto-generated profile for dotnet
+# Generated: 2025-10-13 09:55:11
+
+parameters:
+  - name: applicationFolder
+    type: string
+    default: '.'
+  - name: dotnetVersion
+    type: string
+    default: '8.0.x'
+  - name: sonarQubeProjectKey
+    type: string
+    default: ''
+  - name: sonarQubeProjectName
+    type: string
+    default: ''
+  - name: sonarQubeServiceConnection
+    type: string
+    default: 'SonarQube-Connection'
+
+stages:
+  - template: ../../templates/dotnet/build-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+  - template: ../../templates/none/linting-none.yaml
+    parameters: {}
+  - template: ../../templates/none/unit-tests-none.yaml
+    parameters: {}
+  - template: ../../templates/sca/sca-sonarqube.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
+      sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
+      sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
+  - template: ../../templates/publish/publish-all.yaml
+    parameters: {}
