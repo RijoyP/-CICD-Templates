@@ -1,5 +1,5 @@
 stages:
-- stage: Build_Skipped
+- stage: Build
   displayName: "Build - Skipped"
   condition: false
   jobs:
