@@ -1,0 +1,53 @@
+# Auto-generated profile for dotnet
+# Generated: 2025-10-13 09:47:50
+
+parameters:
+  - name: acrName
+    type: string
+    default: ''
+  - name: acrServiceConnection
+    type: string
+    default: ''
+  - name: additionalTags
+    type: string
+    default: 'latest'
+  - name: applicationFolder
+    type: string
+    default: 'src/MyApp'
+  - name: buildConfiguration
+    type: string
+    default: 'Release'
+  - name: dotnetVersion
+    type: string
+    default: '8.0.x'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: '$(Build.BuildId)'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - template: ../../templates/dotnet/build-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+  - template: ../../templates/dotnet/linting-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+  - template: ../../templates/dotnet/unit-tests-dotnet.yaml
+    parameters:
+      buildConfiguration: ${{ parameters.buildConfiguration }}
+  - template: ../../templates/sca/sca-none.yaml
+    parameters: {}
+  - template: ../../templates/publish/publish-push-acr.yaml
+    parameters:
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+      acrName: ${{ parameters.acrName }}
+      acrServiceConnection: ${{ parameters.acrServiceConnection }}
+      additionalTags: ${{ parameters.additionalTags }}
+      vmImage: ${{ parameters.vmImage }}

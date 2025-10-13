@@ -1,0 +1,58 @@
+# Auto-generated profile for dotnet
+# Generated: 2025-10-13 09:47:49
+
+parameters:
+  - name: applicationFolder
+    type: string
+    default: '.'
+  - name: dotnetVersion
+    type: string
+    default: '8.0.x'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: '$(Build.BuildId)'
+  - name: trivyExitCode
+    type: string
+    default: '0'
+  - name: trivyFormat
+    type: string
+    default: 'table'
+  - name: trivyIgnoreUnfixed
+    type: boolean
+    default: 'false'
+  - name: trivySeverity
+    type: string
+    default: 'HIGH,CRITICAL'
+  - name: trivyTimeout
+    type: string
+    default: '10m'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  - template: ../../templates/dotnet/build-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+  - template: ../../templates/none/linting-none.yaml
+    parameters: {}
+  - template: ../../templates/none/unit-tests-none.yaml
+    parameters: {}
+  - template: ../../templates/sca/sca-trivy.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      trivySeverity: ${{ parameters.trivySeverity }}
+      trivyFormat: ${{ parameters.trivyFormat }}
+  - template: ../../templates/publish/publish-scan-image.yaml
+    parameters:
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+      trivySeverity: ${{ parameters.trivySeverity }}
+      trivyExitCode: ${{ parameters.trivyExitCode }}
+      trivyIgnoreUnfixed: ${{ parameters.trivyIgnoreUnfixed }}
+      trivyTimeout: ${{ parameters.trivyTimeout }}
+      vmImage: ${{ parameters.vmImage }}

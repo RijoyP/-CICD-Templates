@@ -1,0 +1,42 @@
+# Auto-generated profile for react
+# Generated: 2025-10-13 09:47:53
+
+parameters:
+  - name: applicationFolder
+    type: string
+    default: '.'
+  - name: buildCommand
+    type: string
+    default: 'npm run build'
+  - name: buildOutputFolder
+    type: string
+    default: 'build'
+  - name: lintCommand
+    type: string
+    default: 'npm run lint'
+  - name: lintFailOnError
+    type: boolean
+    default: 'true'
+  - name: nodeVersion
+    type: string
+    default: '18.x'
+
+stages:
+  - template: ../../templates/react/build-react.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      nodeVersion: ${{ parameters.nodeVersion }}
+      buildCommand: ${{ parameters.buildCommand }}
+      buildOutputFolder: ${{ parameters.buildOutputFolder }}
+  - template: ../../templates/react/linting-react.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      nodeVersion: ${{ parameters.nodeVersion }}
+      lintCommand: ${{ parameters.lintCommand }}
+      lintFailOnError: ${{ parameters.lintFailOnError }}
+  - template: ../../templates/none/unit-tests-none.yaml
+    parameters: {}
+  - template: ../../templates/sca/sca-none.yaml
+    parameters: {}
+  - template: ../../templates/publish/publish-none.yaml
+    parameters: {}

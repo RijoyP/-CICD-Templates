@@ -1,0 +1,34 @@
+# Auto-generated profile for dotnet
+# Generated: 2025-10-13 09:47:50
+
+parameters:
+  - name: applicationFolder
+    type: string
+    default: '.'
+  - name: dotnetVersion
+    type: string
+    default: '8.0.x'
+  - name: trivyFormat
+    type: string
+    default: 'table'
+  - name: trivySeverity
+    type: string
+    default: 'HIGH,CRITICAL'
+
+stages:
+  - template: ../../templates/dotnet/build-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+  - template: ../../templates/dotnet/linting-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+  - template: ../../templates/none/unit-tests-none.yaml
+    parameters: {}
+  - template: ../../templates/sca/sca-trivy.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      trivySeverity: ${{ parameters.trivySeverity }}
+      trivyFormat: ${{ parameters.trivyFormat }}
+  - template: ../../templates/publish/publish-none.yaml
+    parameters: {}
