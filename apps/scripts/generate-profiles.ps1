@@ -311,9 +311,9 @@ function Generate-ProfileReadme {
     $markdown += "```"
     $markdown += ""
     $markdown += "_Notes:_"
-    $markdown += "- `dotnet` → Build stage"
-    $markdown += "- `Linting` → Linting stage"
-    $markdown += "- `none` → Stage skipped"
+    $markdown += "- 'dotnet' => Build stage"
+    $markdown += "- 'Linting' => Linting stage"
+    $markdown += "- 'none' => Stage skipped"
     $markdown += "- All parameters defined in the profile YAML are available to override."
 
     Set-Content -Path $readmePath -Value ($markdown -join "`n") -Encoding UTF8
