@@ -647,7 +647,7 @@ Each profile combines **build**, **linting**, **unit-test**, **SCA**, and **publ
 | /react-react-react-react-trivy-push-acr.yaml | dotnet | Linting | UnitTests | SCA | Publish | acrName, acrServiceConnection, additionalTags, applicationFolder, buildCommand, buildOutputFolder, codeCoverageThreshold, imageName, imageTag, lintCommand, lintFailOnError, nodeVersion, testCommand, trivyFormat, trivySeverity, vmImage |
 | /react-react-react-react-trivy-scan-image.yaml | dotnet | Linting | UnitTests | SCA | Publish | applicationFolder, buildCommand, buildOutputFolder, codeCoverageThreshold, imageName, imageTag, lintCommand, lintFailOnError, nodeVersion, testCommand, trivyExitCode, trivyFormat, trivyIgnoreUnfixed, trivySeverity, trivyTimeout, vmImage |
 
-> Last updated: 2025-10-13 09:47:57
+> Last updated: 2025-10-13 09:51:53
 
 ## Sample Usage by Application Team
 
