@@ -1,4 +1,27 @@
-﻿# ðŸ§­ Azure DevOps Pipeline Profiles
+﻿## Sample Usage by Application Team
+
+_Notes:_
+- 'dotnet' => Build stage
+- 'Linting' => Linting stage
+- 'none' => Stage skipped
+- All parameters defined in the profile YAML are available to override.
+
+```yaml
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: Base Foundation/CICD-Templates
+      ref: refs/heads/main
+
+extends:
+  template: apps/profiles/dotnet/dotnet-none-Linting-none-none.yaml@templates
+
+  parameters:
+    applicationFolder: 'Services/Basket/BasketApi'
+    dotnetVersion: '8.0.x'
+```
+# ðŸ§­ Azure DevOps Pipeline Profiles
 
 This file is **auto-generated** by generate-profiles.ps1. Do not edit manually.
 
@@ -645,4 +668,4 @@ This file is **auto-generated** by generate-profiles.ps1. Do not edit manually.
 | react/react-none-prettier-unit-tests-trivy-push-acr.yaml | none/build-none.yaml | react/linting-prettier.yaml | react/unit-tests-react.yaml | sca/sca-trivy.yaml | publish/publish-push-acr.yaml | applicationFolder, nodeVersion, vmImage, testCommand, codeCoverageThreshold, trivySeverity, trivyFormat, imageName, imageTag, acrName, acrServiceConnection, additionalTags |
 | react/react-none-prettier-unit-tests-trivy-scan-image.yaml | none/build-none.yaml | react/linting-prettier.yaml | react/unit-tests-react.yaml | sca/sca-trivy.yaml | publish/publish-scan-image.yaml | applicationFolder, nodeVersion, vmImage, testCommand, codeCoverageThreshold, trivySeverity, trivyFormat, imageName, imageTag, trivyExitCode, trivyIgnoreUnfixed, trivyTimeout |
 
-> Last updated: 2025-10-13 09:55:25
+> Last updated: 2025-10-13 09:59:32
