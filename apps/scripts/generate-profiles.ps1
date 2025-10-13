@@ -396,9 +396,8 @@ function Generate-ProfileReadme {
     $markdown += "Each profile combines **build**, **linting**, **unit-test**, **SCA**, and **publish** stages using templates from `apps/templates/`."
     $markdown += ""
     $markdown += '| Profile | Build | Linting | Unit Tests | SCA | Publish | Parameters |'
-    $markdown += '|----------|--------|----------|-------------|------|----------|-------------|'
+    $markdown += '|---------|-------|---------|------------|-----|--------|------------|'
 
-    # Loop through each app type (dotnet, react, java, etc.)
     Get-ChildItem -Directory $ProfilesRoot | ForEach-Object {
         $appType = $_.Name
         Write-Host "📦 Processing $appType profiles..." -ForegroundColor Yellow
@@ -407,6 +406,7 @@ function Generate-ProfileReadme {
             $profileFile = $_.FullName
             $profileName = $_.Name
 
+            # Initialize default values
             $build = "-"
             $lint = "-"
             $unit = "-"
@@ -417,13 +417,11 @@ function Generate-ProfileReadme {
             $content = Get-Content $profileFile -Raw
             $referencedTemplates = @()
 
-            # Extract template references
             foreach ($line in $content -split '\n') {
                 if ($line -match "template:\s*\.\./\.\./templates/(.+?\.yaml)") {
                     $templateRel = $matches[1]
                     $referencedTemplates += (Join-Path $TemplatesRoot $templateRel)
 
-                    # Identify stage type from path
                     if ($templateRel -match "templates/(dotnet|react|java)/build-") { $build = $templateRel }
                     elseif ($templateRel -match "linting-") { $lint = $templateRel }
                     elseif ($templateRel -match "unit-tests-") { $unit = $templateRel }
@@ -439,24 +437,25 @@ function Generate-ProfileReadme {
                 }
             }
 
-            # Collect all parameters from referenced templates
+            # Collect parameters from all templates
             foreach ($tmpl in $referencedTemplates) {
-                $tmplParams = Get-YamlParameters -filePath $tmpl
+                $tmplParams = Get-TemplateParameters -filePath $tmpl
                 if ($tmplParams.Count -gt 0) {
-                    $params += $tmplParams
+                    $params += $tmplParams | ForEach-Object { $_.name }
                 }
             }
 
             $params = $params | Sort-Object -Unique
-            $paramsStr = if ($params.Count -gt 0) { $params -join ", " } else { "—" }
+            $paramsStr = if ($params.Count -gt 0) { $params -join ", " } else { "-" }
 
-            # Append to markdown
-            $markdown += "| $appType/$profileName | $build | $lint | $unit | $sca | $publish | $paramsStr |"
+            # Append Markdown row
+            $markdown += ("| {0}/{1} | {2} | {3} | {4} | {5} | {6} | {7} |" -f `
+                $appType, $profileName, $build, $lint, $unit, $sca, $publish, $paramsStr)
         }
     }
 
     $markdown += ""
-    $markdown += "> 🛠️ Last updated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+    $markdown += "> Last updated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
     $markdown += ""
 
     Set-Content -Path $readmePath -Value ($markdown -join "`n") -Encoding UTF8
