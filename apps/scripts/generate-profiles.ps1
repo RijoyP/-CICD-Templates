@@ -238,7 +238,6 @@ function Generate-ProfileReadme {
     $markdown += ''
     $markdown += 'extends:'
     $markdown += '  template: apps/profiles/dotnet/dotnet-none-Linting-none-none.yaml@templates'
-    $markdown += ''
     $markdown += '  parameters:'
     $markdown += "    applicationFolder: 'Services/Basket/BasketApi'"
     $markdown += "    dotnetVersion: '8.0.x'"
