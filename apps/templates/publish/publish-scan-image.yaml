@@ -29,7 +29,7 @@ parameters:
 stages:
   - stage: Publish1
     displayName: 'Scan Docker Image'
-    dependsOn: []
+    dependsOn: Publish
     jobs:
       - job: ScanDockerImage
         displayName: 'Scan Docker Image with Trivy'
