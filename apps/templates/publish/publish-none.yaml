@@ -1,6 +1,10 @@
 stages:
 - stage: Publish_Skipped
   displayName: "Publish - Skipped"
+  dependsOn:
+    - Linting
+    - UnitTests
+    - SCA
   condition: false
   jobs:
   - job: Placeholder
