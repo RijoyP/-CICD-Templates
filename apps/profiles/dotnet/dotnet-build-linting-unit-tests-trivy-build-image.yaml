@@ -29,9 +29,18 @@ parameters:
   - name: trivyFormat
     type: string
     default: 'table'
+  - name: trivyExitCode
+    type: string
+    default: '0'
+  - name: trivyIgnoreUnfixed
+    type: boolean
+    default: 'false'
   - name: trivySeverity
     type: string
     default: 'HIGH,CRITICAL'
+  - name: trivyTimeout
+    type: string
+    default: '10m'
   - name: unitTestProjectPath
     type: string
     default: 'tests/UnitTests/UnitTests.csproj'
@@ -64,4 +73,13 @@ stages:
       imageTag: ${{ parameters.imageTag }}
       buildArgs: ${{ parameters.buildArgs }}
       dockerContext: ${{ parameters.dockerContext }}
+      vmImage: ${{ parameters.vmImage }}
+  - template: ../../templates/publish/publish-scan-image.yaml
+    parameters:
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+      trivySeverity: ${{ parameters.trivySeverity }}
+      trivyExitCode: ${{ parameters.trivyExitCode }}
+      trivyIgnoreUnfixed: ${{ parameters.trivyIgnoreUnfixed }}
+      trivyTimeout: ${{ parameters.trivyTimeout }}
       vmImage: ${{ parameters.vmImage }}
