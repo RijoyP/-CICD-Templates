@@ -21,7 +21,10 @@ parameters:
 stages:
   - stage: Publish
     displayName: 'Push to ACR'
-    dependsOn: []
+    dependsOn:
+      - Linting
+      - UnitTests
+      - SCA
     jobs:
       - job: PublishToACR
         displayName: 'Publish to Azure Container Registry'
