@@ -27,7 +27,7 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - stage: Publish
+  - stage: Publish1
     displayName: 'Scan Docker Image'
     dependsOn: []
     jobs:
