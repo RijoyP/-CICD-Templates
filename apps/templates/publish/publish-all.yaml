@@ -52,6 +52,9 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
+- stage: Publish
+  displayName: Publish Docker Image & Scan & Push
+  jobs:
   # ========================================================
   # 1️⃣ BUILD DOCKER IMAGE
   # ========================================================
