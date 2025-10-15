@@ -17,97 +17,19 @@ parameters:
   - name: trivyFormat
     type: string
     default: "table"
-  - name: dependencyCheckVersion
-    type: string
-    default: "8.4.0"
 
 stages:
-- stage: SCA
-  displayName: "Static Code Analysis - All Tools"
-  dependsOn: Build
-  condition: succeeded()
-  jobs:
-  # Job 1: SonarQube Analysis (runs in parallel with others)
-  - job: SonarQube
-    displayName: "SonarQube Code Quality"
-    pool:
-      vmImage: "ubuntu-latest"
-    steps:
-    - task: SonarQubePrepare@5
-      displayName: "Prepare SonarQube Analysis"
-      inputs:
-        SonarQube: ${{ parameters.sonarQubeServiceConnection }}
-        scannerMode: 'CLI'
-        configMode: 'manual'
-        cliProjectKey: ${{ parameters.sonarQubeProjectKey }}
-        cliProjectName: ${{ parameters.sonarQubeProjectName }}
-        cliSources: ${{ parameters.applicationFolder }}
-    
-    - task: SonarQubeAnalyze@5
-      displayName: "Run SonarQube Analysis"
-    
-    - task: SonarQubePublish@5
-      displayName: "Publish SonarQube Results"
-      inputs:
-        pollingTimeoutSec: '300'
-  
-  # Job 2: Trivy Security Scan (runs in parallel with others)
-  - job: Trivy
-    displayName: "Trivy Security Scan"
-    pool:
-      vmImage: "ubuntu-latest"
-    steps:
-    - script: |
-        wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo apt-key add -
-        echo "deb https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee -a /etc/apt/sources.list.d/trivy.list
-        sudo apt-get update
-        sudo apt-get install trivy -y
-      displayName: "Install Trivy"
-    
-    - script: |
-        cd ${{ parameters.applicationFolder }}
-        trivy fs --severity ${{ parameters.trivySeverity }} --format ${{ parameters.trivyFormat }} .
-      displayName: "Run Trivy Filesystem Scan"
-    
-    - script: |
-        cd ${{ parameters.applicationFolder }}
-        trivy fs --severity ${{ parameters.trivySeverity }} --format json --output $(Build.ArtifactStagingDirectory)/trivy-report.json .
-      displayName: "Generate Trivy JSON Report"
-      continueOnError: true
-    
-    - task: PublishPipelineArtifact@1
-      displayName: "Publish Trivy Report"
-      inputs:
-        targetPath: '$(Build.ArtifactStagingDirectory)/trivy-report.json'
-        artifact: 'trivy-scan-results'
-        publishLocation: 'pipeline'
-      condition: always()
-  
-  # Job 3: OWASP Dependency Check (runs in parallel with others)
-  - job: DependencyCheck
-    displayName: "OWASP Dependency Check"
-    pool:
-      vmImage: "ubuntu-latest"
-    steps:
-    - script: |
-        wget https://github.com/jeremylong/DependencyCheck/releases/download/v${{ parameters.dependencyCheckVersion }}/dependency-check-${{ parameters.dependencyCheckVersion }}-release.zip
-        unzip dependency-check-${{ parameters.dependencyCheckVersion }}-release.zip
-      displayName: "Install OWASP Dependency Check"
-    
-    - script: |
-        ./dependency-check/bin/dependency-check.sh \
-          --scan ${{ parameters.applicationFolder }} \
-          --format JSON \
-          --format HTML \
-          --out $(Build.ArtifactStagingDirectory)/dependency-check \
-          --project "$(Build.Repository.Name)"
-      displayName: "Run Dependency Check"
-      continueOnError: true
-    
-    - task: PublishPipelineArtifact@1
-      displayName: "Publish Dependency Check Reports"
-      inputs:
-        targetPath: '$(Build.ArtifactStagingDirectory)/dependency-check'
-        artifact: 'dependency-check-results'
-        publishLocation: 'pipeline'
-      condition: always()
+# Include SonarQube Stage
+- template: sca_sonarqube.yaml
+  parameters:
+    applicationFolder: ${{ parameters.applicationFolder }}
+    sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
+    sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
+    sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
+
+# Include Trivy Stage
+- template: sca_trivy.yaml
+  parameters:
+    applicationFolder: ${{ parameters.applicationFolder }}
+    trivySeverity: ${{ parameters.trivySeverity }}
+    trivyFormat: ${{ parameters.trivyFormat }}
