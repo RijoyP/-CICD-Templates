@@ -1,5 +1,5 @@
 # Auto-generated profile for react
-# Generated: 2025-10-13 13:39:18
+# Generated: 2025-10-15 13:46:26
 
 parameters:
   - name: applicationFolder
@@ -11,9 +11,6 @@ parameters:
   - name: codeCoverageThreshold
     type: number
     default: '80'
-  - name: dependencyCheckVersion
-    type: string
-    default: '8.4.0'
   - name: dockerContext
     type: string
     default: '.'
@@ -77,7 +74,6 @@ stages:
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-      dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
   - template: ../../templates/publish/publish-build-image.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}

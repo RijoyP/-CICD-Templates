@@ -1,5 +1,5 @@
 # Auto-generated profile for react
-# Generated: 2025-10-13 13:39:21
+# Generated: 2025-10-15 13:46:28
 
 parameters:
   - name: applicationFolder
@@ -11,9 +11,6 @@ parameters:
   - name: buildOutputFolder
     type: string
     default: 'build'
-  - name: dependencyCheckVersion
-    type: string
-    default: '8.4.0'
   - name: eslintMaxWarnings
     type: string
     default: '0'
@@ -62,6 +59,5 @@ stages:
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-      dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
   - template: ../../templates/publish/publish-none.yaml
     parameters: {}

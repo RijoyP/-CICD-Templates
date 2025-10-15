@@ -1,13 +1,10 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-13 13:39:13
+# Generated: 2025-10-15 13:46:21
 
 parameters:
   - name: applicationFolder
     type: string
     default: '.'
-  - name: dependencyCheckVersion
-    type: string
-    default: '8.4.0'
   - name: dotnetVersion
     type: string
     default: '8.0.x'
@@ -44,6 +41,5 @@ stages:
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
-      dependencyCheckVersion: ${{ parameters.dependencyCheckVersion }}
   - template: ../../templates/publish/publish-none.yaml
     parameters: {}

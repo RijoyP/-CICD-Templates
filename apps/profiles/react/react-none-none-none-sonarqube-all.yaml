@@ -1,10 +1,34 @@
 # Auto-generated profile for react
-# Generated: 2025-10-13 13:39:16
+# Generated: 2025-10-15 13:46:23
 
 parameters:
+  - name: acrName
+    type: string
+    default: ''
+  - name: acrServiceConnection
+    type: string
+    default: ''
+  - name: additionalTags
+    type: string
+    default: 'latest'
   - name: applicationFolder
     type: string
+    default: ''
+  - name: buildArgs
+    type: string
+    default: ''
+  - name: dockerContext
+    type: string
     default: '.'
+  - name: dockerfilePath
+    type: string
+    default: 'Dockerfile'
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: '$(Build.BuildId)'
   - name: sonarQubeProjectKey
     type: string
     default: ''
@@ -14,6 +38,21 @@ parameters:
   - name: sonarQubeServiceConnection
     type: string
     default: 'SonarQube-Connection'
+  - name: trivyExitCode
+    type: string
+    default: '0'
+  - name: trivyIgnoreUnfixed
+    type: boolean
+    default: 'false'
+  - name: trivySeverity
+    type: string
+    default: 'HIGH,CRITICAL'
+  - name: trivyTimeout
+    type: string
+    default: '10m'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
 
 stages:
   - template: ../../templates/none/build-none.yaml
@@ -29,4 +68,18 @@ stages:
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
   - template: ../../templates/publish/publish-all.yaml
-    parameters: {}
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dockerfilePath: ${{ parameters.dockerfilePath }}
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+      buildArgs: ${{ parameters.buildArgs }}
+      dockerContext: ${{ parameters.dockerContext }}
+      trivySeverity: ${{ parameters.trivySeverity }}
+      trivyExitCode: ${{ parameters.trivyExitCode }}
+      trivyIgnoreUnfixed: ${{ parameters.trivyIgnoreUnfixed }}
+      trivyTimeout: ${{ parameters.trivyTimeout }}
+      acrName: ${{ parameters.acrName }}
+      acrServiceConnection: ${{ parameters.acrServiceConnection }}
+      additionalTags: ${{ parameters.additionalTags }}
+      vmImage: ${{ parameters.vmImage }}
