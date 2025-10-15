@@ -1,0 +1,53 @@
+# ==============================================================================
+# FILE: templates/linting/linting_all.yaml
+# DESCRIPTION: Reuse all .NET linting templates in a unified pipeline
+# STAGES:
+#   1. Dotnet Format (basic code style)
+#   2. Roslyn Analyzer checks
+#   3. StyleCop Code Analysis
+# ==============================================================================
+
+parameters:
+  - name: applicationFolder
+    type: string
+    default: ''
+  - name: dotnetVersion
+    type: string
+    default: '8.0.x'
+  - name: analyzerLevel
+    type: string
+    default: 'latest'
+  - name: treatWarningsAsErrors
+    type: boolean
+    default: false
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+  # ========================================================
+  # 1️⃣ LINT USING DOTNET FORMAT
+  # ========================================================
+  - template: linting-dotnet.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+
+  # ========================================================
+  # 2️⃣ RUN ROSLYN ANALYZERS
+  # ========================================================
+  - template: linting-roslyn.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+      analyzerLevel: ${{ parameters.analyzerLevel }}
+      vmImage: ${{ parameters.vmImage }}
+
+  # ========================================================
+  # 3️⃣ RUN STYLECOP ANALYSIS
+  # ========================================================
+  - template: linting-stylecop.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dotnetVersion: ${{ parameters.dotnetVersion }}
+      treatWarningsAsErrors: ${{ parameters.treatWarningsAsErrors }}
+      vmImage: ${{ parameters.vmImage }}
