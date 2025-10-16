@@ -62,7 +62,7 @@ stages:
   # ========================================================
   # BUILD DOCKER IMAGE
   # ========================================================
-  - template: jobs/job_build-docker-image.yaml
+  - template: ../publish/jobs/job_build-docker-image.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dockerfilePath: ${{ parameters.dockerfilePath }}
@@ -75,7 +75,7 @@ stages:
   # ========================================================
   # SCAN DOCKER IMAGE WITH TRIVY
   # ========================================================
-  - template: jobs/job_scan-docker-image.yaml
+  - template: ../publish/jobs/job_scan-docker-image.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}
@@ -88,7 +88,7 @@ stages:
   # ========================================================
   # PUSH DOCKER IMAGE TO ACR
   # ========================================================
-  - template: jobs/job_push-docker-acr.yaml
+  - template: ../publish/jobs/job_push-docker-acr.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}
