@@ -37,7 +37,7 @@ stages:
   # ========================================================
   # SCAN DOCKER IMAGE WITH TRIVY
   # ========================================================
-  - template: jobs/job_scan-docker-image.yaml
+  - template: ../publish/jobs/job_scan-docker-image.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}
