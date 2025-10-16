@@ -27,51 +27,22 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - stage: Publish
-    displayName: 'Build Docker Image'
-    dependsOn:
-      - Linting
-      - UnitTests
-      - SCA
-    jobs:
-      - job: BuildDockerImage
-        displayName: 'Build Docker Image'
-        pool:
-          vmImage: ${{ parameters.vmImage }}
-        steps:
-          - checkout: self
-            displayName: 'Checkout Code'
-          
-          - script: |
-              echo "Listing all files in build context:"
-              ls -R
-            displayName: 'Debug Build Context'
-
-          - task: Docker@2
-            displayName: 'Build Docker Image'
-            inputs:
-              command: 'build'
-              dockerfile: '${{ parameters.applicationFolder }}/${{ parameters.dockerfilePath }}'
-              buildContext: '${{ parameters.dockerContext }}'
-              repository: '${{ parameters.imageName }}'
-              tags: |
-                ${{ parameters.imageTag }}
-                latest
-              arguments: ${{ parameters.buildArgs }}
-
-          - script: |
-              docker save -o $(Build.ArtifactStagingDirectory)/${{ parameters.imageName }}-${{ parameters.imageTag }}.tar ${{ parameters.imageName }}:${{ parameters.imageTag }}
-            displayName: 'Save Docker Image as Tar'
-
-          - task: PublishPipelineArtifact@1
-            displayName: 'Publish Docker Image Artifact'
-            inputs:
-              targetPath: '$(Build.ArtifactStagingDirectory)'
-              artifactName: 'docker-image'
-              publishLocation: 'pipeline'
-
-          - script: |
-              echo "✅ Docker image built successfully"
-              echo "Image: ${{ parameters.imageName }}:${{ parameters.imageTag }}"
-              echo "Size: $(docker image inspect ${{ parameters.imageName }}:${{ parameters.imageTag }} --format='{{.Size}}' | numfmt --to=iec-i --suffix=B)"
-            displayName: 'Display Build Info'
+- stage: Publish
+  displayName: 'Build Docker Image'
+  dependsOn:
+  - Linting
+  - UnitTests
+  - SCA
+  jobs:
+  # ========================================================
+  # BUILD DOCKER IMAGE
+  # ========================================================
+  - template: jobs/job_build-docker-image.yaml
+    parameters:
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dockerfilePath: ${{ parameters.dockerfilePath }}
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+      buildArgs: ${{ parameters.buildArgs }}
+      dockerContext: ${{ parameters.dockerContext }}
+      vmImage: ${{ parameters.vmImage }}
