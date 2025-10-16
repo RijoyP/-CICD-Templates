@@ -1,0 +1,39 @@
+parameters:
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: '$(Build.BuildId)'
+  - name: acrName
+    type: string
+    default: ''
+  - name: acrServiceConnection
+    type: string
+    default: ''
+  - name: additionalTags
+    type: string
+    default: 'latest'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+- stage: Publish
+  dependsOn:
+  - Linting
+  - UnitTests
+  - SCA
+  displayName: Publish Docker Image & Scan & Push
+  jobs:
+  # ========================================================
+  # PUSH DOCKER IMAGE TO ACR
+  # ========================================================
+  - template: jobs/job_push-docker-acr.yaml
+    parameters:
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+      acrName: ${{ parameters.acrName }}
+      acrServiceConnection: ${{ parameters.acrServiceConnection }}
+      additionalTags: ${{ parameters.additionalTags }}
+      vmImage: ${{ parameters.vmImage }}
