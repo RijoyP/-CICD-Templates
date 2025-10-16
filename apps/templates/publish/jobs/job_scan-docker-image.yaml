@@ -1,8 +1,3 @@
-# ==============================================================================
-# FILE: templates/publish/publish-scan-image.yaml
-# Scan Docker Image with Trivy
-# ==============================================================================
-
 parameters:
   - name: imageName
     type: string
@@ -26,23 +21,51 @@ parameters:
     type: string
     default: 'ubuntu-latest'
 
-stages:
-- stage: Publish
-  dependsOn:
-  - Linting
-  - UnitTests
-  - SCA
-  displayName: Publish Docker Image & Scan & Push
-  jobs:
-  # ========================================================
-  # SCAN DOCKER IMAGE WITH TRIVY
-  # ========================================================
-  - template: jobs/job_scan-docker-image.yaml
-    parameters:
-      imageName: ${{ parameters.imageName }}
-      imageTag: ${{ parameters.imageTag }}
-      trivySeverity: ${{ parameters.trivySeverity }}
-      trivyExitCode: ${{ parameters.trivyExitCode }}
-      trivyIgnoreUnfixed: ${{ parameters.trivyIgnoreUnfixed }}
-      trivyTimeout: ${{ parameters.trivyTimeout }}
+jobs:
+  - job: ScanDockerImage
+    displayName: 'Scan Docker Image with Trivy'
+    pool:
       vmImage: ${{ parameters.vmImage }}
+    steps:
+      - checkout: none
+
+      - task: DownloadPipelineArtifact@2
+        displayName: 'Download Docker Image Artifact'
+        inputs:
+          artifactName: 'docker-image'
+          targetPath: '$(Pipeline.Workspace)/docker-image'
+
+      - script: |
+          docker load -i $(Pipeline.Workspace)/docker-image/${{ parameters.imageName }}-${{ parameters.imageTag }}.tar
+        displayName: 'Load Docker Image from Artifact'
+
+      - script: |
+          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo apt-key add -
+          echo "deb https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee -a /etc/apt/sources.list.d/trivy.list
+          sudo apt-get update
+          sudo apt-get install trivy -y
+          trivy --version
+        displayName: 'Install Trivy Scanner'
+
+      - script: |
+          IGNORE_UNFIXED=""
+          if [ "${{ parameters.trivyIgnoreUnfixed }}" = "True" ]; then
+            IGNORE_UNFIXED="--ignore-unfixed"
+          fi
+          trivy image \
+            --severity ${{ parameters.trivySeverity }} \
+            --exit-code ${{ parameters.trivyExitCode }} \
+            --timeout ${{ parameters.trivyTimeout }} \
+            --format json \
+            --output $(Build.ArtifactStagingDirectory)/trivy-report.json \
+            $IGNORE_UNFIXED \
+            ${{ parameters.imageName }}:${{ parameters.imageTag }}
+        displayName: 'Scan Image with Trivy (JSON Report)'
+
+      - task: PublishPipelineArtifact@1
+        displayName: 'Publish Trivy JSON Report'
+        condition: always()
+        inputs:
+          targetPath: '$(Build.ArtifactStagingDirectory)/trivy-report.json'
+          artifactName: 'trivy-scan-report-json'
+          publishLocation: 'pipeline'
