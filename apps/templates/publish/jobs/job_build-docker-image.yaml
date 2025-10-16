@@ -1,8 +1,3 @@
-# ==============================================================================
-# FILE: templates/publish/publish-build-image.yaml
-# Build Docker Image Only
-# ==============================================================================
-
 parameters:
   - name: applicationFolder
     type: string
@@ -26,23 +21,28 @@ parameters:
     type: string
     default: 'ubuntu-latest'
 
-stages:
-- stage: Publish
-  displayName: 'Build Docker Image'
-  dependsOn:
-  - Linting
-  - UnitTests
-  - SCA
-  jobs:
-  # ========================================================
-  # BUILD DOCKER IMAGE
-  # ========================================================
-  - template: jobs/job_build-docker-image.yaml
-    parameters:
-      applicationFolder: ${{ parameters.applicationFolder }}
-      dockerfilePath: ${{ parameters.dockerfilePath }}
-      imageName: ${{ parameters.imageName }}
-      imageTag: ${{ parameters.imageTag }}
-      buildArgs: ${{ parameters.buildArgs }}
-      dockerContext: ${{ parameters.dockerContext }}
+jobs:
+  - job: BuildDockerImage
+    displayName: 'Build Docker Image'
+    pool:
       vmImage: ${{ parameters.vmImage }}
+    steps:
+      - checkout: self
+      - script: |
+          echo "Listing all files in build context:"
+          ls -R
+        displayName: 'Debug Build Context'
+      - task: Docker@2
+        displayName: 'Build Docker Image'
+        inputs:
+          command: 'build'
+          dockerfile: '${{ parameters.applicationFolder }}/${{ parameters.dockerfilePath }}'
+          buildContext: '${{ parameters.dockerContext }}'
+          repository: '${{ parameters.imageName }}'
+          tags: |
+            ${{ parameters.imageTag }}
+            latest
+          arguments: ${{ parameters.buildArgs }}
+        - script: |
+            echo "Docker image ${{ parameters.imageName }}:${{ parameters.imageTag }} built successfully."
+            displayName: 'Post-Build Message'
