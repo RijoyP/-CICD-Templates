@@ -1,0 +1,48 @@
+# ==============================================================================
+# FILE: templates/publish/publish-scan-image.yaml
+# Scan Docker Image with Trivy
+# ==============================================================================
+
+parameters:
+  - name: imageName
+    type: string
+    default: ''
+  - name: imageTag
+    type: string
+    default: '$(Build.BuildId)'
+  - name: trivySeverity
+    type: string
+    default: 'HIGH,CRITICAL'
+  - name: trivyExitCode
+    type: string
+    default: '0'
+  - name: trivyIgnoreUnfixed
+    type: boolean
+    default: false
+  - name: trivyTimeout
+    type: string
+    default: '10m'
+  - name: vmImage
+    type: string
+    default: 'ubuntu-latest'
+
+stages:
+- stage: Publish
+  dependsOn:
+  - Linting
+  - UnitTests
+  - SCA
+  displayName: Publish Docker Image & Scan & Push
+  jobs:
+  # ========================================================
+  # SCAN DOCKER IMAGE WITH TRIVY
+  # ========================================================
+  - template: jobs/job_scan-docker-image.yaml
+    parameters:
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+      trivySeverity: ${{ parameters.trivySeverity }}
+      trivyExitCode: ${{ parameters.trivyExitCode }}
+      trivyIgnoreUnfixed: ${{ parameters.trivyIgnoreUnfixed }}
+      trivyTimeout: ${{ parameters.trivyTimeout }}
+      vmImage: ${{ parameters.vmImage }}
