@@ -29,7 +29,7 @@ stages:
   # ========================================================
   # PUSH DOCKER IMAGE TO ACR
   # ========================================================
-  - template: jobs/job_push-docker-acr.yaml
+  - template: ../publish/jobs/job_push-docker-acr.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}
