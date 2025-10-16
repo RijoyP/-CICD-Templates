@@ -43,4 +43,20 @@ jobs:
             ${{ parameters.imageTag }}
             latest
           arguments: ${{ parameters.buildArgs }}
+      - script: |
+          docker save -o $(Build.ArtifactStagingDirectory)/${{ parameters.imageName }}-${{ parameters.imageTag }}.tar ${{ parameters.imageName }}:${{ parameters.imageTag }}
+        displayName: 'Save Docker Image as Tar'
+
+      - task: PublishPipelineArtifact@1
+        displayName: 'Publish Docker Image Artifact'
+        inputs:
+          targetPath: '$(Build.ArtifactStagingDirectory)'
+          artifactName: 'docker-image'
+          publishLocation: 'pipeline'
+
+      - script: |
+          echo "✅ Docker image built successfully"
+          echo "Image: ${{ parameters.imageName }}:${{ parameters.imageTag }}"
+          echo "Size: $(docker image inspect ${{ parameters.imageName }}:${{ parameters.imageTag }} --format='{{.Size}}' | numfmt --to=iec-i --suffix=B)"
+        displayName: 'Display Build Info'
        
