@@ -1,0 +1,17 @@
+# Auto-generated profile for jobs
+# Generated: 2025-10-16 08:26:59
+
+parameters:
+  # No parameters required
+
+stages:
+  - template: ../../templates/none/build-none.yaml
+    parameters: {}
+  - template: ../../templates/none/linting-none.yaml
+    parameters: {}
+  - template: ../../templates/none/unit-tests-none.yaml
+    parameters: {}
+  - template: ../../templates/sca/sca-none.yaml
+    parameters: {}
+  - template: ../../templates/publish/publish-none.yaml
+    parameters: {}
