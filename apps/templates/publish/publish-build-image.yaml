@@ -37,7 +37,7 @@ stages:
   # ========================================================
   # BUILD DOCKER IMAGE
   # ========================================================
-  - template: jobs/job_build-docker-image.yaml
+  - template: ../publish/jobs/job_build-docker-image.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dockerfilePath: ${{ parameters.dockerfilePath }}
