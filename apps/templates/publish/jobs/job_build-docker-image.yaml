@@ -43,6 +43,4 @@ jobs:
             ${{ parameters.imageTag }}
             latest
           arguments: ${{ parameters.buildArgs }}
-        - script: |
-            echo "Docker image ${{ parameters.imageName }}:${{ parameters.imageTag }} built successfully."
-            displayName: 'Post-Build Message'
+       
