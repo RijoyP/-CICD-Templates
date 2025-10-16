@@ -53,12 +53,16 @@ parameters:
 
 stages:
 - stage: Publish
+  dependsOn:
+  - Linting
+  - UnitTests
+  - SCA
   displayName: Publish Docker Image & Scan & Push
   jobs:
   # ========================================================
-  # 1️⃣ BUILD DOCKER IMAGE
+  # BUILD DOCKER IMAGE
   # ========================================================
-  - template: publish-build-image.yaml
+  - template: jobs/job_build-docker-image.yaml
     parameters:
       applicationFolder: ${{ parameters.applicationFolder }}
       dockerfilePath: ${{ parameters.dockerfilePath }}
@@ -69,9 +73,9 @@ stages:
       vmImage: ${{ parameters.vmImage }}
 
   # ========================================================
-  # 2️⃣ SCAN DOCKER IMAGE WITH TRIVY
+  # SCAN DOCKER IMAGE WITH TRIVY
   # ========================================================
-  - template: publish-scan-image.yaml
+  - template: jobs/job_scan-docker-image.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}
@@ -82,9 +86,9 @@ stages:
       vmImage: ${{ parameters.vmImage }}
 
   # ========================================================
-  # 3️⃣ PUSH DOCKER IMAGE TO ACR
+  # PUSH DOCKER IMAGE TO ACR
   # ========================================================
-  - template: publish-push-acr.yaml
+  - template: jobs/job_push-docker-acr.yaml
     parameters:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}
