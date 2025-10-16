@@ -27,155 +27,22 @@ parameters:
     default: 'ubuntu-latest'
 
 stages:
-  - stage: Publish1
-    displayName: 'Scan Docker Image'
-    dependsOn: Publish
-    jobs:
-      - job: ScanDockerImage
-        displayName: 'Scan Docker Image with Trivy'
-        pool:
-          vmImage: ${{ parameters.vmImage }}
-        steps:
-          - checkout: none
-
-          - task: DownloadPipelineArtifact@2
-            displayName: 'Download Docker Image Artifact'
-            inputs:
-              artifactName: 'docker-image'
-              targetPath: '$(Pipeline.Workspace)/docker-image'
-
-          - script: |
-              docker load -i $(Pipeline.Workspace)/docker-image/${{ parameters.imageName }}-${{ parameters.imageTag }}.tar
-            displayName: 'Load Docker Image from Artifact'
-
-          - script: |
-              docker images | grep "${{ parameters.imageName }}"
-              echo ""
-              echo "Loaded image: ${{ parameters.imageName }}:${{ parameters.imageTag }}"
-            displayName: 'Verify Loaded Image'
-
-          - script: |
-              wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo apt-key add -
-              echo "deb https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee -a /etc/apt/sources.list.d/trivy.list
-              sudo apt-get update
-              sudo apt-get install trivy -y
-              trivy --version
-            displayName: 'Install Trivy Scanner'
-
-          - script: |
-              IGNORE_UNFIXED=""
-              if [ "${{ parameters.trivyIgnoreUnfixed }}" = "True" ]; then
-                IGNORE_UNFIXED="--ignore-unfixed"
-                echo "Ignoring unfixed vulnerabilities"
-              fi
-              
-              echo "Scanning image: ${{ parameters.imageName }}:${{ parameters.imageTag }}"
-              echo "Severity levels: ${{ parameters.trivySeverity }}"
-              echo "Timeout: ${{ parameters.trivyTimeout }}"
-              
-              trivy image \
-                --severity ${{ parameters.trivySeverity }} \
-                --exit-code ${{ parameters.trivyExitCode }} \
-                --timeout ${{ parameters.trivyTimeout }} \
-                --format json \
-                --output $(Build.ArtifactStagingDirectory)/trivy-report.json \
-                $IGNORE_UNFIXED \
-                ${{ parameters.imageName }}:${{ parameters.imageTag }}
-            displayName: 'Scan Image with Trivy (JSON Report)'
-
-          - script: |
-              IGNORE_UNFIXED=""
-              if [ "${{ parameters.trivyIgnoreUnfixed }}" = "True" ]; then
-                IGNORE_UNFIXED="--ignore-unfixed"
-              fi
-              
-              echo "========================================="
-              echo "Trivy Scan Results"
-              echo "========================================="
-              trivy image \
-                --severity ${{ parameters.trivySeverity }} \
-                --format table \
-                --timeout ${{ parameters.trivyTimeout }} \
-                $IGNORE_UNFIXED \
-                ${{ parameters.imageName }}:${{ parameters.imageTag }}
-            displayName: 'Display Scan Results (Table)'
-
-          - script: |
-              trivy image \
-                --format sarif \
-                --timeout ${{ parameters.trivyTimeout }} \
-                --output $(Build.ArtifactStagingDirectory)/trivy-results.sarif \
-                ${{ parameters.imageName }}:${{ parameters.imageTag }} || true
-            displayName: 'Generate SARIF Report (for GitHub/Azure DevOps)'
-            continueOnError: true
-
-          - script: |
-              # Generate HTML report for easy viewing
-              trivy image \
-                --format template \
-                --template "@contrib/html.tpl" \
-                --timeout ${{ parameters.trivyTimeout }} \
-                --output $(Build.ArtifactStagingDirectory)/trivy-report.html \
-                ${{ parameters.imageName }}:${{ parameters.imageTag }} || true
-            displayName: 'Generate HTML Report'
-            continueOnError: true
-
-          - script: |
-              # Parse JSON report and display summary
-              if [ -f "$(Build.ArtifactStagingDirectory)/trivy-report.json" ]; then
-                echo ""
-                echo "========================================="
-                echo "📊 Vulnerability Summary"
-                echo "========================================="
-                
-                CRITICAL=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity=="CRITICAL")] | length' $(Build.ArtifactStagingDirectory)/trivy-report.json)
-                HIGH=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity=="HIGH")] | length' $(Build.ArtifactStagingDirectory)/trivy-report.json)
-                MEDIUM=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity=="MEDIUM")] | length' $(Build.ArtifactStagingDirectory)/trivy-report.json)
-                LOW=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity=="LOW")] | length' $(Build.ArtifactStagingDirectory)/trivy-report.json)
-                
-                echo "🔴 CRITICAL: $CRITICAL"
-                echo "🟠 HIGH:     $HIGH"
-                echo "🟡 MEDIUM:   $MEDIUM"
-                echo "🟢 LOW:      $LOW"
-                echo ""
-                echo "Image: ${{ parameters.imageName }}:${{ parameters.imageTag }}"
-                echo "Scan completed: $(date)"
-                echo "========================================="
-              fi
-            displayName: 'Display Vulnerability Summary'
-            continueOnError: true
-
-          - task: PublishPipelineArtifact@1
-            displayName: 'Publish Trivy JSON Report'
-            condition: always()
-            inputs:
-              targetPath: '$(Build.ArtifactStagingDirectory)/trivy-report.json'
-              artifactName: 'trivy-scan-report-json'
-              publishLocation: 'pipeline'
-
-          - task: PublishPipelineArtifact@1
-            displayName: 'Publish Trivy SARIF Report'
-            condition: always()
-            inputs:
-              targetPath: '$(Build.ArtifactStagingDirectory)/trivy-results.sarif'
-              artifactName: 'trivy-scan-report-sarif'
-              publishLocation: 'pipeline'
-
-          - task: PublishPipelineArtifact@1
-            displayName: 'Publish Trivy HTML Report'
-            condition: always()
-            inputs:
-              targetPath: '$(Build.ArtifactStagingDirectory)/trivy-report.html'
-              artifactName: 'trivy-scan-report-html'
-              publishLocation: 'pipeline'
-
-          - script: |
-              echo ""
-              echo "✅ Docker image scan completed"
-              echo ""
-              echo "📦 Reports published:"
-              echo "  - trivy-scan-report-json"
-              echo "  - trivy-scan-report-sarif"
-              echo "  - trivy-scan-report-html"
-              echo ""
-            displayName: 'Scan Complete Summary'
+- stage: Publish
+  dependsOn:
+  - Linting
+  - UnitTests
+  - SCA
+  displayName: Publish Docker Image & Scan & Push
+  jobs:
+  # ========================================================
+  # SCAN DOCKER IMAGE WITH TRIVY
+  # ========================================================
+  - template: jobs/job_scan-docker-image.yaml
+    parameters:
+      imageName: ${{ parameters.imageName }}
+      imageTag: ${{ parameters.imageTag }}
+      trivySeverity: ${{ parameters.trivySeverity }}
+      trivyExitCode: ${{ parameters.trivyExitCode }}
+      trivyIgnoreUnfixed: ${{ parameters.trivyIgnoreUnfixed }}
+      trivyTimeout: ${{ parameters.trivyTimeout }}
+      vmImage: ${{ parameters.vmImage }}
