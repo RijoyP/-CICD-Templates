@@ -30,6 +30,7 @@ stages:
     - checkout: self
       path: s/
     - checkout: modules
+    - checkout: templates
 
     - task: TerraformTaskV4@4
       displayName: Init
