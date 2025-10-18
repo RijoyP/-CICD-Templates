@@ -30,7 +30,10 @@ stages:
     - checkout: self
       path: s/
     - checkout: modules
-    - checkout: templates
+
+    - scripts | 
+        ls
+      displayName: "list files"
 
     - task: TerraformTaskV4@4
       displayName: Init
@@ -74,7 +77,6 @@ stages:
     - checkout: self
       path: s/
     - checkout: modules
-    - checkout: templates
     - download: current
     - task: TerraformTaskV4@4
       displayName: Init
