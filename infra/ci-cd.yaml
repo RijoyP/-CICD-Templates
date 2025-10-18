@@ -35,6 +35,11 @@ stages:
         ls
       displayName: "list files"
 
+    - task: TerraformInstaller@1
+      displayName: "Install Terraform"
+      inputs:
+        terraformVersion: '1.7.5'  # pick your version
+
     - task: TerraformTaskV4@4
       displayName: Init
       inputs:
