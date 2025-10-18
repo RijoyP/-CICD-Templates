@@ -26,14 +26,6 @@ parameters:
 variables:
   terraformWorkingDir: $(Build.SourcesDirectory)/.infra
 
-resources:
-  repositories:
-    - repository: modules
-      type: git
-      name: Base Foundation/terraform-modules
-      endpoint: repoconnection
-      ref: refs/heads/main
-      
 stages:
 - stage: Plan
   jobs:
