@@ -57,7 +57,7 @@ stages:
         provider: 'azurerm'
         command: 'plan'
         workingDirectory: $(terraformWorkingDir)
-        environmentServiceNameAzureRM: $(serviceConnection)
+        environmentServiceNameAzureRM: ${{parameters.serviceConnection}}
         commandOptions: "-out=$(Pipeline.workspace)/deploy.tfplan"
     
     - publish: '$(Pipeline.Workspace)/deploy.tfplan'
