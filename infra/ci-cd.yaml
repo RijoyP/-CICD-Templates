@@ -1,0 +1,111 @@
+trigger: none
+
+pool:
+ vmImage: "ubuntu-latest"
+
+parameters:
+- name: "enviorement"
+  type: string
+  default: "dev"
+- name: "serviceConnection"
+  type: string
+  default: "svc-application-conn"
+- name: "backendStorageAccountName"
+  type: string
+  default: ""
+- name: "backendStorageContianerName"
+  type: string
+  default: ""
+- name: "backendStorageKey"
+  type: string
+  default: ""
+- name: "resourceGroupName"
+  type: string
+  default: ""
+
+variables:
+  terraformWorkingDir: $(Build.SourcesDirectory)/.infra
+
+resources:
+  repositories:
+    - repository: modules
+      type: git
+      name: Base Foundation/terraform-modules
+      endpoint: repoconnection
+      ref: refs/heads/main
+      
+stages:
+- stage: Plan
+  jobs:
+  - job: Plan  
+    steps: 
+
+    - checkout: self
+      path: s/
+    - checkout: modules
+
+    - task: TerraformTaskV4@4
+      displayName: Init
+      inputs:
+        provider: 'azurerm'
+        command: 'init'
+        commandOptions: '-upgrade'
+        workingDirectory: $(terraformWorkingDir)
+        backendServiceArm: ${{parameters.serviceConnection}}
+        backendAzureRmResourceGroupName: ${{parameters.resourceGroupName}}
+        backendAzureRmStorageAccountName: ${{parameters.backendStorageAccountName}}
+        backendAzureRmContainerName: ${{parameters.backendStorageContianerName}}
+        backendAzureRmKey: ${{parameters.backendStorageKey}}
+        
+    - task: TerraformTaskV4@4
+      displayName: Validate
+      inputs:
+        provider: 'azurerm'
+        command: 'validate'
+        workingDirectory: $(terraformWorkingDir)
+
+    - task: TerraformTaskV4@4
+      displayName: Plan
+      inputs:
+        provider: 'azurerm'
+        command: 'plan'
+        workingDirectory: $(terraformWorkingDir)
+        environmentServiceNameAzureRM: $(serviceConnection)
+        commandOptions: "-out=$(Pipeline.workspace)/deploy.tfplan"
+    
+    - publish: '$(Pipeline.Workspace)/deploy.tfplan'
+      displayName: Publish terraform plan
+      artifact: dropPlan
+
+- stage: Apply
+  dependsOn: Plan
+  jobs:
+  - job: Apply
+    condition: succeeded()
+    steps:
+    - checkout: self
+      path: s/
+    - checkout: modules
+    - download: current
+    - task: TerraformTaskV4@4
+      displayName: Init
+      inputs:
+        provider: 'azurerm'
+        command: 'init'
+        commandOptions: '-upgrade'
+        workingDirectory: $(terraformWorkingDir)
+        backendServiceArm: ${{parameters.serviceConnection}}
+        backendAzureRmResourceGroupName: ${{parameters.resourceGroupName}}
+        backendAzureRmStorageAccountName: ${{parameters.backendStorageAccountName}}
+        backendAzureRmContainerName: ${{parameters.backendStorageContianerName}}
+        backendAzureRmKey: ${{parameters.backendStorageKey}}
+      
+    - task: TerraformTaskV4@4
+      displayName: Apply
+      inputs:
+        provider: 'azurerm'
+        command: 'apply'
+        workingDirectory: $(terraformWorkingDir)
+        environmentServiceNameAzureRM: ${{parameters.serviceConnection}}
+        commandOptions: "$(Pipeline.Workspace)/dropPlan/deploy.tfplan"
+
