@@ -19,7 +19,7 @@ parameters:
   default: ""
 
 variables:
-  terraformWorkingDir: $(Build.SourcesDirectory)/.infra
+  terraformWorkingDir: $(Build.SourcesDirectory)/Infra
 
 stages:
 - stage: Plan
