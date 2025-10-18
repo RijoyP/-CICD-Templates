@@ -83,6 +83,12 @@ stages:
       path: s/
     - checkout: modules
     - download: current
+
+    - task: TerraformInstaller@1
+      displayName: "Install Terraform"
+      inputs:
+        terraformVersion: '1.7.5'
+
     - task: TerraformTaskV4@4
       displayName: Init
       inputs:
