@@ -74,6 +74,7 @@ stages:
     - checkout: self
       path: s/
     - checkout: modules
+    - checkout: templates
     - download: current
     - task: TerraformTaskV4@4
       displayName: Init
