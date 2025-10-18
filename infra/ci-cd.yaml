@@ -31,7 +31,7 @@ stages:
       path: s/
     - checkout: modules
 
-    - scripts | 
+    - script: |
         ls
       displayName: "list files"
 
