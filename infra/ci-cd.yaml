@@ -1,5 +1,5 @@
 parameters:
-- name: "enviorement"
+- name: "environment"
   type: string
   default: "dev"
 - name: "serviceConnection"
