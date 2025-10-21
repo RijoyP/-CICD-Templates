@@ -5,18 +5,10 @@ parameters:
   - name: imageTag
     type: string
     default: '$(Build.BuildId)'
-  - name: acrName
-    type: string
-    default: ''
-  - name: acrServiceConnection
-    type: string
-    default: ''
-  - name: additionalTags
-    type: string
-    default: 'latest'
-  - name: vmImage
-    type: string
-    default: 'ubuntu-latest'
+  - name: acrRegistry
+    default: $(acrRegistry)
+  - name: acrRepository
+    default: $(acrRepository)
 
 stages:
 - stage: Publish
