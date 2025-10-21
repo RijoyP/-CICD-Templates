@@ -17,7 +17,10 @@ stages:
   jobs:
   - job: Trivy
     pool:
-      vmImage: "ubuntu-latest"
+      ${{ if ne(parameters.vmImage, '') }}:
+        vmImage: ${{parameters.vmImage}}
+      ${{ if ne(parameters.poolName, '') }}:
+        name: ${{parameters.poolName}}
     steps:
     - script: |
         wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo apt-key add -
