@@ -1,14 +1,19 @@
 parameters:
-  - name: imageName
-    type: string
-    default: ''
-  - name: imageTag
-    type: string
-    default: '$(Build.BuildId)'
+  - name: serviceConnection
+    default: $(serviceConnection)
+  - name: vmImage
+    default: $(vmImage)
+  - name: poolName
+    default: $(poolName)
+  - name: applicationFilePath
+    default: $(applicationFilePath)
   - name: acrRegistry
     default: $(acrRegistry)
   - name: acrRepository
     default: $(acrRepository)
+  - name: imageTag
+    type: string
+    default: '$(Build.BuildId)'
 
 stages:
 - stage: Publish
