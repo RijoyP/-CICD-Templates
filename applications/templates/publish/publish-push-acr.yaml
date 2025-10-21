@@ -7,8 +7,6 @@ parameters:
     default: $(poolName)
   - name: applicationFilePath
     default: $(applicationFilePath)
-  - name: applicationFolder
-    default: $(applicationFolder)
   - name: dockerfilePath
     default: 'Dockerfile'
   - name: dockerContext
@@ -42,3 +40,6 @@ stages:
       imageTag: ${{ parameters.imageTag }}
       vmImage: ${{ parameters.vmImage }}
       poolName: ${{ parameters.poolName }}
+      dockerfilePath: ${{ parameters.dockerfilePath }}
+      dockerContext: ${{ parameters.dockerContext }}
+      buildArgs: ${{ parameters.buildArgs }}
