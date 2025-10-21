@@ -31,6 +31,7 @@ stages:
   # ========================================================
   - template: ../publish/jobs/job_push-docker-acr.yaml
     parameters:
+      serviceConnection: ${{ parameters.serviceConnection }}
       acrRegistry: ${{ parameters.acrRegistry }}
       acrRepository: ${{ parameters.acrRepository }}
       imageName: ${{ parameters.imageName }}
