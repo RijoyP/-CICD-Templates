@@ -20,7 +20,10 @@ stages:
       - job: RoslynAnalysis
         displayName: 'Run Roslyn Analyzers'
         pool:
-          vmImage: ${{ parameters.vmImage }}
+          ${{ if ne(parameters.vmImage, '') }}:
+            vmImage: ${{parameters.vmImage}}
+          ${{ if ne(parameters.poolName, '') }}:
+            name: ${{parameters.poolName}}
         steps:
           - checkout: self
             displayName: 'Checkout Code'
