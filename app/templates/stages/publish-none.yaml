@@ -1,7 +1,0 @@
-stages:
-- stage: Publish_None
-  displayName: "Skip Publish"
-  jobs:
-  - job: Skip
-    steps:
-    - script: echo "Publish skipped"

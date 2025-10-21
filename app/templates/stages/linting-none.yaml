@@ -1,7 +1,0 @@
-stages:
-- stage: Linting_None
-  displayName: "Skip Linting"
-  jobs:
-  - job: Skip
-    steps:
-    - script: echo "Linting skipped"

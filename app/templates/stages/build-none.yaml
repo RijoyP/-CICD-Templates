@@ -1,7 +1,0 @@
-stages:
-- stage: Build_None
-  displayName: "Skip Build"
-  jobs:
-  - job: Skip
-    steps:
-    - script: echo "Build skipped"
