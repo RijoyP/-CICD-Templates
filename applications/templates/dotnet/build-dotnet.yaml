@@ -16,11 +16,13 @@ stages:
   condition: always()
   jobs:
   - job: Build
+    #pool:
+      #${{ if ne(parameters.vmImage, '') }}:
+        #vmImage: ${{parameters.vmImage}}
+      #${{ if ne(parameters.poolName, '') }}:
+        #name: ${{parameters.poolName}}
     pool:
-      ${{ if ne(parameters.vmImage, '') }}:
-        vmImage: ${{parameters.vmImage}}
-      ${{ if ne(parameters.poolName, '') }}:
-        name: ${{parameters.poolName}}
+      vmImage: "ubuntu-latest"
     steps:
         - task: UseDotNet@2
           inputs:
