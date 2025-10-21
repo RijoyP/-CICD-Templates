@@ -14,12 +14,10 @@ stages:
     jobs:
       - job: Lint
         #pool:
-          #${{ if ne(parameters.vmImage, '') }}:
-            #vmImage: ${{parameters.vmImage}}
-          #${{ if ne(parameters.poolName, '') }}:
-            #name: ${{parameters.poolName}}
-        pool:
-          vmImage: "windows-latest"
+          ${{ if ne(parameters.vmImage, '') }}:
+            vmImage: ${{parameters.vmImage}}
+          ${{ if ne(parameters.poolName, '') }}:
+            name: ${{parameters.poolName}}
         steps:
           - script: dotnet format --verify-no-changes
             displayName: "Run dotnet format (linting)"
