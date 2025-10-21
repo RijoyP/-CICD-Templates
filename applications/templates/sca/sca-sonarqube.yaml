@@ -20,7 +20,10 @@ stages:
   jobs:
   - job: SonarQube
     pool:
-      vmImage: "ubuntu-latest"
+      ${{ if ne(parameters.vmImage, '') }}:
+        vmImage: ${{parameters.vmImage}}
+      ${{ if ne(parameters.poolName, '') }}:
+        name: ${{parameters.poolName}}
     steps:
     - task: SonarQubePrepare@5
       displayName: "Prepare SonarQube Analysis"
