@@ -7,11 +7,18 @@ parameters:
     default: $(poolName)
   - name: applicationFilePath
     default: $(applicationFilePath)
+  - name: applicationFolder
+    default: $(applicationFolder)
+  - name: dockerfilePath
+    default: 'Dockerfile'
+  - name: dockerContext
+    default: '.'
+  - name: buildArgs
+    default: ''
   - name: acrRegistry
     default: $(acrRegistry)
   - name: imageName
-    type: string
-    default: ''
+    default: $(imageName)
   - name: imageTag
     type: string
     default: '$(Build.BuildId)'
