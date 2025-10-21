@@ -22,8 +22,6 @@ stages:
             vmImage: ${{parameters.vmImage}}
           ${{ if ne(parameters.poolName, '') }}:
             name: ${{parameters.poolName}}
-        pool:
-          vmImage: "windows-latest"
         steps:
           - script: dotnet test ${{ parameters.unitTestProjectPath }} --configuration ${{ parameters.buildConfiguration }} --no-build --logger trx
             displayName: "Run Unit Tests"
