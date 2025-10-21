@@ -1,4 +1,8 @@
 parameters:
+  - name: vmImage
+    default: $(vmImage)
+  - name: poolName
+    default: $(poolName)
   - name: imageName
     type: string
     default: ''
@@ -17,9 +21,6 @@ parameters:
   - name: trivyTimeout
     type: string
     default: '10m'
-  - name: vmImage
-    type: string
-    default: 'ubuntu-latest'
 
 jobs:
   - job: ScanDockerImage
