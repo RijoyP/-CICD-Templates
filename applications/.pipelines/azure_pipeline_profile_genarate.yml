@@ -18,15 +18,15 @@ steps:
     inputs:
       targetType: 'inline'
       script: |
-        if (Test-Path "apps\profiles") {
+        if (Test-Path "applications\profiles") {
           Write-Host "Deleting old profiles..."
-          Remove-Item "apps\profiles\*" -Force -Recurse
+          Remove-Item "applications\profiles\*" -Force -Recurse
         }
 
   - task: PowerShell@2
     displayName: "Generate Profiles from Stage Templates"
     inputs:
-      filePath: "apps/scripts/generate-profiles.ps1"
+      filePath: "applications/scripts/generate-profiles.ps1"
 
   - script: |
       git config user.email "rijoyp86.net@gmail.com"
