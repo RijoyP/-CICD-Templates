@@ -8,6 +8,10 @@
 # ==============================================================================
 
 parameters:
+  - name: vmImage
+    default: $(vmImage)
+  - name: poolName
+    default: $(poolName)
   - name: applicationFolder
     type: string
     default: ''
