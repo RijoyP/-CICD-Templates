@@ -11,6 +11,9 @@ parameters:
     default: $(acrRegistry)
   - name: acrRepository
     default: $(acrRepository)
+  - name: imageName
+    type: string
+    default: ''
   - name: imageTag
     type: string
     default: '$(Build.BuildId)'
@@ -28,9 +31,8 @@ stages:
   # ========================================================
   - template: ../publish/jobs/job_push-docker-acr.yaml
     parameters:
+      acrRegistry: ${{ parameters.acrRegistry }}
+      acrRepository: ${{ parameters.acrRepository }}
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}
-      acrName: ${{ parameters.acrName }}
-      acrServiceConnection: ${{ parameters.acrServiceConnection }}
-      additionalTags: ${{ parameters.additionalTags }}
       vmImage: ${{ parameters.vmImage }}
