@@ -13,7 +13,10 @@ stages:
   jobs:
   - job: Build
     pool:
-      vmImage: "windows-latest"
+      ${{ if ne(parameters.vmImage, '') }}:
+        vmImage: ${{parameters.vmImage}}
+      ${{ if ne(parameters.poolName, '') }}:
+        name: ${{parameters.poolName}}
     steps:
         - task: UseDotNet@2
           inputs:
