@@ -1,5 +1,5 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-21 12:52:24
+# Generated: 2025-10-21 14:16:47
 
 parameters:
   - name: analyzerLevel
@@ -11,6 +11,9 @@ parameters:
   - name: dotnetVersion
     type: string
     default: '8.0.x'
+  - name: poolName
+    type: string
+    default: '$(poolName)'
   - name: sonarQubeProjectKey
     type: string
     default: ''
@@ -28,23 +31,28 @@ parameters:
     default: 'HIGH,CRITICAL'
   - name: vmImage
     type: string
-    default: 'ubuntu-latest'
+    default: '$(vmImage)'
 
 stages:
   - template: ../../templates/dotnet/build-dotnet.yaml
     parameters:
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
   - template: ../../templates/dotnet/linting-roslyn.yaml
     parameters:
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
       analyzerLevel: ${{ parameters.analyzerLevel }}
-      vmImage: ${{ parameters.vmImage }}
   - template: ../../templates/none/unit-tests-none.yaml
     parameters: {}
   - template: ../../templates/sca/sca-all.yaml
     parameters:
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}

@@ -1,5 +1,5 @@
 # Auto-generated profile for react
-# Generated: 2025-10-21 12:52:28
+# Generated: 2025-10-21 14:16:52
 
 parameters:
   - name: acrRegistry
@@ -80,6 +80,8 @@ stages:
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
   - template: ../../templates/sca/sca-trivy.yaml
     parameters:
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}

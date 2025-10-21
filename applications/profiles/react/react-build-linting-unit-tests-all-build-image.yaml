@@ -1,5 +1,5 @@
 # Auto-generated profile for react
-# Generated: 2025-10-21 12:52:29
+# Generated: 2025-10-21 14:16:54
 
 parameters:
   - name: applicationFolder
@@ -84,6 +84,8 @@ stages:
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
   - template: ../../templates/sca/sca-all.yaml
     parameters:
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}

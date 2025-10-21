@@ -1,5 +1,5 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-21 12:52:24
+# Generated: 2025-10-21 14:16:47
 
 parameters:
   - name: acrRegistry
@@ -45,16 +45,22 @@ parameters:
 stages:
   - template: ../../templates/dotnet/build-dotnet.yaml
     parameters:
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
   - template: ../../templates/none/linting-none.yaml
     parameters: {}
   - template: ../../templates/dotnet/unit-tests-dotnet.yaml
     parameters:
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       buildConfiguration: ${{ parameters.buildConfiguration }}
       unitTestProjectPath: ${{ parameters.unitTestProjectPath }}
   - template: ../../templates/sca/sca-trivy.yaml
     parameters:
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}

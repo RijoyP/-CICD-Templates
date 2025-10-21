@@ -1,5 +1,5 @@
 # Auto-generated profile for react
-# Generated: 2025-10-21 12:52:27
+# Generated: 2025-10-21 14:16:51
 
 parameters:
   - name: acrRegistry
@@ -76,6 +76,8 @@ stages:
     parameters: {}
   - template: ../../templates/sca/sca-all.yaml
     parameters:
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       applicationFolder: ${{ parameters.applicationFolder }}
       sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
       sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}

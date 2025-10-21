@@ -1,5 +1,5 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-21 12:52:23
+# Generated: 2025-10-21 14:16:46
 
 parameters:
   - name: acrRegistry
@@ -62,12 +62,15 @@ stages:
     parameters: {}
   - template: ../../templates/dotnet/linting-stylecop.yaml
     parameters:
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
       treatWarningsAsErrors: ${{ parameters.treatWarningsAsErrors }}
-      vmImage: ${{ parameters.vmImage }}
   - template: ../../templates/dotnet/unit-tests-dotnet.yaml
     parameters:
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       buildConfiguration: ${{ parameters.buildConfiguration }}
       unitTestProjectPath: ${{ parameters.unitTestProjectPath }}
   - template: ../../templates/sca/sca-none.yaml

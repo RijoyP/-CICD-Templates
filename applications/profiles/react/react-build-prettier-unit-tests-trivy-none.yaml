@@ -1,5 +1,5 @@
 # Auto-generated profile for react
-# Generated: 2025-10-21 12:52:28
+# Generated: 2025-10-21 14:16:53
 
 parameters:
   - name: applicationFolder
@@ -17,6 +17,9 @@ parameters:
   - name: nodeVersion
     type: string
     default: '18.x'
+  - name: poolName
+    type: string
+    default: '$(poolName)'
   - name: testCommand
     type: string
     default: 'npm test'
@@ -28,7 +31,7 @@ parameters:
     default: 'HIGH,CRITICAL'
   - name: vmImage
     type: string
-    default: 'ubuntu-latest'
+    default: '$(vmImage)'
 
 stages:
   - template: ../../templates/react/build-react.yaml
@@ -50,6 +53,8 @@ stages:
       codeCoverageThreshold: ${{ parameters.codeCoverageThreshold }}
   - template: ../../templates/sca/sca-trivy.yaml
     parameters:
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}

@@ -1,5 +1,5 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-21 12:52:23
+# Generated: 2025-10-21 14:16:46
 
 parameters:
   - name: applicationFolder
@@ -11,6 +11,9 @@ parameters:
   - name: dotnetVersion
     type: string
     default: '8.0.x'
+  - name: poolName
+    type: string
+    default: '$(poolName)'
   - name: treatWarningsAsErrors
     type: boolean
     default: 'false'
@@ -19,19 +22,22 @@ parameters:
     default: 'tests/UnitTests/UnitTests.csproj'
   - name: vmImage
     type: string
-    default: 'ubuntu-latest'
+    default: '$(vmImage)'
 
 stages:
   - template: ../../templates/none/build-none.yaml
     parameters: {}
   - template: ../../templates/dotnet/linting-stylecop.yaml
     parameters:
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
       treatWarningsAsErrors: ${{ parameters.treatWarningsAsErrors }}
-      vmImage: ${{ parameters.vmImage }}
   - template: ../../templates/dotnet/unit-tests-dotnet.yaml
     parameters:
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       buildConfiguration: ${{ parameters.buildConfiguration }}
       unitTestProjectPath: ${{ parameters.unitTestProjectPath }}
   - template: ../../templates/sca/sca-none.yaml

@@ -1,5 +1,5 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-21 12:52:23
+# Generated: 2025-10-21 14:16:46
 
 parameters:
   - name: applicationFolder
@@ -8,10 +8,18 @@ parameters:
   - name: dotnetVersion
     type: string
     default: '8.0.x'
+  - name: poolName
+    type: string
+    default: '$(poolName)'
+  - name: vmImage
+    type: string
+    default: '$(vmImage)'
 
 stages:
   - template: ../../templates/dotnet/build-dotnet.yaml
     parameters:
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       applicationFolder: ${{ parameters.applicationFolder }}
       dotnetVersion: ${{ parameters.dotnetVersion }}
   - template: ../../templates/none/linting-none.yaml

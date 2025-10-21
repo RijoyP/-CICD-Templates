@@ -1,16 +1,22 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-21 12:52:21
+# Generated: 2025-10-21 14:16:44
 
 parameters:
   - name: applicationFolder
     type: string
     default: '.'
+  - name: poolName
+    type: string
+    default: '$(poolName)'
   - name: trivyFormat
     type: string
     default: 'table'
   - name: trivySeverity
     type: string
     default: 'HIGH,CRITICAL'
+  - name: vmImage
+    type: string
+    default: '$(vmImage)'
 
 stages:
   - template: ../../templates/none/build-none.yaml
@@ -21,6 +27,8 @@ stages:
     parameters: {}
   - template: ../../templates/sca/sca-trivy.yaml
     parameters:
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       applicationFolder: ${{ parameters.applicationFolder }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyFormat: ${{ parameters.trivyFormat }}
