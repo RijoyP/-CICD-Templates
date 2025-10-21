@@ -24,8 +24,8 @@ jobs:
       ${{ if ne(parameters.poolName, '') }}:
         name: ${{parameters.poolName}}
     steps:
-
-     - task: DownloadPipelineArtifact@2
+    
+      - task: DownloadPipelineArtifact@2
         displayName: 'Download Docker Image Artifact'
         inputs:
           artifactName: 'docker-image'
