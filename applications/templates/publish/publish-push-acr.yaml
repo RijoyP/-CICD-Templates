@@ -9,8 +9,6 @@ parameters:
     default: $(applicationFilePath)
   - name: acrRegistry
     default: $(acrRegistry)
-  - name: acrRepository
-    default: $(acrRepository)
   - name: imageName
     type: string
     default: ''
@@ -33,7 +31,6 @@ stages:
     parameters:
       serviceConnection: ${{ parameters.serviceConnection }}
       acrRegistry: ${{ parameters.acrRegistry }}
-      acrRepository: ${{ parameters.acrRepository }}
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}
       vmImage: ${{ parameters.vmImage }}
