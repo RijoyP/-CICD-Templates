@@ -1,5 +1,5 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-21 16:34:04
+# Generated: 2025-10-21 19:47:07
 
 parameters:
   - name: acrRegistry
@@ -8,21 +8,27 @@ parameters:
   - name: analyzerLevel
     type: string
     default: 'latest'
-  - name: applicationFilePath
-    type: string
-    default: '$(applicationFilePath)'
   - name: applicationFolder
     type: string
-    default: '.'
+    default: '$(applicationFolder)'
+  - name: buildArgs
+    type: string
+    default: ''
   - name: buildConfiguration
     type: string
     default: 'Release'
+  - name: dockerContext
+    type: string
+    default: '.'
+  - name: dockerfilePath
+    type: string
+    default: 'Dockerfile'
   - name: dotnetVersion
     type: string
     default: '8.0.x'
   - name: imageName
     type: string
-    default: ''
+    default: '$(imageName)'
   - name: imageTag
     type: string
     default: '$(Build.BuildId)'
@@ -77,7 +83,10 @@ stages:
       serviceConnection: ${{ parameters.serviceConnection }}
       vmImage: ${{ parameters.vmImage }}
       poolName: ${{ parameters.poolName }}
-      applicationFilePath: ${{ parameters.applicationFilePath }}
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dockerfilePath: ${{ parameters.dockerfilePath }}
+      dockerContext: ${{ parameters.dockerContext }}
+      buildArgs: ${{ parameters.buildArgs }}
       acrRegistry: ${{ parameters.acrRegistry }}
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

@@ -1,19 +1,25 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-21 16:34:01
+# Generated: 2025-10-21 19:47:05
 
 parameters:
   - name: acrRegistry
     type: string
     default: '$(acrRegistry)'
-  - name: applicationFilePath
-    type: string
-    default: '$(applicationFilePath)'
   - name: applicationFolder
     type: string
-    default: 'src/MyApp'
-  - name: imageName
+    default: '$(applicationFolder)'
+  - name: buildArgs
     type: string
     default: ''
+  - name: dockerContext
+    type: string
+    default: '.'
+  - name: dockerfilePath
+    type: string
+    default: 'Dockerfile'
+  - name: imageName
+    type: string
+    default: '$(imageName)'
   - name: imageTag
     type: string
     default: '$(Build.BuildId)'
@@ -44,7 +50,10 @@ stages:
       serviceConnection: ${{ parameters.serviceConnection }}
       vmImage: ${{ parameters.vmImage }}
       poolName: ${{ parameters.poolName }}
-      applicationFilePath: ${{ parameters.applicationFilePath }}
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dockerfilePath: ${{ parameters.dockerfilePath }}
+      dockerContext: ${{ parameters.dockerContext }}
+      buildArgs: ${{ parameters.buildArgs }}
       acrRegistry: ${{ parameters.acrRegistry }}
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

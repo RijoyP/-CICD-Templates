@@ -1,28 +1,34 @@
 # Auto-generated profile for react
-# Generated: 2025-10-21 16:34:10
+# Generated: 2025-10-21 19:47:14
 
 parameters:
   - name: acrRegistry
     type: string
     default: '$(acrRegistry)'
-  - name: applicationFilePath
-    type: string
-    default: '$(applicationFilePath)'
   - name: applicationFolder
     type: string
-    default: '.'
+    default: '$(applicationFolder)'
+  - name: buildArgs
+    type: string
+    default: ''
   - name: buildCommand
     type: string
     default: 'npm run build'
   - name: buildOutputFolder
     type: string
     default: 'build'
+  - name: dockerContext
+    type: string
+    default: '.'
+  - name: dockerfilePath
+    type: string
+    default: 'Dockerfile'
   - name: eslintMaxWarnings
     type: string
     default: '0'
   - name: imageName
     type: string
-    default: ''
+    default: '$(imageName)'
   - name: imageTag
     type: string
     default: '$(Build.BuildId)'
@@ -72,7 +78,10 @@ stages:
       serviceConnection: ${{ parameters.serviceConnection }}
       vmImage: ${{ parameters.vmImage }}
       poolName: ${{ parameters.poolName }}
-      applicationFilePath: ${{ parameters.applicationFilePath }}
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dockerfilePath: ${{ parameters.dockerfilePath }}
+      dockerContext: ${{ parameters.dockerContext }}
+      buildArgs: ${{ parameters.buildArgs }}
       acrRegistry: ${{ parameters.acrRegistry }}
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}
