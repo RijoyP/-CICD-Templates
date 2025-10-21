@@ -34,3 +34,4 @@ stages:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}
       vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.vmImage }}
