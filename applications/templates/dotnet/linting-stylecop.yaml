@@ -12,9 +12,6 @@ parameters:
   - name: treatWarningsAsErrors
     type: boolean
     default: false
-  - name: vmImage
-    type: string
-    default: 'ubuntu-latest'
 
 stages:
   - stage: Linting
