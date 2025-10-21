@@ -9,8 +9,8 @@ parameters:
     default: $(applicationFilePath)
   - name: acrRegistry
     default: $(acrRegistry)
-  - name: acrRepository
-    default: $(acrRepository)
+  - name: imageName
+    default: $(imageName)
   - name: imageTag
     type: string
     default: '$(Build.BuildId)'
@@ -25,6 +25,16 @@ jobs:
         name: ${{parameters.poolName}}
     steps:
 
+     - task: DownloadPipelineArtifact@2
+        displayName: 'Download Docker Image Artifact'
+        inputs:
+          artifactName: 'docker-image'
+          targetPath: '$(Pipeline.Workspace)/docker-image'
+
+      - script: |
+          docker load -i $(Pipeline.Workspace)/docker-image/${{ parameters.imageName }}-${{ parameters.imageTag }}.tar
+        displayName: 'Load Docker Image from Artifact'
+
       - task: AzureCLI@2
         displayName: Docker image build and push to ACR
         inputs:
@@ -36,14 +46,14 @@ jobs:
             az --version
             az account show
 
-            echo "docker build"
-            docker build -t ${{parameters.acrRepository}}:${{parameters.imageTag}} .
+            #echo "docker build"
+            #docker build -t ${{parameters.imageName}}:${{parameters.imageTag}} .
 
             echo "login to acr"
             az acr login --name ${{parameters.acrRegistry}}
 
             echo "image tagging"
-            docker tag ${{parameters.acrRepository}}:${{parameters.imageTag}} ${{parameters.acrRegistry}}.azurecr.io/${{parameters.acrRepository}}:${{parameters.imageTag}}
+            docker tag ${{parameters.imageName}}:${{parameters.imageTag}} ${{parameters.acrRegistry}}.azurecr.io/${{parameters.acrRepository}}:${{parameters.imageTag}}
 
             echo "docker push"
-            docker push ${{parameters.acrRegistry}}.azurecr.io/${{parameters.acrRepository}}:${{parameters.imageTag}}
+            docker push ${{parameters.acrRegistry}}.azurecr.io/${{parameters.imageName}}:${{parameters.imageTag}}
