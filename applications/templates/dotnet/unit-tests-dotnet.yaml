@@ -17,11 +17,13 @@ stages:
     dependsOn: Build
     jobs:
       - job: Test
+        #pool:
+          #${{ if ne(parameters.vmImage, '') }}:
+            #vmImage: ${{parameters.vmImage}}
+          #${{ if ne(parameters.poolName, '') }}:
+            #name: ${{parameters.poolName}}
         pool:
-          ${{ if ne(parameters.vmImage, '') }}:
-            vmImage: ${{parameters.vmImage}}
-          ${{ if ne(parameters.poolName, '') }}:
-            name: ${{parameters.poolName}}
+          vmImage: "windows-latest"
         steps:
           - script: dotnet test ${{ parameters.unitTestProjectPath }} --configuration ${{ parameters.buildConfiguration }} --no-build --logger trx
             displayName: "Run Unit Tests"
