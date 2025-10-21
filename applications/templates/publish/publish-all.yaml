@@ -20,12 +20,6 @@ parameters:
   - name: dockerfilePath
     type: string
     default: 'Dockerfile'
-  - name: imageName
-    type: string
-    default: ''
-  - name: imageTag
-    type: string
-    default: '$(Build.BuildId)'
   - name: buildArgs
     type: string
     default: ''
@@ -48,6 +42,9 @@ parameters:
     default: $(acrRegistry)
   - name: acrRepository
     default: $(acrRepository)
+  - name: imageName
+    type: string
+    default: ''
   - name: imageTag
     type: string
     default: '$(Build.BuildId)'
