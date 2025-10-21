@@ -21,9 +21,6 @@ parameters:
   - name: dockerContext
     type: string
     default: '.'
-  - name: vmImage
-    type: string
-    default: 'ubuntu-latest'
 
 jobs:
   - job: BuildDockerImage
