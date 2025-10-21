@@ -1,13 +1,10 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-21 12:14:04
+# Generated: 2025-10-21 12:25:30
 
 parameters:
   - name: acrRegistry
     type: string
     default: '$(acrRegistry)'
-  - name: acrRepository
-    type: string
-    default: '$(acrRepository)'
   - name: applicationFolder
     type: string
     default: ''
@@ -107,6 +104,5 @@ stages:
       trivyIgnoreUnfixed: ${{ parameters.trivyIgnoreUnfixed }}
       trivyTimeout: ${{ parameters.trivyTimeout }}
       acrRegistry: ${{ parameters.acrRegistry }}
-      acrRepository: ${{ parameters.acrRepository }}
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}
