@@ -67,6 +67,7 @@ stages:
       buildArgs: ${{ parameters.buildArgs }}
       dockerContext: ${{ parameters.dockerContext }}
       vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
 
   # ========================================================
   # SCAN DOCKER IMAGE WITH TRIVY
@@ -80,6 +81,7 @@ stages:
       trivyIgnoreUnfixed: ${{ parameters.trivyIgnoreUnfixed }}
       trivyTimeout: ${{ parameters.trivyTimeout }}
       vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
 
   # ========================================================
   # PUSH DOCKER IMAGE TO ACR
@@ -91,3 +93,8 @@ stages:
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}
       vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
+      applicationFolder: ${{ parameters.applicationFolder }}
+      dockerfilePath: ${{ parameters.dockerfilePath }}
+      dockerContext: ${{ parameters.dockerContext }}
+      buildArgs: ${{ parameters.buildArgs }}
