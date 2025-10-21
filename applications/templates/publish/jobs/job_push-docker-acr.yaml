@@ -25,7 +25,9 @@ jobs:
     steps:
     
       - task: DownloadPipelineArtifact@2
-        displayName: 'Download Docker Image Artifact'
+        displayName: 'Try to Download Docker Image Artifact (Optional)'
+        continueOnError: true
+        condition: always()   # always attempt, but don't fail
         inputs:
           artifactName: 'docker-image'
           targetPath: '$(Pipeline.Workspace)/docker-image'
