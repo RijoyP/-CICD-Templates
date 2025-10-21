@@ -4,6 +4,10 @@
 # ==============================================================================
 
 parameters:
+  - name: vmImage
+    default: $(vmImage)
+  - name: poolName
+    default: $(poolName)
   - name: applicationFolder
     type: string
     default: ''
@@ -22,9 +26,6 @@ parameters:
   - name: dockerContext
     type: string
     default: '.'
-  - name: vmImage
-    type: string
-    default: 'ubuntu-latest'
 
 stages:
 - stage: Publish
