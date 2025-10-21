@@ -8,6 +8,10 @@
 # ==============================================================================
 
 parameters:
+  - name: vmImage
+    default: $(vmImage)
+  - name: poolName
+    default: $(poolName)
   - name: applicationFolder
     type: string
     default: ''
@@ -41,15 +45,6 @@ parameters:
   - name: acrName
     type: string
     default: ''
-  - name: acrServiceConnection
-    type: string
-    default: ''
-  - name: additionalTags
-    type: string
-    default: 'latest'
-  - name: vmImage
-    type: string
-    default: 'ubuntu-latest'
 
 stages:
 - stage: Publish
