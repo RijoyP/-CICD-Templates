@@ -26,6 +26,7 @@ stages:
 # Include SonarQube Stage
 - template: sca_sonarqube.yaml
   parameters:
+    vmImage: ${{ parameters.vmImage }}
     applicationFolder: ${{ parameters.applicationFolder }}
     sonarQubeProjectKey: ${{ parameters.sonarQubeProjectKey }}
     sonarQubeProjectName: ${{ parameters.sonarQubeProjectName }}
@@ -34,6 +35,7 @@ stages:
 # Include Trivy Stage
 - template: sca_trivy.yaml
   parameters:
+    vmImage: ${{ parameters.vmImage }}
     applicationFolder: ${{ parameters.applicationFolder }}
     trivySeverity: ${{ parameters.trivySeverity }}
     trivyFormat: ${{ parameters.trivyFormat }}
