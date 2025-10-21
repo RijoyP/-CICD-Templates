@@ -5,8 +5,6 @@ parameters:
     default: $(vmImage)
   - name: poolName
     default: $(poolName)
-  - name: applicationFilePath
-    default: $(applicationFilePath)
   - name: applicationFolder
     default: $(applicationFolder)
   - name: dockerfilePath
@@ -53,28 +51,21 @@ jobs:
           fi
         displayName: 'Load Docker Image from Artifact (if available)'
 
-      - task: AzureCLI@2
-        displayName: "Check local Docker image & Build if missing"
-        inputs:
-          azureSubscription: ${{ parameters.serviceConnection }}
-          workingDirectory: ${{ parameters.applicationFilePath }}
-          scriptType: bash
-          scriptLocation: inlineScript
-          inlineScript: |
-            set -e
+      - script: |
+          set -e
 
-            IMAGE_NAME="${{ parameters.imageName }}"
-            IMAGE_TAG="${{ parameters.imageTag }}"
+          IMAGE_NAME="${{ parameters.imageName }}"
+          IMAGE_TAG="${{ parameters.imageTag }}"
 
-            echo "🔍 Checking if local Docker image '${IMAGE_NAME}:${IMAGE_TAG}' exists..."
-            if docker image inspect "${IMAGE_NAME}:${IMAGE_TAG}" > /dev/null 2>&1; then
-              echo "✅ Local image found: ${IMAGE_NAME}:${IMAGE_TAG}"
-              echo "##vso[task.setvariable variable=buildImage;isOutput=true]false"
-            else
-              echo "🚧 Local image not found. Need to build it."
-              echo "##vso[task.setvariable variable=buildImage;isOutput=true]true"
-            fi
-        name: CheckImage
+          echo "🔍 Checking if local Docker image '${IMAGE_NAME}:${IMAGE_TAG}' exists..."
+          if docker image inspect "${IMAGE_NAME}:${IMAGE_TAG}" > /dev/null 2>&1; then
+            echo "✅ Local image found: ${IMAGE_NAME}:${IMAGE_TAG}"
+            echo "##vso[task.setvariable variable=buildImage;isOutput=true]false"
+          else
+            echo "🚧 Local image not found. Need to build it."
+            echo "##vso[task.setvariable variable=buildImage;isOutput=true]true"
+          fi
+        displayName: CheckImage
 
       # ✅ Only build if image not found locally
       - task: Docker@2
