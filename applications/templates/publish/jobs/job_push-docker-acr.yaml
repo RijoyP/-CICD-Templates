@@ -32,7 +32,14 @@ jobs:
           targetPath: '$(Pipeline.Workspace)/docker-image'
 
       - script: |
-          docker load -i $(Pipeline.Workspace)/docker-image/${{ parameters.imageName }}-${{ parameters.imageTag }}.tar
+          set -e
+          IMAGE_TAR="$(Pipeline.Workspace)/docker-image/${{ parameters.imageName }}-${{ parameters.imageTag }}.tar"
+          if [ -f "$IMAGE_TAR" ]; then
+            echo "Found Docker image artifact: $IMAGE_TAR"
+            docker load -i "$IMAGE_TAR"
+          else
+            echo "No Docker image artifact found, will check local image..."
+          fi
         displayName: 'Load Docker Image from Artifact'
 
       - task: AzureCLI@2
@@ -46,8 +53,20 @@ jobs:
             az --version
             az account show
 
-            #echo "docker build"
-            #docker build -t ${{parameters.imageName}}:${{parameters.imageTag}} .
+            set -e
+
+            IMAGE_NAME="${{ parameters.imageName }}"
+            IMAGE_TAG="${{ parameters.imageTag }}"
+            FULL_IMAGE_NAME="${{ parameters.acrRegistry }}.azurecr.io/${IMAGE_NAME}:${IMAGE_TAG}"
+
+            echo "Checking if local Docker image '${IMAGE_NAME}:${IMAGE_TAG}' exists..."
+            if docker image inspect "${IMAGE_NAME}:${IMAGE_TAG}" > /dev/null 2>&1; then
+              echo "Local image found: ${IMAGE_NAME}:${IMAGE_TAG}"
+            else
+              echo "Local image not found, building it now..."
+              docker build -t "${IMAGE_NAME}:${IMAGE_TAG}" .
+              echo "Docker image built successfully!"
+            fi
 
             echo "login to acr"
             az acr login --name ${{parameters.acrRegistry}}
