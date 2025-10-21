@@ -72,7 +72,7 @@ jobs:
             az acr login --name ${{parameters.acrRegistry}}
 
             echo "image tagging"
-            docker tag ${{parameters.imageName}}:${{parameters.imageTag}} ${{parameters.acrRegistry}}.azurecr.io/${{parameters.acrRepository}}:${{parameters.imageTag}}
+            docker tag ${{parameters.imageName}}:${{parameters.imageTag}} ${{parameters.acrRegistry}}.azurecr.io/${{parameters.imageName}}:${{parameters.imageTag}}
 
             echo "docker push"
             docker push ${{parameters.acrRegistry}}.azurecr.io/${{parameters.imageName}}:${{parameters.imageTag}}
