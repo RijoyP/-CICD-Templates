@@ -1,3 +1,9 @@
+parameters:
+  - name: vmImage
+    default: $(vmImage)
+  - name: poolName
+    default: $(poolName)
+
 stages:
 - stage: UnitTests
   displayName: "Unit Tests - Skipped"
