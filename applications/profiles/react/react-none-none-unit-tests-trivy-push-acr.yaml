@@ -1,31 +1,34 @@
 # Auto-generated profile for react
-# Generated: 2025-10-16 08:59:13
+# Generated: 2025-10-21 12:05:10
 
 parameters:
-  - name: acrName
+  - name: acrRegistry
     type: string
-    default: ''
-  - name: acrServiceConnection
+    default: '$(acrRegistry)'
+  - name: acrRepository
     type: string
-    default: ''
-  - name: additionalTags
+    default: '$(acrRepository)'
+  - name: applicationFilePath
     type: string
-    default: 'latest'
+    default: '$(applicationFilePath)'
   - name: applicationFolder
     type: string
     default: '.'
   - name: codeCoverageThreshold
     type: number
     default: '80'
-  - name: imageName
-    type: string
-    default: ''
   - name: imageTag
     type: string
     default: '$(Build.BuildId)'
   - name: nodeVersion
     type: string
     default: '18.x'
+  - name: poolName
+    type: string
+    default: '$(poolName)'
+  - name: serviceConnection
+    type: string
+    default: '$(serviceConnection)'
   - name: testCommand
     type: string
     default: 'npm test'
@@ -37,7 +40,7 @@ parameters:
     default: 'HIGH,CRITICAL'
   - name: vmImage
     type: string
-    default: 'ubuntu-latest'
+    default: '$(vmImage)'
 
 stages:
   - template: ../../templates/none/build-none.yaml
@@ -57,9 +60,10 @@ stages:
       trivyFormat: ${{ parameters.trivyFormat }}
   - template: ../../templates/publish/publish-push-acr.yaml
     parameters:
-      imageName: ${{ parameters.imageName }}
-      imageTag: ${{ parameters.imageTag }}
-      acrName: ${{ parameters.acrName }}
-      acrServiceConnection: ${{ parameters.acrServiceConnection }}
-      additionalTags: ${{ parameters.additionalTags }}
+      serviceConnection: ${{ parameters.serviceConnection }}
       vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
+      applicationFilePath: ${{ parameters.applicationFilePath }}
+      acrRegistry: ${{ parameters.acrRegistry }}
+      acrRepository: ${{ parameters.acrRepository }}
+      imageTag: ${{ parameters.imageTag }}

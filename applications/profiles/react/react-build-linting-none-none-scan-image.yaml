@@ -1,5 +1,5 @@
 # Auto-generated profile for react
-# Generated: 2025-10-16 08:59:15
+# Generated: 2025-10-21 12:05:12
 
 parameters:
   - name: applicationFolder
@@ -26,6 +26,9 @@ parameters:
   - name: nodeVersion
     type: string
     default: '18.x'
+  - name: poolName
+    type: string
+    default: '$(poolName)'
   - name: trivyExitCode
     type: string
     default: '0'
@@ -40,7 +43,7 @@ parameters:
     default: '10m'
   - name: vmImage
     type: string
-    default: 'ubuntu-latest'
+    default: '$(vmImage)'
 
 stages:
   - template: ../../templates/react/build-react.yaml
@@ -61,10 +64,11 @@ stages:
     parameters: {}
   - template: ../../templates/publish/publish-scan-image.yaml
     parameters:
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyExitCode: ${{ parameters.trivyExitCode }}
       trivyIgnoreUnfixed: ${{ parameters.trivyIgnoreUnfixed }}
       trivyTimeout: ${{ parameters.trivyTimeout }}
-      vmImage: ${{ parameters.vmImage }}

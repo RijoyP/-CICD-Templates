@@ -1,16 +1,13 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-16 08:59:10
+# Generated: 2025-10-21 12:05:07
 
 parameters:
-  - name: acrName
+  - name: acrRegistry
     type: string
-    default: ''
-  - name: acrServiceConnection
+    default: '$(acrRegistry)'
+  - name: acrRepository
     type: string
-    default: ''
-  - name: additionalTags
-    type: string
-    default: 'latest'
+    default: '$(acrRepository)'
   - name: applicationFolder
     type: string
     default: ''
@@ -32,6 +29,12 @@ parameters:
   - name: imageTag
     type: string
     default: '$(Build.BuildId)'
+  - name: poolName
+    type: string
+    default: '$(poolName)'
+  - name: serviceConnection
+    type: string
+    default: '$(serviceConnection)'
   - name: trivyExitCode
     type: string
     default: '0'
@@ -52,7 +55,7 @@ parameters:
     default: 'tests/UnitTests/UnitTests.csproj'
   - name: vmImage
     type: string
-    default: 'ubuntu-latest'
+    default: '$(vmImage)'
 
 stages:
   - template: ../../templates/none/build-none.yaml
@@ -70,6 +73,9 @@ stages:
       trivyFormat: ${{ parameters.trivyFormat }}
   - template: ../../templates/publish/publish-all.yaml
     parameters:
+      serviceConnection: ${{ parameters.serviceConnection }}
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       applicationFolder: ${{ parameters.applicationFolder }}
       dockerfilePath: ${{ parameters.dockerfilePath }}
       imageName: ${{ parameters.imageName }}
@@ -80,7 +86,6 @@ stages:
       trivyExitCode: ${{ parameters.trivyExitCode }}
       trivyIgnoreUnfixed: ${{ parameters.trivyIgnoreUnfixed }}
       trivyTimeout: ${{ parameters.trivyTimeout }}
-      acrName: ${{ parameters.acrName }}
-      acrServiceConnection: ${{ parameters.acrServiceConnection }}
-      additionalTags: ${{ parameters.additionalTags }}
-      vmImage: ${{ parameters.vmImage }}
+      acrRegistry: ${{ parameters.acrRegistry }}
+      acrRepository: ${{ parameters.acrRepository }}
+      imageTag: ${{ parameters.imageTag }}

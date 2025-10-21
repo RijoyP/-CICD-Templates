@@ -1,5 +1,5 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-16 08:59:11
+# Generated: 2025-10-21 12:05:08
 
 parameters:
   - name: applicationFolder
@@ -14,6 +14,9 @@ parameters:
   - name: imageTag
     type: string
     default: '$(Build.BuildId)'
+  - name: poolName
+    type: string
+    default: '$(poolName)'
   - name: sonarQubeProjectKey
     type: string
     default: ''
@@ -40,7 +43,7 @@ parameters:
     default: '10m'
   - name: vmImage
     type: string
-    default: 'ubuntu-latest'
+    default: '$(vmImage)'
 
 stages:
   - template: ../../templates/dotnet/build-dotnet.yaml
@@ -61,10 +64,11 @@ stages:
       trivyFormat: ${{ parameters.trivyFormat }}
   - template: ../../templates/publish/publish-scan-image.yaml
     parameters:
+      vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
       imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}
       trivySeverity: ${{ parameters.trivySeverity }}
       trivyExitCode: ${{ parameters.trivyExitCode }}
       trivyIgnoreUnfixed: ${{ parameters.trivyIgnoreUnfixed }}
       trivyTimeout: ${{ parameters.trivyTimeout }}
-      vmImage: ${{ parameters.vmImage }}

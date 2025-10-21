@@ -1,25 +1,28 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-16 08:59:11
+# Generated: 2025-10-21 12:05:07
 
 parameters:
-  - name: acrName
+  - name: acrRegistry
     type: string
-    default: ''
-  - name: acrServiceConnection
+    default: '$(acrRegistry)'
+  - name: acrRepository
     type: string
-    default: ''
-  - name: additionalTags
+    default: '$(acrRepository)'
+  - name: applicationFilePath
     type: string
-    default: 'latest'
+    default: '$(applicationFilePath)'
   - name: applicationFolder
     type: string
     default: '.'
-  - name: imageName
-    type: string
-    default: ''
   - name: imageTag
     type: string
     default: '$(Build.BuildId)'
+  - name: poolName
+    type: string
+    default: '$(poolName)'
+  - name: serviceConnection
+    type: string
+    default: '$(serviceConnection)'
   - name: sonarQubeProjectKey
     type: string
     default: ''
@@ -31,7 +34,7 @@ parameters:
     default: 'SonarQube-Connection'
   - name: vmImage
     type: string
-    default: 'ubuntu-latest'
+    default: '$(vmImage)'
 
 stages:
   - template: ../../templates/none/build-none.yaml
@@ -49,9 +52,10 @@ stages:
       sonarQubeServiceConnection: ${{ parameters.sonarQubeServiceConnection }}
   - template: ../../templates/publish/publish-push-acr.yaml
     parameters:
-      imageName: ${{ parameters.imageName }}
-      imageTag: ${{ parameters.imageTag }}
-      acrName: ${{ parameters.acrName }}
-      acrServiceConnection: ${{ parameters.acrServiceConnection }}
-      additionalTags: ${{ parameters.additionalTags }}
+      serviceConnection: ${{ parameters.serviceConnection }}
       vmImage: ${{ parameters.vmImage }}
+      poolName: ${{ parameters.poolName }}
+      applicationFilePath: ${{ parameters.applicationFilePath }}
+      acrRegistry: ${{ parameters.acrRegistry }}
+      acrRepository: ${{ parameters.acrRepository }}
+      imageTag: ${{ parameters.imageTag }}
