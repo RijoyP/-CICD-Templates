@@ -1,5 +1,5 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-21 12:05:07
+# Generated: 2025-10-21 12:14:03
 
 parameters:
   - name: acrRegistry
@@ -14,6 +14,9 @@ parameters:
   - name: applicationFolder
     type: string
     default: '.'
+  - name: imageName
+    type: string
+    default: ''
   - name: imageTag
     type: string
     default: '$(Build.BuildId)'
@@ -54,4 +57,5 @@ stages:
       applicationFilePath: ${{ parameters.applicationFilePath }}
       acrRegistry: ${{ parameters.acrRegistry }}
       acrRepository: ${{ parameters.acrRepository }}
+      imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

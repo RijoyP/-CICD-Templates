@@ -1,5 +1,5 @@
 # Auto-generated profile for react
-# Generated: 2025-10-21 12:05:13
+# Generated: 2025-10-21 12:14:08
 
 parameters:
   - name: acrRegistry
@@ -26,6 +26,9 @@ parameters:
   - name: eslintMaxWarnings
     type: string
     default: '0'
+  - name: imageName
+    type: string
+    default: ''
   - name: imageTag
     type: string
     default: '$(Build.BuildId)'
@@ -83,4 +86,5 @@ stages:
       applicationFilePath: ${{ parameters.applicationFilePath }}
       acrRegistry: ${{ parameters.acrRegistry }}
       acrRepository: ${{ parameters.acrRepository }}
+      imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

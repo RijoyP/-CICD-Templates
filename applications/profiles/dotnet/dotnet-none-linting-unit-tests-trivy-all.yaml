@@ -1,5 +1,5 @@
 # Auto-generated profile for dotnet
-# Generated: 2025-10-21 12:05:08
+# Generated: 2025-10-21 12:14:03
 
 parameters:
   - name: acrRegistry
@@ -79,8 +79,6 @@ stages:
       poolName: ${{ parameters.poolName }}
       applicationFolder: ${{ parameters.applicationFolder }}
       dockerfilePath: ${{ parameters.dockerfilePath }}
-      imageName: ${{ parameters.imageName }}
-      imageTag: ${{ parameters.imageTag }}
       buildArgs: ${{ parameters.buildArgs }}
       dockerContext: ${{ parameters.dockerContext }}
       trivySeverity: ${{ parameters.trivySeverity }}
@@ -89,4 +87,5 @@ stages:
       trivyTimeout: ${{ parameters.trivyTimeout }}
       acrRegistry: ${{ parameters.acrRegistry }}
       acrRepository: ${{ parameters.acrRepository }}
+      imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}

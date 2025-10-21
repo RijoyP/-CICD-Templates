@@ -1,5 +1,5 @@
 # Auto-generated profile for react
-# Generated: 2025-10-21 12:05:11
+# Generated: 2025-10-21 12:14:07
 
 parameters:
   - name: acrRegistry
@@ -23,6 +23,9 @@ parameters:
   - name: codeCoverageThreshold
     type: number
     default: '80'
+  - name: imageName
+    type: string
+    default: ''
   - name: imageTag
     type: string
     default: '$(Build.BuildId)'
@@ -88,4 +91,5 @@ stages:
       applicationFilePath: ${{ parameters.applicationFilePath }}
       acrRegistry: ${{ parameters.acrRegistry }}
       acrRepository: ${{ parameters.acrRepository }}
+      imageName: ${{ parameters.imageName }}
       imageTag: ${{ parameters.imageTag }}
