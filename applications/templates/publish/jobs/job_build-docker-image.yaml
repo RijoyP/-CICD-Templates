@@ -26,7 +26,10 @@ jobs:
   - job: BuildDockerImage
     displayName: 'Build Docker Image'
     pool:
-      vmImage: ${{ parameters.vmImage }}
+      ${{ if ne(parameters.vmImage, '') }}:
+        vmImage: ${{parameters.vmImage}}
+      ${{ if ne(parameters.poolName, '') }}:
+        name: ${{parameters.poolName}}
     steps:
       - checkout: self
       - script: |
