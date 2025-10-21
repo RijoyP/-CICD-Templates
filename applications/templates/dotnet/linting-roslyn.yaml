@@ -12,9 +12,7 @@ parameters:
   - name: analyzerLevel
     type: string
     default: 'latest'
-  - name: vmImage
-    type: string
-    default: 'ubuntu-latest'
+
 
 stages:
   - stage: Linting
