@@ -4,8 +4,8 @@
 # ===================================================================
 
 param(
-    [string]$TemplatesPath = "./apps/templates",
-    [string]$ProfilesPath = "./apps/profiles",
+    [string]$TemplatesPath = "./applications/templates",
+    [string]$ProfilesPath = "./applications/profiles",
     [switch]$Force
 )
 
