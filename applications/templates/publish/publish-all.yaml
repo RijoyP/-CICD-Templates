@@ -8,6 +8,8 @@
 # ==============================================================================
 
 parameters:
+  - name: serviceConnection
+    default: $(serviceConnection)
   - name: vmImage
     default: $(vmImage)
   - name: poolName
@@ -42,9 +44,7 @@ parameters:
   - name: trivyTimeout
     type: string
     default: '10m'
-  - name: acrName
-    type: string
-    default: ''
+
 
 stages:
 - stage: Publish
