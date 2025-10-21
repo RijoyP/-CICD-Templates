@@ -7,6 +7,14 @@ parameters:
     default: $(poolName)
   - name: applicationFilePath
     default: $(applicationFilePath)
+  - name: applicationFolder
+    default: $(applicationFolder)
+  - name: dockerfilePath
+    default: 'Dockerfile'
+  - name: dockerContext
+    default: '.'
+  - name: buildArgs
+    default: ''
   - name: acrRegistry
     default: $(acrRegistry)
   - name: imageName
@@ -14,20 +22,22 @@ parameters:
   - name: imageTag
     type: string
     default: '$(Build.BuildId)'
+
 jobs:
   - job: DockerPush
-    displayName: "Build the docker and Push to ACR"
+    displayName: "Build Docker Image (if missing) and Push to ACR"
     pool:
       ${{ if ne(parameters.vmImage, '') }}:
-        vmImage: ${{parameters.vmImage}}
+        vmImage: ${{ parameters.vmImage }}
       ${{ if ne(parameters.poolName, '') }}:
-        name: ${{parameters.poolName}}
+        name: ${{ parameters.poolName }}
     steps:
-    
+
+      # ✅ Allow missing artifact without failing the pipeline
       - task: DownloadPipelineArtifact@2
         displayName: 'Try to Download Docker Image Artifact (Optional)'
         continueOnError: true
-        condition: always()   # always attempt, but don't fail
+        condition: always()
         inputs:
           artifactName: 'docker-image'
           targetPath: '$(Pipeline.Workspace)/docker-image'
@@ -36,44 +46,69 @@ jobs:
           set -e
           IMAGE_TAR="$(Pipeline.Workspace)/docker-image/${{ parameters.imageName }}-${{ parameters.imageTag }}.tar"
           if [ -f "$IMAGE_TAR" ]; then
-            echo "Found Docker image artifact: $IMAGE_TAR"
+            echo "🧩 Found Docker image artifact: $IMAGE_TAR"
             docker load -i "$IMAGE_TAR"
           else
-            echo "No Docker image artifact found, will check local image..."
+            echo "⚠️ No Docker image artifact found, will check local image..."
           fi
-        displayName: 'Load Docker Image from Artifact'
+        displayName: 'Load Docker Image from Artifact (if available)'
 
       - task: AzureCLI@2
-        displayName: Docker image build and push to ACR
+        displayName: "Check local Docker image & Build if missing"
         inputs:
-          workingDirectory: ${{parameters.applicationFilePath}}
-          azureSubscription: ${{parameters.serviceConnection}}
+          azureSubscription: ${{ parameters.serviceConnection }}
+          workingDirectory: ${{ parameters.applicationFilePath }}
           scriptType: bash
           scriptLocation: inlineScript
           inlineScript: |
-            az --version
-            az account show
-
             set -e
 
             IMAGE_NAME="${{ parameters.imageName }}"
             IMAGE_TAG="${{ parameters.imageTag }}"
+
+            echo "🔍 Checking if local Docker image '${IMAGE_NAME}:${IMAGE_TAG}' exists..."
+            if docker image inspect "${IMAGE_NAME}:${IMAGE_TAG}" > /dev/null 2>&1; then
+              echo "✅ Local image found: ${IMAGE_NAME}:${IMAGE_TAG}"
+              echo "##vso[task.setvariable variable=buildImage;isOutput=true]false"
+            else
+              echo "🚧 Local image not found. Need to build it."
+              echo "##vso[task.setvariable variable=buildImage;isOutput=true]true"
+            fi
+        name: CheckImage
+
+      # ✅ Only build if image not found locally
+      - task: Docker@2
+        displayName: 'Build Docker Image'
+        condition: eq(variables['buildImage'], 'true')
+        inputs:
+          command: 'build'
+          dockerfile: '${{ parameters.applicationFolder }}/${{ parameters.dockerfilePath }}'
+          buildContext: '${{ parameters.dockerContext }}'
+          repository: '${{ parameters.imageName }}'
+          tags: |
+            ${{ parameters.imageTag }}
+            latest
+          arguments: ${{ parameters.buildArgs }}
+
+      - task: AzureCLI@2
+        displayName: "Push Docker Image to ACR"
+        inputs:
+          azureSubscription: ${{ parameters.serviceConnection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            set -e
+            IMAGE_NAME="${{ parameters.imageName }}"
+            IMAGE_TAG="${{ parameters.imageTag }}"
             FULL_IMAGE_NAME="${{ parameters.acrRegistry }}.azurecr.io/${IMAGE_NAME}:${IMAGE_TAG}"
 
-            echo "Checking if local Docker image '${IMAGE_NAME}:${IMAGE_TAG}' exists..."
-            if docker image inspect "${IMAGE_NAME}:${IMAGE_TAG}" > /dev/null 2>&1; then
-              echo "Local image found: ${IMAGE_NAME}:${IMAGE_TAG}"
-            else
-              echo "Local image not found, building it now..."
-              docker build -t "${IMAGE_NAME}:${IMAGE_TAG}" .
-              echo "Docker image built successfully!"
-            fi
+            echo "🔐 Logging into ACR..."
+            az acr login --name ${{ parameters.acrRegistry }}
 
-            echo "login to acr"
-            az acr login --name ${{parameters.acrRegistry}}
+            echo "🔖 Tagging image for ACR..."
+            docker tag "${IMAGE_NAME}:${IMAGE_TAG}" "${FULL_IMAGE_NAME}"
 
-            echo "image tagging"
-            docker tag ${{parameters.imageName}}:${{parameters.imageTag}} ${{parameters.acrRegistry}}.azurecr.io/${{parameters.imageName}}:${{parameters.imageTag}}
+            echo "🚀 Pushing image to ACR..."
+            docker push "${FULL_IMAGE_NAME}"
 
-            echo "docker push"
-            docker push ${{parameters.acrRegistry}}.azurecr.io/${{parameters.imageName}}:${{parameters.imageTag}}
+            echo "✅ Docker image pushed successfully: ${FULL_IMAGE_NAME}"
