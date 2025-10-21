@@ -22,7 +22,7 @@ stages:
       #${{ if ne(parameters.poolName, '') }}:
         #name: ${{parameters.poolName}}
     pool:
-      vmImage: "ubuntu-latest"
+      vmImage: "windows-latest"
     steps:
         - task: UseDotNet@2
           inputs:
