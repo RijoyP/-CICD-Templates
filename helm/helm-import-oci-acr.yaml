@@ -23,6 +23,11 @@ parameters:
 jobs:
   - job: PushHelm
     displayName: 'Pull and Push Helm OCI Chart'
+    pool:
+      ${{ if ne(parameters.vmImage, '') }}:
+        vmImage: ${{parameters.vmImage}}
+      ${{ if ne(parameters.poolName, '') }}:
+        name: ${{parameters.poolName}}
     steps:
       - task: AzureCLI@2
         inputs:
