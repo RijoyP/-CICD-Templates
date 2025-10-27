@@ -28,7 +28,7 @@ jobs:
         inputs:
           workingDirectory: ${{parameters.applicationHelmFilePath}}
           azureSubscription: ${{parameters.serviceConnection}}
-          scriptType: ps
+          scriptType: bash
           scriptLocation: inlineScript
           inlineScript: |
             az --version
