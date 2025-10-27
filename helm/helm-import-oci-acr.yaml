@@ -1,6 +1,6 @@
 parameters:
   - name: serviceConnection
-    type: $(serviceConnection)
+    type: string
   - name: vmImage
     default: $(vmImage)
   - name: poolName
