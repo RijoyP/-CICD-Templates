@@ -1,6 +1,10 @@
 parameters:
   - name: serviceConnection
-    type: string
+    type: $(serviceConnection)
+  - name: vmImage
+    default: $(vmImage)
+  - name: poolName
+    default: $(poolName)
   - name: repoName
     type: string
     default: 'temp-repo'
