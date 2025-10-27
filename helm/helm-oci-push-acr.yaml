@@ -1,0 +1,46 @@
+parameters:
+  - name: serviceConnection
+    default: $(serviceConnection)
+  - name: vmImage
+    default: $(vmImage)
+  - name: poolName
+    default: $(poolName)
+  - name: applicationHelmFilePath
+    default: $(applicationHelmFilePath)
+  - name: helmPackageName
+    default: $(helmPackageName)
+  - name: acrRegistry
+    default: $(acrRegistry)
+  - name: imageTag
+    default: $(imageTag)
+  
+jobs:
+  - job: HelmPackage
+    dependsOn: DockerPush
+    displayName: "Helm Package and Push to ACR"
+    pool:
+      ${{ if ne(parameters.vmImage, '') }}:
+        vmImage: ${{parameters.vmImage}}
+      ${{ if ne(parameters.poolName, '') }}:
+        name: ${{parameters.poolName}}
+    steps:
+      - task: AzureCLI@2
+        displayName: Helm Package push to ACR
+        inputs:
+          workingDirectory: ${{parameters.applicationHelmFilePath}}
+          azureSubscription: ${{parameters.serviceConnection}}
+          scriptType: ps
+          scriptLocation: inlineScript
+          inlineScript: |
+            az --version
+            az account show
+            
+            echo "login to acr"
+            az acr login --name ${{parameters.acrRegistry}}
+
+            echo "helm package"
+            helm package . --version ${{parameters.imageTag}}
+
+            echo "helm push"
+            helm push ${{parameters.helmPackageName}}-${{parameters.imageTag}}.tgz oci://${{parameters.acrRegistry}}.azurecr.io/helm
+
