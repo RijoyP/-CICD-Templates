@@ -39,15 +39,6 @@ jobs:
           scriptType: 'bash'
           scriptLocation: 'inlineScript'
           inlineScript: |
-            set -e
-
-            echo "➡ Installing Helm (latest stable version)"
-            curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
-            helm version
-
-            echo "➡ Enabling OCI support"
-            export HELM_EXPERIMENTAL_OCI=1
-
             echo "➡ Logging into ACR"
             az acr login --name ${{ parameters.acrName }}
 
