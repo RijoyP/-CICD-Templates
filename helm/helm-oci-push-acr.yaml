@@ -16,7 +16,6 @@ parameters:
   
 jobs:
   - job: HelmPackage
-    dependsOn: DockerPush
     displayName: "Helm Package and Push to ACR"
     pool:
       ${{ if ne(parameters.vmImage, '') }}:
