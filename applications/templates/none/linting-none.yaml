@@ -11,10 +11,11 @@ stages:
   jobs:
   - job: Placeholder
     pool:
-      ${{ if ne(parameters.vmImage, '') }}:
-        vmImage: ${{parameters.vmImage}}
-      ${{ if ne(parameters.poolName, '') }}:
-        name: ${{parameters.poolName}}
+      vmImage: "ubuntu-latest"
+      #${{ if ne(parameters.vmImage, '') }}:
+        #vmImage: ${{parameters.vmImage}}
+      #${{ if ne(parameters.poolName, '') }}:
+        #name: ${{parameters.poolName}}
     steps:
     - script: echo "Linting stage is disabled in this profile"
       displayName: "Skipped"
